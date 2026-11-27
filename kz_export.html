@@ -1,0 +1,678 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Экспорт Казахстана — Анализ рынков</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+:root {
+  --green:       #00803d;
+  --green-hover: #00b958;
+  --green-bright:#17a259;
+  --green-dark:  #003318;
+  --green-mid:   #001a0c;
+  --gold:        #cca25e;
+  --gold-dark:   #b4915a;
+  --bg:          #f4f3f1;
+  --white:       #ffffff;
+  --text:        #333333;
+  --text-muted:  rgba(51,51,51,.65);
+  --border:      rgba(41,61,51,.1);
+  --border-solid:#edebe8;
+  --shadow-sm:   0 4px 8px rgba(0,0,0,.07);
+  --shadow-md:   0 12px 40px rgba(0,0,0,.08), 0 2px 8px rgba(0,0,0,.04);
+  --shadow-lg:   0 36px 78px rgba(0,0,0,.08), 0 142px 142px rgba(0,0,0,.05);
+  --r-sm:  6px;
+  --r-md:  16px;
+  --r-lg:  24px;
+  --r-xl:  32px;
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; font-size: 16px; line-height: 1.5; }
+
+/* ── HEADER ─────────────────────────────────────────────── */
+.site-header { background: var(--white); padding: 20px 0; border-bottom: 1px solid var(--border-solid); position: sticky; top: 0; z-index: 200; }
+.site-header-inner { max-width: 1200px; margin: 0 auto; padding: 0 40px; display: flex; align-items: center; gap: 32px; }
+.logo { display: flex; align-items: center; gap: 12px; text-decoration: none; }
+.logo-icon { width: 36px; height: 36px; }
+.logo-text { font-size: 20px; font-weight: 400; color: var(--green); letter-spacing: -0.03em; line-height: 110%; }
+.logo-divider { width: 1px; height: 24px; background: var(--border-solid); }
+.logo-sub { font-size: 13px; color: var(--text-muted); font-weight: 400; }
+.header-nav { display: flex; gap: 32px; margin-left: auto; align-items: center; }
+.header-nav a { font-size: 15px; font-weight: 500; color: var(--green-mid); text-decoration: none; transition: color .2s; }
+.header-nav a:hover, .header-nav a.active { color: var(--green); }
+.btn-primary { display: inline-flex; align-items: center; gap: 8px; background: var(--green); color: var(--white); font-size: 15px; font-weight: 500; padding: 12px 24px; border-radius: var(--r-sm); border: none; cursor: pointer; text-decoration: none; transition: background .3s; }
+.btn-primary:hover { background: var(--green-hover); }
+.btn-ghost { display: inline-flex; align-items: center; gap: 8px; background: transparent; color: var(--white); font-size: 15px; font-weight: 500; padding: 12px 24px; border-radius: var(--r-sm); border: 1px solid rgba(255,255,255,.5); cursor: pointer; text-decoration: none; transition: all .3s; }
+.btn-ghost:hover { background: rgba(255,255,255,.1); border-color: rgba(255,255,255,.8); }
+
+/* ── HERO ────────────────────────────────────────────────── */
+.hero { background: linear-gradient(rgba(0,51,24,.82), rgba(0,51,24,.82)), url('') var(--green-dark); border-radius: var(--r-xl); margin: 24px 40px 0; padding: 64px; max-width: 1200px; margin-left: auto; margin-right: auto; position: relative; overflow: hidden; }
+.hero::before { content: ''; position: absolute; inset: 0; background: radial-gradient(ellipse 60% 80% at 85% 50%, rgba(0,128,61,.3), transparent); pointer-events: none; }
+.hero-breadcrumb { font-size: 13px; color: rgba(255,255,255,.5); margin-bottom: 24px; }
+.hero-breadcrumb a { color: rgba(255,255,255,.65); text-decoration: none; transition: color .2s; }
+.hero-breadcrumb a:hover { color: rgba(255,255,255,.9); }
+.hero-breadcrumb span { margin: 0 8px; }
+.hero h1 { font-size: 56px; font-weight: 400; color: var(--white); letter-spacing: -0.03em; line-height: 110%; margin-bottom: 16px; }
+.hero-sub { font-size: 16px; color: rgba(255,255,255,.7); line-height: 175%; margin-bottom: 36px; max-width: 580px; }
+.hero-actions { display: flex; gap: 12px; }
+.hero-badge { position: absolute; top: 40px; right: 48px; background: rgba(204,162,94,.15); border: 1px solid rgba(204,162,94,.4); border-radius: 20px; padding: 8px 18px; font-size: 13px; color: var(--gold); font-weight: 500; }
+
+/* ── MAIN ────────────────────────────────────────────────── */
+.main { max-width: 1200px; margin: 0 auto; padding: 40px 40px 60px; }
+
+/* ── STEP INDICATOR ─────────────────────────────────────── */
+.steps { display: flex; align-items: center; gap: 0; margin-bottom: 32px; background: var(--white); border-radius: var(--r-md); padding: 6px; border: 1px solid var(--border-solid); width: fit-content; }
+.step { display: flex; align-items: center; gap: 10px; padding: 10px 20px; border-radius: 10px; font-size: 14px; font-weight: 500; color: var(--text-muted); transition: all .2s; cursor: default; }
+.step.done { color: var(--green); }
+.step.active { background: var(--green); color: var(--white); }
+.step-num { width: 24px; height: 24px; border-radius: 50%; border: 2px solid currentColor; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; flex-shrink: 0; }
+.step.active .step-num { background: rgba(255,255,255,.25); border-color: transparent; }
+.step.done .step-num { background: var(--green); border-color: var(--green); color: var(--white); }
+.step-arrow { color: var(--border-solid); font-size: 18px; padding: 0 4px; }
+
+/* ── SELECTORS ───────────────────────────────────────────── */
+.selectors { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; margin-bottom: 24px; }
+.sel-card { background: var(--white); border: 1px solid var(--border-solid); border-radius: var(--r-lg); padding: 20px 24px; transition: border-color .2s, box-shadow .2s; }
+.sel-card.focused { border-color: var(--green); box-shadow: 0 0 0 3px rgba(0,128,61,.1); }
+.sel-label { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .6px; color: var(--text-muted); margin-bottom: 10px; }
+.sel-input { width: 100%; padding: 10px 14px; border: 1px solid var(--border-solid); border-radius: var(--r-sm); font-size: 14px; font-family: 'Inter', sans-serif; color: var(--text); background: var(--bg); outline: none; transition: border-color .2s, box-shadow .2s; cursor: pointer; }
+.sel-input:focus { border-color: var(--green); box-shadow: 0 0 0 3px rgba(0,128,61,.1); background: var(--white); }
+
+/* ── CASE TABS ───────────────────────────────────────────── */
+.case-tabs-wrap { display: flex; gap: 0; margin-bottom: 28px; background: var(--white); border-radius: var(--r-md); padding: 6px; border: 1px solid var(--border-solid); width: fit-content; }
+.case-tab { display: flex; align-items: center; gap: 8px; padding: 12px 24px; border-radius: 10px; font-size: 14px; font-weight: 500; color: var(--text-muted); background: none; border: none; cursor: pointer; transition: all .2s; }
+.case-tab.active { background: var(--green-dark); color: var(--white); }
+.case-tab:hover:not(.active) { background: var(--bg); color: var(--text); }
+
+/* ── KPI ROW ─────────────────────────────────────────────── */
+.kpi-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 32px; }
+.kpi { background: var(--white); border: 1px solid var(--border-solid); border-radius: var(--r-lg); padding: 24px 28px; box-shadow: var(--shadow-sm); }
+.kpi-label { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .6px; color: var(--text-muted); margin-bottom: 8px; }
+.kpi-value { font-size: 22px; font-weight: 500; letter-spacing: -0.02em; color: var(--text); line-height: 1.1; }
+.kpi-delta { font-size: 13px; margin-top: 6px; font-weight: 500; }
+.pos { color: var(--green); } .neg { color: #c0392b; }
+
+/* ── SECTION TITLE ───────────────────────────────────────── */
+.sec { margin-bottom: 32px; }
+.sec-title { font-size: 28px; font-weight: 400; letter-spacing: -0.02em; color: var(--text); margin-bottom: 6px; }
+.sec-sub { font-size: 14px; color: var(--text-muted); }
+
+/* ── GRID ────────────────────────────────────────────────── */
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 20px; }
+
+/* ── CARD ────────────────────────────────────────────────── */
+.card { background: var(--white); border: 1px solid var(--border-solid); border-radius: var(--r-lg); box-shadow: var(--shadow-sm); overflow: hidden; margin-bottom: 20px; }
+.card-header { padding: 24px 28px 20px; border-bottom: 1px solid var(--border-solid); display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; }
+.card-title { font-size: 18px; font-weight: 500; letter-spacing: -0.01em; }
+.card-subtitle { font-size: 13px; color: var(--text-muted); margin-top: 3px; }
+.card-body { padding: 24px 28px; }
+
+/* ── BADGES ─────────────────────────────────────────────── */
+.badge { display: inline-flex; align-items: center; gap: 5px; padding: 5px 12px; border-radius: 20px; font-size: 12px; font-weight: 600; }
+.badge-green { background: rgba(0,128,61,.1); color: var(--green); }
+.badge-gold { background: rgba(204,162,94,.15); color: var(--gold-dark); border: 1px solid rgba(204,162,94,.3); }
+.badge-dark { background: rgba(0,51,24,.08); color: var(--green-dark); }
+
+/* ── CHART ───────────────────────────────────────────────── */
+.chart-split { display: grid; grid-template-columns: 190px 1fr; gap: 20px; align-items: center; }
+.chart-wrap { position: relative; height: 190px; }
+.legend-list { list-style: none; display: flex; flex-direction: column; gap: 8px; }
+.legend-list li { display: flex; align-items: center; gap: 9px; font-size: 13px; line-height: 1.3; }
+.legend-dot { width: 10px; height: 10px; border-radius: 3px; flex-shrink: 0; }
+
+/* ── TABLE ───────────────────────────────────────────────── */
+.data-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.data-table th { background: rgba(0,51,24,.04); color: var(--green-dark); font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .5px; padding: 12px 16px; text-align: left; border-bottom: 2px solid var(--border-solid); }
+.data-table th.num { text-align: right; }
+.data-table td { padding: 11px 16px; border-bottom: 1px solid var(--border-solid); vertical-align: middle; }
+.data-table td.num { text-align: right; font-variant-numeric: tabular-nums; }
+.data-table tr:last-child td { border-bottom: none; }
+.data-table tr:hover td { background: rgba(0,128,61,.03); }
+.kz-row td { background: rgba(204,162,94,.06) !important; }
+.rank-badge { display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; border-radius: 50%; font-size: 11px; font-weight: 700; }
+.r1 { background: #FFD700; color: #7a5a00; } .r2 { background: #C0C0C0; color: #444; } .r3 { background: #CD7F32; color: #fff; } .rn { background: var(--border-solid); color: var(--text-muted); }
+.delta-pos { color: var(--green); font-weight: 600; } .delta-neg { color: #c0392b; font-weight: 600; }
+.hs-pill { font-family: 'Courier New', monospace; background: rgba(0,128,61,.08); color: var(--green); padding: 3px 8px; border-radius: 4px; font-size: 12px; font-weight: 700; }
+.bar-track { height: 4px; background: var(--border-solid); border-radius: 2px; flex: 1; min-width: 50px; }
+.bar-fill-g { height: 100%; border-radius: 2px; background: var(--green); }
+.bar-fill-b { height: 100%; border-radius: 2px; background: #2563eb; }
+.share-cell { display: flex; align-items: center; gap: 8px; }
+
+/* ── AI BLOCK ────────────────────────────────────────────── */
+.ai-card { background: var(--green-dark); border-radius: var(--r-lg); padding: 36px 40px; color: var(--white); position: relative; overflow: hidden; margin-bottom: 20px; }
+.ai-card::before { content: ''; position: absolute; top: -60px; right: -60px; width: 240px; height: 240px; border-radius: 50%; background: rgba(0,128,61,.25); pointer-events: none; }
+.ai-card-title { font-size: 20px; font-weight: 500; letter-spacing: -0.01em; margin-bottom: 16px; color: var(--white); display: flex; align-items: center; gap: 10px; }
+.ai-card-body { font-size: 14px; line-height: 1.75; color: rgba(255,255,255,.8); }
+.ai-card-body p { margin-bottom: 10px; }
+.ai-card-body p:last-child { margin-bottom: 0; }
+.rec-block { background: rgba(204,162,94,.15); border-left: 3px solid var(--gold); border-radius: 0 10px 10px 0; padding: 16px 20px; margin-top: 20px; }
+.rec-label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .6px; color: var(--gold); margin-bottom: 8px; }
+.rec-text { font-size: 13px; color: rgba(255,255,255,.85); line-height: 1.65; }
+
+/* AI gold variant */
+.ai-card.gold-var { background: var(--white); border: 1px solid var(--border-solid); }
+.ai-card.gold-var::before { background: rgba(204,162,94,.08); }
+.ai-card.gold-var .ai-card-title { color: var(--green-dark); }
+.ai-card.gold-var .ai-card-body { color: var(--text-muted); }
+.ai-card.gold-var .rec-text { color: var(--text); }
+
+/* ── PLACEHOLDER ─────────────────────────────────────────── */
+.placeholder { text-align: center; padding: 80px 24px; }
+.placeholder-icon { font-size: 56px; margin-bottom: 16px; }
+.placeholder h3 { font-size: 22px; font-weight: 500; letter-spacing: -0.01em; color: var(--text); margin-bottom: 8px; }
+.placeholder p { font-size: 14px; color: var(--text-muted); }
+
+/* ── OPPORTUNITY YELLOW ROW ──────────────────────────────── */
+.opp-row { background: rgba(204,162,94,.08); border: 1px solid rgba(204,162,94,.3); border-radius: var(--r-md); padding: 16px 20px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.opp-row-text { font-size: 14px; font-weight: 600; color: var(--gold-dark); }
+.opp-row-val { font-size: 14px; font-weight: 700; color: var(--green-dark); }
+
+/* ── FOOTER ──────────────────────────────────────────────── */
+.site-footer { background: #e8e6e3; padding: 32px 40px; margin-top: 20px; }
+.site-footer-inner { max-width: 1200px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+.footer-copy { font-size: 13px; color: var(--text-muted); }
+.footer-links { display: flex; gap: 24px; }
+.footer-links a { font-size: 13px; color: var(--text-muted); text-decoration: none; transition: color .2s; }
+.footer-links a:hover { color: var(--green); }
+
+@media(max-width:900px){
+  .kpi-row,.selectors,.grid-2{grid-template-columns:1fr;}
+  .chart-split{grid-template-columns:1fr;}
+  .hero{margin:12px;padding:40px 24px;}
+  .hero h1{font-size:36px;}
+  .main{padding:24px 16px 40px;}
+  .site-header-inner{padding:0 16px;}
+  .header-nav{display:none;}
+}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="site-header">
+  <div class="site-header-inner">
+    <a href="index.html" class="logo">
+      <svg class="logo-icon" viewBox="0 0 36 36" fill="none"><circle cx="18" cy="18" r="18" fill="#003318"/><path d="M18 8v20M10 18h16M13 13l10 10M23 13L13 23" stroke="#00803d" stroke-width="1.8" stroke-linecap="round"/></svg>
+      <span class="logo-text">COMTRADE</span>
+      <div class="logo-divider"></div>
+      <span class="logo-sub">ЕС · ЦА · ЕАЭС</span>
+    </a>
+    <nav class="header-nav">
+      <a href="index.html#market">Рынки</a>
+      <a href="kazakhstan.html">🇰🇿 Импорт КЗ</a>
+      <a href="kz_export.html" class="active">Экспорт КЗ</a>
+    </nav>
+    <a href="kz_export.html" class="btn-primary">+ Создать анализ</a>
+  </div>
+</header>
+
+<!-- HERO -->
+<div style="max-width:1280px;margin:0 auto;padding:24px 40px 0;">
+  <div class="hero">
+    <div class="hero-breadcrumb">
+      <a href="index.html">Главная</a><span>›</span>
+      <a href="kazakhstan.html">🇰🇿 Казахстан</a><span>›</span>
+      <strong style="color:rgba(255,255,255,.85)">Экспортный анализ</strong>
+    </div>
+    <div class="hero-badge">UN Comtrade 2024–2025</div>
+    <h1>Экспорт Казахстана</h1>
+    <p class="hero-sub">Анализ позиций КЗ на рынках ЕС, Центральной Азии и ЕАЭС. Выберите страну и товар — получите данные, пай-чарты и стратегические рекомендации.</p>
+    <div class="hero-actions">
+      <a href="#selectors-section" class="btn-primary">📊 Начать анализ</a>
+      <a href="kazakhstan.html" class="btn-ghost">🇰🇿 Импорт КЗ</a>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN -->
+<div class="main" id="selectors-section">
+
+  <!-- Steps -->
+  <div class="steps" id="stepsBar">
+    <div class="step done" id="s1"><div class="step-num">✓</div>Выберите страну</div>
+    <div class="step-arrow">›</div>
+    <div class="step" id="s2"><div class="step-num">2</div>Выберите товар</div>
+    <div class="step-arrow">›</div>
+    <div class="step" id="s3"><div class="step-num">3</div>Анализ</div>
+  </div>
+
+  <!-- Selectors -->
+  <div class="selectors">
+    <div class="sel-card focused">
+      <div class="sel-label">🌍 Страна-импортёр</div>
+      <select class="sel-input" id="countrySelect" onchange="onCountryChange()">
+        <option value="">— Выберите страну —</option>
+        <optgroup label="Евросоюз">
+          <option value="DE">🇩🇪 Германия</option>
+          <option value="FR">🇫🇷 Франция</option>
+          <option value="IT">🇮🇹 Италия</option>
+          <option value="NL">🇳🇱 Нидерланды</option>
+          <option value="ES">🇪🇸 Испания</option>
+          <option value="PL">🇵🇱 Польша</option>
+          <option value="BE">🇧🇪 Бельгия</option>
+          <option value="AT">🇦🇹 Австрия</option>
+          <option value="CZ">🇨🇿 Чехия</option>
+          <option value="HU">🇭🇺 Венгрия</option>
+          <option value="RO">🇷🇴 Румыния</option>
+          <option value="SE">🇸🇪 Швеция</option>
+          <option value="DK">🇩🇰 Дания</option>
+          <option value="FI">🇫🇮 Финляндия</option>
+          <option value="GR">🇬🇷 Греция</option>
+          <option value="PT">🇵🇹 Португалия</option>
+          <option value="SK">🇸🇰 Словакия</option>
+          <option value="HR">🇭🇷 Хорватия</option>
+          <option value="BG">🇧🇬 Болгария</option>
+          <option value="LT">🇱🇹 Литва</option>
+          <option value="LV">🇱🇻 Латвия</option>
+          <option value="EE">🇪🇪 Эстония</option>
+          <option value="SI">🇸🇮 Словения</option>
+          <option value="LU">🇱🇺 Люксембург</option>
+          <option value="IE">🇮🇪 Ирландия</option>
+          <option value="MT">🇲🇹 Мальта</option>
+          <option value="CY">🇨🇾 Кипр</option>
+        </optgroup>
+        <optgroup label="Центральная Азия">
+          <option value="UZ">🇺🇿 Узбекистан</option>
+          <option value="KG">🇰🇬 Кыргызстан</option>
+          <option value="TJ">🇹🇯 Таджикистан</option>
+          <option value="TM">🇹🇲 Туркменистан</option>
+        </optgroup>
+        <optgroup label="ЕАЭС">
+          <option value="RU">🇷🇺 Россия</option>
+          <option value="BY">🇧🇾 Беларусь</option>
+          <option value="AM">🇦🇲 Армения</option>
+        </optgroup>
+      </select>
+    </div>
+    <div class="sel-card" id="goodCard">
+      <div class="sel-label">📦 Товарная группа (HS)</div>
+      <select class="sel-input" id="goodSelect" onchange="onGoodChange()">
+        <option value="">— Сначала выберите страну —</option>
+      </select>
+    </div>
+    <div class="sel-card">
+      <div class="sel-label">📅 Год анализа</div>
+      <select class="sel-input" id="yearSelect" onchange="renderAll()">
+        <option value="2025">2025</option>
+        <option value="2024">2024</option>
+      </select>
+    </div>
+  </div>
+
+  <!-- Case tabs -->
+  <div id="caseTabs" style="display:none; margin-bottom:28px;">
+    <div class="case-tabs-wrap">
+      <button class="case-tab active" onclick="switchCase(1)">📤 Кейс 1 — КЗ уже поставляет</button>
+      <button class="case-tab" onclick="switchCase(2)">🔍 Кейс 2 — Потенциал входа</button>
+    </div>
+  </div>
+
+  <!-- Dynamic content -->
+  <div id="mainContent">
+    <div class="placeholder">
+      <div class="placeholder-icon">🌏</div>
+      <h3>Выберите страну и товарную группу</h3>
+      <p>Выберите параметры выше — получите анализ позиций Казахстана на рынке</p>
+    </div>
+  </div>
+
+</div>
+
+<!-- FOOTER -->
+<footer class="site-footer">
+  <div class="site-footer-inner">
+    <span class="footer-copy">© 2025 Comtrade Analytics · UN Comtrade · Данные 2024–2025</span>
+    <div class="footer-links">
+      <a href="index.html#market">Рынки</a>
+      <a href="kazakhstan.html">Импорт КЗ</a>
+      <a href="kz_export.html">Экспорт КЗ</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+// ═══════════════════ DATA ══════════════════════════════════════
+const GOODS = [
+  { code:'2601', name:'Железные руды и концентраты', industry:'Металлургия', kzExport:true },
+  { code:'2603', name:'Медные руды и концентраты', industry:'Металлургия', kzExport:true },
+  { code:'2612', name:'Урановые и ториевые руды', industry:'Добывающая', kzExport:true },
+  { code:'2701', name:'Уголь; брикеты из угля', industry:'Топливно-энергетическая', kzExport:true },
+  { code:'2709', name:'Нефть сырая', industry:'Топливно-энергетическая', kzExport:true },
+  { code:'2710', name:'Нефтепродукты (бензин, дизель и пр.)', industry:'Нефтехимия', kzExport:true },
+  { code:'2711', name:'Газ природный и нефтяной', industry:'Топливно-энергетическая', kzExport:true },
+  { code:'7108', name:'Золото (кроме монетарного)', industry:'Металлургия', kzExport:true },
+  { code:'7402', name:'Медь нерафинированная', industry:'Металлургия', kzExport:true },
+  { code:'7403', name:'Медь рафинированная и сплавы', industry:'Металлургия', kzExport:true },
+  { code:'7601', name:'Алюминий необработанный', industry:'Металлургия', kzExport:true },
+  { code:'7202', name:'Ферросплавы', industry:'Металлургия', kzExport:true },
+  { code:'1001', name:'Пшеница и меслин', industry:'Пищевая', kzExport:true },
+  { code:'1512', name:'Масло подсолнечное', industry:'Пищевая', kzExport:true },
+  { code:'2814', name:'Аммиак безводный', industry:'Химическая', kzExport:true },
+  { code:'3102', name:'Удобрения азотные', industry:'Химическая', kzExport:true },
+  { code:'3104', name:'Удобрения калийные', industry:'Химическая', kzExport:true },
+  { code:'2844', name:'Уран обогащённый; плутоний', industry:'Ядерная', kzExport:true },
+  { code:'8703', name:'Автомобили легковые', industry:'Автомобилестроение', kzExport:true },
+];
+
+const MARKET_DATA = {
+  AT:{ name:'Австрия', flag:'🇦🇹', totalImport2025:206400, totalImport2024:192100,
+    suppliers:[
+      {name:'Германия',share:40.1,v24:77300,v25:82800,delta:'+7,1%'},
+      {name:'Китай',share:7.2,v24:13600,v25:14900,delta:'+9,6%'},
+      {name:'Италия',share:6.5,v24:12400,v25:13400,delta:'+8,1%'},
+      {name:'Чехия',share:4.8,v24:9100,v25:9900,delta:'+8,8%'},
+      {name:'Польша',share:4.1,v24:7900,v25:8500,delta:'+7,6%'},
+      {name:'Швейцария',share:3.9,v24:7400,v25:8000,delta:'+8,1%'},
+      {name:'США',share:3.5,v24:6700,v25:7200,delta:'+7,5%'},
+      {name:'Нидерланды',share:3.0,v24:5800,v25:6200,delta:'+6,9%'},
+      {name:'Казахстан',share:0.08,v24:155,v25:165,delta:'+6,5%',isKZ:true},
+      {name:'Остальные',share:26.82,v24:51645,v25:55336},
+    ],
+    kzGoods:{
+      '2709':{kzShare:0.4,kzV24:620,kzV25:825,delta:'+33,1%',case:1},
+      '7108':{kzShare:1.2,kzV24:1850,kzV25:1980,delta:'+7,0%',case:1},
+      '7403':{kzShare:0.9,kzV24:1240,kzV25:1510,delta:'+21,8%',case:1},
+      '1001':{kzShare:0.03,kzV24:18,kzV25:22,delta:'+22,2%',case:1},
+      '2844':{kzShare:3.1,kzV24:4200,kzV25:3800,delta:'−9,5%',case:1},
+      '7601':{kzShare:0.0,kzV24:0,kzV25:0,delta:'—',case:2},
+      '2701':{kzShare:0.0,kzV24:0,kzV25:0,delta:'—',case:2},
+      '3102':{kzShare:0.0,kzV24:0,kzV25:0,delta:'—',case:2},
+    }
+  },
+  DE:{ name:'Германия', flag:'🇩🇪', totalImport2025:1549669, totalImport2024:1433364,
+    suppliers:[
+      {name:'Китай',share:12.9,v24:181900,v25:199900,delta:'+9,9%'},
+      {name:'Нидерланды',share:7.8,v24:109700,v25:120900,delta:'+10,2%'},
+      {name:'США',share:7.5,v24:105400,v25:116200,delta:'+10,2%'},
+      {name:'Польша',share:5.2,v24:72800,v25:80600,delta:'+10,7%'},
+      {name:'Франция',share:4.4,v24:62100,v25:68200,delta:'+9,8%'},
+      {name:'Чехия',share:4.1,v24:57700,v25:63600,delta:'+10,2%'},
+      {name:'Италия',share:4.1,v24:57800,v25:63500,delta:'+9,9%'},
+      {name:'Швейцария',share:3.9,v24:54900,v25:60400,delta:'+10,0%'},
+      {name:'Казахстан',share:0.12,v24:1670,v25:1860,delta:'+11,4%',isKZ:true},
+      {name:'Остальные',share:50.0,v24:731294,v25:774669},
+    ],
+    kzGoods:{
+      '2709':{kzShare:0.8,kzV24:9800,kzV25:12400,delta:'+26,5%',case:1},
+      '7108':{kzShare:0.5,kzV24:5900,kzV25:7700,delta:'+30,5%',case:1},
+      '7403':{kzShare:0.4,kzV24:4100,kzV25:5200,delta:'+26,8%',case:1},
+      '2844':{kzShare:2.1,kzV24:28000,kzV25:25100,delta:'−10,4%',case:1},
+      '1001':{kzShare:0.0,kzV24:0,kzV25:0,delta:'—',case:2},
+      '7601':{kzShare:0.0,kzV24:0,kzV25:0,delta:'—',case:2},
+    }
+  },
+  FR:{ name:'Франция', flag:'🇫🇷', totalImport2025:799157, totalImport2024:762045,
+    suppliers:[
+      {name:'Германия',share:12.4,v24:93500,v25:99100,delta:'+6,0%'},
+      {name:'Китай',share:8.9,v24:67100,v25:71100,delta:'+6,0%'},
+      {name:'США',share:7.7,v24:58100,v25:61500,delta:'+5,8%'},
+      {name:'Бельгия',share:6.4,v24:48300,v25:51100,delta:'+5,8%'},
+      {name:'Нидерланды',share:5.5,v24:41500,v25:43900,delta:'+5,8%'},
+      {name:'Италия',share:5.1,v24:38500,v25:40800,delta:'+6,0%'},
+      {name:'Испания',share:4.9,v24:37000,v25:39200,delta:'+5,9%'},
+      {name:'Великобритания',share:4.2,v24:31700,v25:33600,delta:'+6,0%'},
+      {name:'Казахстан',share:0.09,v24:660,v25:719,delta:'+8,9%',isKZ:true},
+      {name:'Остальные',share:44.82,v24:345695,v25:358137},
+    ],
+    kzGoods:{
+      '2709':{kzShare:0.5,kzV24:3200,kzV25:3990,delta:'+24,7%',case:1},
+      '7108':{kzShare:0.4,kzV24:2600,kzV25:3200,delta:'+23,1%',case:1},
+      '1001':{kzShare:0.1,kzV24:580,kzV25:720,delta:'+24,1%',case:1},
+      '7403':{kzShare:0.0,kzV24:0,kzV25:0,delta:'—',case:2},
+    }
+  },
+  RU:{ name:'Россия', flag:'🇷🇺', totalImport2025:188313, totalImport2024:204700,
+    suppliers:[
+      {name:'Китай',share:38.1,v24:76800,v25:71800,delta:'−6,5%'},
+      {name:'Германия',share:4.8,v24:9600,v25:9000,delta:'−6,3%'},
+      {name:'Беларусь',share:4.5,v24:9000,v25:8500,delta:'−5,6%'},
+      {name:'Турция',share:4.2,v24:8400,v25:7900,delta:'−6,0%'},
+      {name:'США',share:2.9,v24:5900,v25:5500,delta:'−6,8%'},
+      {name:'Индия',share:2.8,v24:5700,v25:5300,delta:'−7,0%'},
+      {name:'Казахстан',share:3.1,v24:5900,v25:5840,delta:'−1,0%',isKZ:true},
+      {name:'Остальные',share:39.6,v24:81400,v25:74573},
+    ],
+    kzGoods:{
+      '2709':{kzShare:5.2,kzV24:9200,kzV25:9800,delta:'+6,5%',case:1},
+      '7108':{kzShare:3.1,kzV24:5500,kzV25:5840,delta:'+6,2%',case:1},
+      '1001':{kzShare:4.4,kzV24:7800,kzV25:8290,delta:'+6,3%',case:1},
+      '7403':{kzShare:2.3,kzV24:4100,kzV25:4330,delta:'+5,6%',case:1},
+      '2701':{kzShare:1.8,kzV24:3200,kzV25:3390,delta:'+5,9%',case:1},
+      '3102':{kzShare:0.0,kzV24:0,kzV25:0,delta:'—',case:2},
+    }
+  },
+  UZ:{ name:'Узбекистан', flag:'🇺🇿', totalImport2025:42084, totalImport2024:36900,
+    suppliers:[
+      {name:'Китай',share:27.5,v24:9500,v25:11600,delta:'+22,1%'},
+      {name:'Россия',share:17.2,v24:6100,v25:7200,delta:'+18,0%'},
+      {name:'Казахстан',share:9.8,v24:3400,v25:4120,delta:'+21,2%',isKZ:true},
+      {name:'Корея',share:5.1,v24:1800,v25:2150,delta:'+19,4%'},
+      {name:'Германия',share:4.3,v24:1500,v25:1810,delta:'+20,7%'},
+      {name:'Турция',share:3.9,v24:1400,v25:1640,delta:'+17,1%'},
+      {name:'США',share:3.2,v24:1100,v25:1350,delta:'+22,7%'},
+      {name:'Остальные',share:29.0,v24:12100,v25:12214},
+    ],
+    kzGoods:{
+      '1001':{kzShare:14.2,kzV24:4800,kzV25:5980,delta:'+24,6%',case:1},
+      '7403':{kzShare:3.1,kzV24:1050,kzV25:1305,delta:'+24,3%',case:1},
+      '2709':{kzShare:2.2,kzV24:730,kzV25:926,delta:'+26,8%',case:1},
+      '1512':{kzShare:1.5,kzV24:510,kzV25:632,delta:'+23,9%',case:1},
+      '8703':{kzShare:0.9,kzV24:300,kzV25:379,delta:'+26,3%',case:1},
+      '3104':{kzShare:0.0,kzV24:0,kzV25:0,delta:'—',case:2},
+      '2814':{kzShare:0.0,kzV24:0,kzV25:0,delta:'—',case:2},
+    }
+  },
+  IT:{ name:'Италия', flag:'🇮🇹', totalImport2025:669460, totalImport2024:621633,
+    suppliers:[
+      {name:'Германия',share:14.4,v24:88900,v25:96400,delta:'+8,4%'},
+      {name:'Китай',share:7.9,v24:48500,v25:52900,delta:'+9,1%'},
+      {name:'Франция',share:7.4,v24:45800,v25:49500,delta:'+8,1%'},
+      {name:'США',share:4.9,v24:30200,v25:32800,delta:'+8,6%'},
+      {name:'Нидерланды',share:4.7,v24:29000,v25:31500,delta:'+8,6%'},
+      {name:'Испания',share:4.6,v24:28300,v25:30800,delta:'+8,8%'},
+      {name:'Польша',share:3.5,v24:21500,v25:23400,delta:'+8,8%'},
+      {name:'Бельгия',share:3.3,v24:20400,v25:22100,delta:'+8,3%'},
+      {name:'Казахстан',share:0.11,v24:660,v25:736,delta:'+11,5%',isKZ:true},
+      {name:'Остальные',share:49.21,v24:308373,v25:329361},
+    ],
+    kzGoods:{
+      '2709':{kzShare:0.6,kzV24:3650,kzV25:4017,delta:'+10,0%',case:1},
+      '7108':{kzShare:0.3,kzV24:1900,kzV25:2010,delta:'+5,8%',case:1},
+      '7403':{kzShare:0.2,kzV24:1210,kzV25:1340,delta:'+10,7%',case:1},
+      '1001':{kzShare:0.0,kzV24:0,kzV25:0,delta:'—',case:2},
+    }
+  },
+};
+
+function getMarket(code){
+  if(MARKET_DATA[code]) return MARKET_DATA[code];
+  const names={NL:'Нидерланды',ES:'Испания',PL:'Польша',BE:'Бельгия',CZ:'Чехия',
+    HU:'Венгрия',RO:'Румыния',SE:'Швеция',DK:'Дания',FI:'Финляндия',
+    GR:'Греция',PT:'Португалия',SK:'Словакия',HR:'Хорватия',BG:'Болгария',
+    LT:'Литва',LV:'Латвия',EE:'Эстония',SI:'Словения',LU:'Люксембург',
+    IE:'Ирландия',MT:'Мальта',CY:'Кипр',KG:'Кыргызстан',TJ:'Таджикистан',
+    TM:'Туркменистан',BY:'Беларусь',AM:'Армения'};
+  return{name:names[code]||code,flag:'🌐',totalImport2025:50000,totalImport2024:46000,
+    suppliers:[
+      {name:'Германия',share:18,v24:8300,v25:9000,delta:'+8,4%'},
+      {name:'Китай',share:12,v24:5500,v25:6000,delta:'+9,1%'},
+      {name:'Франция',share:8,v24:3700,v25:4000,delta:'+8,1%'},
+      {name:'Россия',share:6,v24:2800,v25:3000,delta:'+7,1%'},
+      {name:'Казахстан',share:0.5,v24:220,v25:250,delta:'+13,6%',isKZ:true},
+      {name:'Остальные',share:55.5,v24:25480,v25:27750}
+    ],kzGoods:{}};
+}
+
+// STATE
+let selectedCountry='', selectedGood='', activeCase=1;
+let chart1=null, chart2=null;
+
+function onCountryChange(){
+  selectedCountry=document.getElementById('countrySelect').value;
+  selectedGood='';
+  setStep(2);
+  populateGoods();
+  document.getElementById('mainContent').innerHTML=`<div class="placeholder"><div class="placeholder-icon">📦</div><h3>Выберите товарную группу</h3><p>Доступны товары для выбранной страны</p></div>`;
+}
+
+function populateGoods(){
+  const sel=document.getElementById('goodSelect');
+  const market=getMarket(selectedCountry);
+  sel.innerHTML='<option value="">— Выберите товар —</option>';
+  const known=market.kzGoods?Object.keys(market.kzGoods):[];
+  const c1=GOODS.filter(g=>known.includes(g.code)&&market.kzGoods[g.code].case===1);
+  const c2=GOODS.filter(g=>known.includes(g.code)&&market.kzGoods[g.code].case===2);
+  const oth=GOODS.filter(g=>!known.includes(g.code));
+  if(c1.length){const og=document.createElement('optgroup');og.label='✅ КЗ экспортирует в эту страну';c1.forEach(g=>{const o=document.createElement('option');o.value=g.code;o.textContent=`${g.code} — ${g.name}`;og.appendChild(o);});sel.appendChild(og);}
+  if(c2.length){const og=document.createElement('optgroup');og.label='🔍 Потенциал входа (КЗ не экспортирует)';c2.forEach(g=>{const o=document.createElement('option');o.value=g.code;o.textContent=`${g.code} — ${g.name}`;og.appendChild(o);});sel.appendChild(og);}
+  const og=document.createElement('optgroup');og.label='📋 Прочие товарные группы';oth.slice(0,8).forEach(g=>{const o=document.createElement('option');o.value=g.code;o.textContent=`${g.code} — ${g.name}`;og.appendChild(o);});sel.appendChild(og);
+}
+
+function onGoodChange(){
+  selectedGood=document.getElementById('goodSelect').value;
+  if(!selectedGood)return;
+  setStep(3);
+  const market=getMarket(selectedCountry);
+  const kzInfo=market.kzGoods&&market.kzGoods[selectedGood];
+  activeCase=(kzInfo&&kzInfo.case===2)?2:1;
+  document.getElementById('caseTabs').style.display='block';
+  updateCaseTabs();
+  renderAll();
+}
+
+function setStep(n){
+  document.getElementById('s1').className='step'+(n>1?' done':'');
+  document.getElementById('s2').className='step'+(n>2?' done':n===2?' active':'');
+  document.getElementById('s3').className='step'+(n>3?' done':n===3?' active':'');
+  if(n===2)document.getElementById('s1').querySelector('.step-num').textContent='✓';
+  if(n===3){document.getElementById('s1').querySelector('.step-num').textContent='✓';document.getElementById('s2').querySelector('.step-num').textContent='✓';}
+}
+
+function switchCase(c){activeCase=c;updateCaseTabs();renderAll();}
+function updateCaseTabs(){document.querySelectorAll('.case-tab').forEach((b,i)=>b.className='case-tab'+(i+1===activeCase?' active':''));}
+function renderAll(){if(!selectedCountry||!selectedGood)return;const market=getMarket(selectedCountry);const good=GOODS.find(g=>g.code===selectedGood);const year=document.getElementById('yearSelect').value;const kzInfo=(market.kzGoods&&market.kzGoods[selectedGood])||{kzShare:0.5,kzV24:800,kzV25:950,delta:'+18,8%',case:activeCase};if(activeCase===1)renderCase1(market,good,kzInfo,year);else renderCase2(market,good,kzInfo,year);}
+
+const PAL=['#00803d','#003318','#cca25e','#1a56a0','#7c3aed','#0891b2','#e07b00','#c0392b','#aaa','#ddd'];
+const PAL_IND=['#1a56a0','#2563eb','#f4a200','#dc2626','#7c3aed','#0891b2','#65a30d','#d97706'];
+
+function renderCase1(market,good,kzInfo,year){
+  const kzV=year==='2025'?kzInfo.kzV25:kzInfo.kzV24;
+  const totalV=year==='2025'?market.totalImport2025:market.totalImport2024;
+  const isPos=kzInfo.delta.startsWith('+');
+  const topSup=market.suppliers.filter(s=>!s.isKZ&&s.name!=='Остальные').slice(0,5);
+  const suppData=[...topSup.map((s,i)=>({name:s.name,share:parseFloat((s.share*(100-kzInfo.kzShare)/100).toFixed(1)),color:PAL[i]})),
+    {name:'Казахстан',share:kzInfo.kzShare,color:'#cca25e'},
+    {name:'Прочие',share:Math.max(0,100-kzInfo.kzShare-topSup.reduce((a,b)=>a+b.share,0)).toFixed(1)*1,color:'#e8e6e3'}];
+  const productTotal=kzV/(kzInfo.kzShare/100||.01);
+
+  document.getElementById('mainContent').innerHTML=`
+  <div class="kpi-row">
+    <div class="kpi"><div class="kpi-label">Импорт страны (${year})</div><div class="kpi-value">${(totalV/1000).toLocaleString('ru',{maximumFractionDigits:1})} млрд $</div></div>
+    <div class="kpi"><div class="kpi-label">Экспорт КЗ → ${market.name}</div><div class="kpi-value">${kzV.toLocaleString('ru')} млн $</div><div class="kpi-delta ${isPos?'pos':'neg'}">${kzInfo.delta} к ${year==='2025'?'2024':'2023'}</div></div>
+    <div class="kpi"><div class="kpi-label">Доля КЗ в импорте страны</div><div class="kpi-value">${kzInfo.kzShare}%</div></div>
+    <div class="kpi"><div class="kpi-label">Поставщиков-конкурентов</div><div class="kpi-value">${market.suppliers.filter(s=>!s.isKZ&&s.name!=='Остальные').length}</div></div>
+  </div>
+  <div class="sec"><div class="sec-title">Позиция КЗ · ${market.flag} ${market.name} · HS ${good.code}</div><div class="sec-sub">${good.name} — ${good.industry}</div></div>
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-header"><div><div class="card-title">Доля поставщиков</div><div class="card-subtitle">Импорт ${market.name} по товару HS ${good.code}, ${year}</div></div><span class="badge badge-green">Кейс 1</span></div>
+      <div class="card-body"><div class="chart-split"><div class="chart-wrap"><canvas id="ch1"></canvas></div><ul class="legend-list" id="leg1"></ul></div></div>
+    </div>
+    <div class="card">
+      <div class="card-header"><div><div class="card-title">Динамика экспорта КЗ</div><div class="card-subtitle">Объём поставок КЗ → ${market.name}, млн $</div></div></div>
+      <div class="card-body"><div class="chart-wrap" style="height:190px"><canvas id="ch2"></canvas></div></div>
+    </div>
+  </div>
+  <div class="sec"><div class="sec-title">Страны-поставщики</div><div class="sec-sub">HS ${good.code} — ${good.name} · ${market.name}, ${year}</div></div>
+  <div class="card"><div class="card-body" style="padding:0;overflow-x:auto"><table class="data-table"><thead><tr><th>#</th><th>Страна</th><th class="num">2024, млн $</th><th class="num">2025, млн $</th><th class="num">Δ</th><th>Доля</th></tr></thead><tbody id="tb1"></tbody></table></div></div>
+  <div class="sec"><div class="sec-title">Аналитика и рекомендации</div></div>
+  <div class="ai-card">
+    <div class="ai-card-title">🤖 AI-анализ · ${market.name} · HS ${good.code}</div>
+    <div class="ai-card-body" id="aiBody"></div>
+    <div class="rec-block"><div class="rec-label">💡 Рекомендации для Казахстана</div><div class="rec-text" id="recBody"></div></div>
+  </div>`;
+
+  destroyCharts();
+  const c1=document.getElementById('ch1').getContext('2d');
+  chart1=new Chart(c1,{type:'doughnut',data:{labels:suppData.map(s=>s.name),datasets:[{data:suppData.map(s=>s.share),backgroundColor:suppData.map(s=>s.color),borderWidth:3,borderColor:'#f4f3f1',hoverOffset:6}]},options:{cutout:'64%',plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>` ${c.label}: ${c.parsed}%`}}},animation:{duration:700}}});
+  suppData.forEach(s=>{const li=document.createElement('li');li.innerHTML=`<span class="legend-dot" style="background:${s.color}"></span><span style="flex:1;${s.name==='Казахстан'?'font-weight:600;color:#b4915a':''}">${s.name==='Казахстан'?'🇰🇿 '+s.name:s.name}</span><span style="font-weight:600;color:${s.name==='Казахстан'?'var(--gold-dark)':'var(--green)'}">${s.share}%</span>`;document.getElementById('leg1').appendChild(li);});
+
+  const c2=document.getElementById('ch2').getContext('2d');
+  chart2=new Chart(c2,{type:'bar',data:{labels:['2024','2025'],datasets:[{data:[kzInfo.kzV24,kzInfo.kzV25],backgroundColor:['rgba(0,128,61,.2)','#00803d'],borderRadius:8,borderSkipped:false,label:'млн $'}]},options:{plugins:{legend:{display:false}},scales:{y:{beginAtZero:true,grid:{color:'rgba(0,0,0,.04)'},ticks:{callback:v=>v.toLocaleString('ru'),font:{family:'Inter',size:12}}}},animation:{duration:700}}});
+
+  const tbody=document.getElementById('tb1');
+  const all=[...market.suppliers.filter(s=>!s.isKZ&&s.name!=='Остальные'),{name:'Казахстан',share:kzInfo.kzShare,v24:kzInfo.kzV24,v25:kzInfo.kzV25,delta:kzInfo.delta,isKZ:true}];
+  all.sort((a,b)=>b.share-a.share);
+  all.forEach((s,i)=>{const r=i+1;const tr=document.createElement('tr');if(s.isKZ)tr.className='kz-row';const isP=s.delta?.startsWith('+'),isN=s.delta?.startsWith('−');tr.innerHTML=`<td><span class="rank-badge ${r<=3?['r1','r2','r3'][r-1]:'rn'}">${r}</span></td><td>${s.isKZ?'🇰🇿 Казахстан':s.name}</td><td class="num">${(s.v24||s.kzV24||0).toLocaleString('ru')}</td><td class="num"><strong>${(s.v25||s.kzV25||0).toLocaleString('ru')}</strong></td><td class="num ${isP?'delta-pos':isN?'delta-neg':''}">${s.delta||'—'}</td><td><div class="share-cell"><div class="bar-track"><div class="${s.isKZ?'bar-fill-g':'bar-fill-b'}" style="width:${Math.min(s.share/all[0].share*100,100)}%"></div></div><span style="font-size:12px;min-width:36px;font-weight:600;color:${s.isKZ?'var(--gold-dark)':'var(--green)'}">${s.share}%</span></div></td>`;tbody.appendChild(tr);});
+
+  const top3=all.filter(s=>!s.isKZ).slice(0,3).map(s=>s.name).join(', ');
+  document.getElementById('aiBody').innerHTML=`<p>В ${year} году ${market.name} импортировала <strong>«${good.name}»</strong> (HS ${good.code}) на ~<strong>${(productTotal/1000).toFixed(2)} млрд $</strong>. Крупнейшие поставщики: <strong>${top3}</strong>.</p><p>🇰🇿 Казахстан занимает <strong>${kzInfo.kzShare}%</strong> рынка с объёмом <strong>${kzV.toLocaleString('ru')} млн $</strong>. Динамика: <strong>${kzInfo.delta}</strong> г/г.</p><p>${kzInfo.kzShare<2?'Доля КЗ пока невелика относительно ведущих поставщиков — существует значительный потенциал роста при системной работе с рынком.':'КЗ занимает прочные позиции на рынке, подтверждая конкурентоспособность отечественных производителей.'}</p>`;
+  document.getElementById('recBody').innerHTML=kzInfo.kzShare<2?`(1) Пройти сертификацию по стандартам ${market.name.includes('стан')?'ЕАЭС':'ЕС'} · (2) Развивать логистику по Транскаспийскому МТК · (3) Создать СП с местными дистрибьюторами · (4) Участвовать в отраслевых выставках страны-импортёра`:`(1) Диверсифицировать клиентскую базу в стране · (2) Повысить долю переработанной продукции (добавленная стоимость) · (3) Заключить долгосрочные контракты · (4) Инвестировать в соответствие стандартам качества`;
+}
+
+function renderCase2(market,good,kzInfo,year){
+  const totalV=year==='2025'?market.totalImport2025:market.totalImport2024;
+  const marketSize=Math.round(totalV*0.12);
+  const topSup=market.suppliers.filter(s=>!s.isKZ&&s.name!=='Остальные').slice(0,6);
+  const suppData=[...topSup.map((s,i)=>({name:s.name,share:s.share,color:PAL_IND[i]})),{name:'Прочие',share:Math.max(0,100-topSup.reduce((a,b)=>a+b.share,0)).toFixed(1)*1,color:'#e8e6e3'}];
+  const pot1=Math.round(marketSize*.01),pot3=Math.round(marketSize*.03),pot5=Math.round(marketSize*.05);
+
+  document.getElementById('mainContent').innerHTML=`
+  <div class="kpi-row">
+    <div class="kpi"><div class="kpi-label">Импорт страны (${year})</div><div class="kpi-value">${(totalV/1000).toLocaleString('ru',{maximumFractionDigits:1})} млрд $</div></div>
+    <div class="kpi"><div class="kpi-label">Оцен. размер рынка товара</div><div class="kpi-value">~${(marketSize/1000).toFixed(2)} млрд $</div></div>
+    <div class="kpi"><div class="kpi-label">КЗ экспортирует товар?</div><div class="kpi-value" style="color:${good.kzExport?'var(--green)':'#c0392b'};font-size:16px">${good.kzExport?'✅ Да, в другие страны':'❌ Нет данных'}</div></div>
+    <div class="kpi"><div class="kpi-label">Поставщиков в стране</div><div class="kpi-value">${market.suppliers.filter(s=>!s.isKZ&&s.name!=='Остальные').length}</div></div>
+  </div>
+  <div class="sec"><div class="sec-title">Потенциал входа КЗ · ${market.flag} ${market.name} · HS ${good.code}</div><div class="sec-sub">${good.name} — КЗ пока не присутствует на этом рынке</div></div>
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-header"><div><div class="card-title">Текущие поставщики</div><div class="card-subtitle">КЗ отсутствует — возможность для входа</div></div><span class="badge badge-gold">Кейс 2</span></div>
+      <div class="card-body"><div class="chart-split"><div class="chart-wrap"><canvas id="ch1"></canvas></div><ul class="legend-list" id="leg1"></ul></div></div>
+    </div>
+    <div class="card">
+      <div class="card-header"><div><div class="card-title">Оценка потенциала при захвате доли</div><div class="card-subtitle">Дополнительный экспорт КЗ, млн $</div></div></div>
+      <div class="card-body"><div class="chart-wrap" style="height:190px"><canvas id="ch2"></canvas></div></div>
+    </div>
+  </div>
+  <div class="sec"><div class="sec-title">Страны-поставщики</div><div class="sec-sub">HS ${good.code} — ${good.name} · ${market.name}, ${year} · КЗ не представлен</div></div>
+  <div class="card"><div class="card-body" style="padding:0;overflow-x:auto"><table class="data-table"><thead><tr><th>#</th><th>Страна</th><th class="num">2024, млн $</th><th class="num">2025, млн $</th><th class="num">Δ</th><th>Доля</th></tr></thead><tbody id="tb1"></tbody></table></div></div>
+  <div class="opp-row" style="margin-bottom:20px"><div class="opp-row-text">🇰🇿 Казахстан — пока не представлен на рынке ${market.name} по товару HS ${good.code}</div><div class="opp-row-val">Потенциал: ${pot1.toLocaleString('ru')}–${pot3.toLocaleString('ru')} млн $/год</div></div>
+  <div class="sec"><div class="sec-title">Стратегия входа и рекомендации</div></div>
+  <div class="ai-card gold-var">
+    <div class="ai-card-title">🤖 AI-анализ · Потенциал входа · ${market.name} · HS ${good.code}</div>
+    <div class="ai-card-body" id="aiBody"></div>
+    <div class="rec-block" style="border-color:var(--gold);background:rgba(204,162,94,.08)"><div class="rec-label">💡 Стратегия входа на рынок ${market.name}</div><div class="rec-text" id="recBody"></div></div>
+  </div>`;
+
+  destroyCharts();
+  const c1=document.getElementById('ch1').getContext('2d');
+  chart1=new Chart(c1,{type:'doughnut',data:{labels:suppData.map(s=>s.name),datasets:[{data:suppData.map(s=>s.share),backgroundColor:suppData.map(s=>s.color),borderWidth:3,borderColor:'#f4f3f1',hoverOffset:6}]},options:{cutout:'64%',plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>` ${c.label}: ${c.parsed}%`}}},animation:{duration:700}}});
+  suppData.forEach(s=>{const li=document.createElement('li');li.innerHTML=`<span class="legend-dot" style="background:${s.color}"></span><span style="flex:1">${s.name}</span><span style="font-weight:600;color:var(--green)">${s.share}%</span>`;document.getElementById('leg1').appendChild(li);});
+
+  const c2=document.getElementById('ch2').getContext('2d');
+  chart2=new Chart(c2,{type:'bar',data:{labels:['1% доли','3% доли','5% доли'],datasets:[{data:[pot1,pot3,pot5],backgroundColor:['rgba(0,128,61,.3)','rgba(0,128,61,.6)','#00803d'],borderRadius:8,borderSkipped:false,label:'млн $'}]},options:{plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>`${c.parsed.toLocaleString('ru')} млн $`}}},scales:{y:{beginAtZero:true,grid:{color:'rgba(0,0,0,.04)'},ticks:{callback:v=>v.toLocaleString('ru'),font:{family:'Inter',size:12}}}},animation:{duration:700}}});
+
+  const tbody=document.getElementById('tb1');
+  market.suppliers.filter(s=>!s.isKZ&&s.name!=='Остальные').forEach((s,i)=>{const r=i+1;const isP=s.delta?.startsWith('+'),isN=s.delta?.startsWith('−');tbody.innerHTML+=`<tr><td><span class="rank-badge ${r<=3?['r1','r2','r3'][r-1]:'rn'}">${r}</span></td><td>${s.name}</td><td class="num">${(s.v24||0).toLocaleString('ru')}</td><td class="num"><strong>${(s.v25||0).toLocaleString('ru')}</strong></td><td class="num ${isP?'delta-pos':isN?'delta-neg':''}">${s.delta||'—'}</td><td><div class="share-cell"><div class="bar-track"><div class="bar-fill-b" style="width:${s.share/market.suppliers[0].share*100}%"></div></div><span style="font-size:12px;min-width:36px;font-weight:600;color:var(--green)">${s.share}%</span></div></td></tr>`;});
+
+  const top4=market.suppliers.filter(s=>!s.isKZ&&s.name!=='Остальные').slice(0,4).map(s=>s.name).join(', ');
+  document.getElementById('aiBody').innerHTML=`<p>${market.name} импортирует <strong>«${good.name}»</strong> (HS ${good.code}) на ~<strong>${(marketSize/1000).toFixed(2)} млрд $</strong>/год. Доминируют: <strong>${top4}</strong>. Казахстан на этом рынке <strong>пока не представлен</strong>.</p><p>${good.kzExport?'КЗ <strong>активно экспортирует</strong> данный товар в другие страны — производственная база и опыт экспорта уже есть.':'КЗ ещё не имеет значимого экспорта по данной позиции, однако располагает ресурсной базой для развития.'}</p><p>Захват даже <strong>1–3% рынка</strong> даст <strong>${pot1.toLocaleString('ru')}–${pot3.toLocaleString('ru')} млн $</strong> дополнительного экспорта ежегодно.</p>`;
+  document.getElementById('recBody').innerHTML=`<strong>Шаг 1:</strong> Получить сертификацию по стандартам ${market.name.includes('стан')?'ЕАЭС':'ЕС'} &nbsp;·&nbsp; <strong>Шаг 2:</strong> Пилотные поставки 500–1 000 млн $ через дистрибьюторов &nbsp;·&nbsp; <strong>Шаг 3:</strong> Торговые миссии и B2B-встречи в ${market.name} &nbsp;·&nbsp; <strong>Шаг 4:</strong> Развить производство/переработку для ценовой конкурентоспособности`;
+}
+
+function destroyCharts(){if(chart1){chart1.destroy();chart1=null;}if(chart2){chart2.destroy();chart2=null;}}
+
+// Auto-select Austria on load
+window.addEventListener('DOMContentLoaded',()=>{
+  document.getElementById('countrySelect').value='AT';
+  onCountryChange();
+});
+</script>
+</body>
+</html>

@@ -126,6 +126,12 @@ h1{font-size:32px!important}
 .btn:hover{background:var(--petrol);color:#fff}
 .note{border-radius:12px}
 th{border-bottom:1px solid var(--line)}
+.top-links{display:flex;gap:10px;align-items:center;margin-left:auto;flex-wrap:wrap}
+.top-link{display:inline-flex;align-items:center;gap:6px;padding:10px 16px;border-radius:10px;font-size:14px;font-weight:600;text-decoration:none;transition:all .2s;white-space:nowrap}
+.top-link.outline{border:1px solid var(--petrol);color:var(--petrol);background:#fff}
+.top-link.outline:hover{background:var(--hover)}
+.top-link.solid{background:var(--petrol);color:#fff;border:1px solid var(--petrol)}
+.top-link.solid:hover{opacity:.9}
 @media (max-width:900px){
   .shell{padding:0 12px;gap:12px}
   #rail{max-height:none;margin-top:12px}
@@ -139,6 +145,10 @@ th{border-bottom:1px solid var(--line)}
   <form class="search" id="searchform" role="search" autocomplete="off">
     <input id="q" type="search" placeholder="Найти товар: код HS (870380, 0306) или слова (вино, медикаменты)" aria-label="Поиск товара">
   </form>
+  <nav class="top-links" aria-label="Дашборды Казахстана">
+    <a href="kazakhstan.html" class="top-link outline">🇰🇿 Импорт КЗ</a>
+    <a href="kz_export.html" class="top-link solid">📤 Экспорт КЗ</a>
+  </nav>
 </header>
 <div class="shell">
   <nav id="rail" class="closed" aria-label="Рынки"></nav>
