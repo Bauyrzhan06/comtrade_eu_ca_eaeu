@@ -1,0 +1,58 @@
+/* ============================================================
+   components.js — общая шапка и подвал для всех страниц
+   На странице нужны два пустых блока:
+     <div id="app-header" data-active="markets"></div>
+     <div id="app-footer"></div>
+   data-active: index | markets | kazakhstan | kz_export
+   Чтобы добавить пункт меню — допишите его в массив NAV.
+   ============================================================ */
+(function () {
+  'use strict';
+
+  var NAV = [
+    ['index',      'index.html',      'Главная'],
+    ['markets',    'markets.html',    'Рынки'],
+    ['kazakhstan', 'kazakhstan.html', 'Импорт КЗ'],
+    ['kz_export',  'kz_export.html',  'Экспорт КЗ']
+  ];
+
+  function header(active) {
+    var links = NAV.map(function (n) {
+      return '<a href="' + n[1] + '"' + (n[0] === active ? ' aria-current="page"' : '') + '>' + n[2] + '</a>';
+    }).join('');
+    return '' +
+      '<header class="site-header"><div class="container site-header__inner">' +
+        '<a class="brand" href="index.html" aria-label="Холдинг «Байтерек» — на главную">' +
+          '<img class="brand__logo" src="assets/img/baiterek_logo.png" alt="Холдинг «Байтерек»">' +
+          '<span class="brand__sep" aria-hidden="true"></span>' +
+          '<span class="brand__prod"><b>Аналитика торговли</b>ЕС · ЦА · ЕАЭС</span>' +
+        '</a>' +
+        '<nav class="nav" id="main-nav" aria-label="Основное меню">' + links + '</nav>' +
+        '<a class="btn btn--primary btn--sm site-header__cta" href="markets.html">Открыть аналитику</a>' +
+        '<button class="burger" type="button" aria-label="Меню" aria-expanded="false" aria-controls="main-nav"><span></span></button>' +
+      '</div></header>';
+  }
+
+  function footer() {
+    return '' +
+      '<footer class="site-footer"><div class="container site-footer__inner">' +
+        '<span>Источник данных: <b>UN Comtrade</b> · период 2024–2025</span>' +
+        '<nav aria-label="Разделы">' +
+          NAV.map(function (n) { return '<a href="' + n[1] + '">' + n[2] + '</a>'; }).join('') +
+        '</nav>' +
+      '</div></footer>';
+  }
+
+  var h = document.getElementById('app-header');
+  if (h) {
+    h.outerHTML = header(h.getAttribute('data-active'));
+    var burger = document.querySelector('.burger');
+    var nav = document.getElementById('main-nav');
+    burger.addEventListener('click', function () {
+      var open = nav.classList.toggle('is-open');
+      burger.setAttribute('aria-expanded', String(open));
+    });
+  }
+  var f = document.getElementById('app-footer');
+  if (f) f.outerHTML = footer();
+})();

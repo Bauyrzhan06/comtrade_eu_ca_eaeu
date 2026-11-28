@@ -2,376 +2,98 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Байтерек</title>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
-<link rel="icon" href="favicon.png" type="image/png">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Холдинг «Байтерек» · Аналитика торговли ЕС, Центральной Азии и ЕАЭС</title>
+<meta name="description" content="Интерактивная аналитика торговли по странам, поставщикам и товарам HS6. Данные UN Comtrade, 2024–2025.">
+<link rel="icon" href="assets/img/favicon.png" type="image/png">
+<script>/* старые ссылки вида index.html#market вели на дашборд рынков — переносим туда */
+if (/^#(overview|market|product)$/.test(location.hash)) location.replace('markets.html' + location.hash);</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=PT+Sans:wght@400;700&family=PT+Serif:wght@400;700&display=swap">
-<style>
-:root{
-  --paper:#F5F6F4; --panel:#FFFFFF; --ink:#17252E; --muted:#5B6B73; --line:#D5DDDF;
-  --petrol:#0E5E6F; --mist:#B9CFD4; --buoy:#F2B705; --pos:#1F7A4D; --neg:#B3372B; --hover:#EAF1F2;
-  --serif:'PT Serif',Georgia,'Times New Roman',serif; --sans:'PT Sans','Segoe UI',system-ui,-apple-system,Arial,sans-serif;
-}
-@media (prefers-color-scheme: dark){
-  :root:not([data-theme="light"]){
-    --paper:#0F1A20; --panel:#16252D; --ink:#E7EEF0; --muted:#9BB0B8; --line:#2A3C45;
-    --petrol:#58B7CB; --mist:#3E6572; --buoy:#F2C23A; --pos:#5CC48F; --neg:#F08B7E; --hover:#1D323B;
-  }
-}
-:root[data-theme="dark"]{
-  --paper:#0F1A20; --panel:#16252D; --ink:#E7EEF0; --muted:#9BB0B8; --line:#2A3C45;
-  --petrol:#58B7CB; --mist:#3E6572; --buoy:#F2C23A; --pos:#5CC48F; --neg:#F08B7E; --hover:#1D323B;
-}
-*{box-sizing:border-box}
-html,body{margin:0}
-body{background:var(--paper);color:var(--ink);font:16px/1.45 var(--sans);font-variant-numeric:tabular-nums;
-  padding-bottom:env(safe-area-inset-bottom,0px);-webkit-text-size-adjust:100%}
-h1,h2,h3{font-family:var(--serif);font-weight:700;line-height:1.2;margin:0}
-button,select,input{font:inherit;color:inherit}
-:focus-visible{outline:3px solid var(--buoy);outline-offset:2px}
-a{color:var(--petrol)}
-.top{position:sticky;top:0;z-index:5;background:var(--petrol);color:#fff;
-  padding:calc(10px + env(safe-area-inset-top,0px)) 20px 10px;display:flex;gap:20px;align-items:center;flex-wrap:wrap}
-.brand{font-family:var(--serif);font-size:20px;font-weight:700;white-space:nowrap}
-.brand small{display:block;font:400 13px var(--sans);opacity:.85}
-.search{flex:1 1 320px;max-width:640px;position:relative}
-.search input{width:100%;padding:11px 14px;border:0;border-radius:4px;background:#fff;color:#17252E;font-size:16px}
-.search input::placeholder{color:#5B6B73}
-.shell{display:grid;grid-template-columns:260px 1fr;gap:0;max-width:1400px;margin:0 auto}
-#rail{padding:18px 12px 40px 20px;border-right:1px solid var(--line);min-height:calc(100vh - 64px);align-self:start;position:sticky;top:64px;max-height:calc(100vh - 64px);overflow:auto}
-#rail h3{font-size:15px;margin:18px 0 6px;color:var(--muted)}
-#rail a{display:block;padding:7px 8px;border-radius:4px;text-decoration:none;color:var(--ink);cursor:pointer}
-#rail a:hover{background:var(--hover)}
-#rail a[aria-current="true"]{background:var(--hover);box-shadow:inset 3px 0 0 var(--buoy);font-weight:700}
-#rail .sz{display:block;height:3px;background:var(--petrol);margin-top:4px;border-radius:2px;opacity:.7}
-#rail .mir{font-size:12px;color:var(--muted);margin-left:6px}
-main{padding:24px 28px 60px;min-width:0}
-.lead{max-width:70ch;color:var(--ink);margin:10px 0 0}
-.bar-row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:16px 0 4px}
-.seg{display:inline-flex;border:1px solid var(--line);border-radius:4px;overflow:hidden;background:var(--panel)}
-.seg button{border:0;background:transparent;padding:7px 16px;cursor:pointer}
-.seg button[aria-pressed="true"]{background:var(--petrol);color:#fff}
-.ctl{display:inline-flex;gap:8px;align-items:center}
-select,.filter{padding:7px 10px;border:1px solid var(--line);border-radius:4px;background:var(--panel)}
-.btn{padding:7px 14px;border:1px solid var(--petrol);background:transparent;color:var(--petrol);border-radius:4px;cursor:pointer}
-.btn:hover{background:var(--petrol);color:#fff}
-.note{border-left:4px solid var(--buoy);background:var(--panel);padding:10px 14px;margin:16px 0;max-width:80ch;font-size:15px}
-.cols{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:32px;margin-top:28px}
-section{margin-top:30px}
-.cols section{margin-top:0}
-section>h2{font-size:21px;margin-bottom:4px}
-section>p.sub{margin:0 0 10px;color:var(--muted);font-size:14px}
-.tw{overflow-x:auto}
-table{border-collapse:collapse;width:100%;font-size:15px}
-th{font-weight:700;text-align:left;font-size:13px;color:var(--muted);padding:6px 8px;border-bottom:2px solid var(--ink);white-space:nowrap}
-td{padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
-th.n,td.n{text-align:right}
-tr.click{cursor:pointer}
-tr.click:hover td{background:var(--hover)}
-tr.sel td{background:var(--hover)}
-td.name{min-width:160px}
-td.code{font-weight:700;white-space:nowrap}
-td.bar,th.bar{width:16%;min-width:70px}
-.bar i{display:block;height:10px;background:var(--petrol);border-radius:2px}
-.bar i.prev{height:5px;background:var(--mist);margin-top:3px}
-.pos{color:var(--pos)} .neg{color:var(--neg)}
-.small{font-size:13px;color:var(--muted)}
-.empty{padding:28px 0;color:var(--muted)}
-.results{list-style:none;margin:14px 0 0;padding:0;max-width:900px}
-.results li{border-bottom:1px solid var(--line)}
-.results a{display:block;padding:10px 6px;text-decoration:none;color:var(--ink);cursor:pointer}
-.results a:hover{background:var(--hover)}
-.results b{font-variant-numeric:tabular-nums;margin-right:10px}
-.crumb{font-size:14px;margin-bottom:8px}
-.crumb a{cursor:pointer}
-@media (max-width:900px){
-  .shell{grid-template-columns:1fr}
-  #rail{position:static;min-height:0;max-height:none;border-right:0;border-bottom:1px solid var(--line);padding:12px 16px}
-  #rail.closed .groups{display:none}
-  .cols{grid-template-columns:minmax(0,1fr);gap:28px}
-  select{max-width:100%}
-  .ctl{flex-wrap:wrap;max-width:100%}
-  .ctl select{width:100%}
-  section{min-width:0}
-  main{padding:18px 16px 50px}
-  .top{padding-left:16px;padding-right:16px;gap:10px}
-  .brand{white-space:normal;font-size:18px}
-  .search{flex:1 1 100%;max-width:none}
-  h1{overflow-wrap:anywhere}
-  td.bar{display:none}
-}
-@media (min-width:901px){#railtoggle{display:none}}
-@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
-/* ===== Стиль в духе Baiterek jobs ===== */
-:root:root:root{
-  --paper:#F4F3F1; --panel:#FFFFFF; --ink:#2B2B2B; --muted:#7A7A7A; --line:#E6E3DE;
-  --petrol:#0B7A3B; --mist:#B7D9C4; --buoy:#B08D57; --pos:#1F7A4D; --neg:#B3372B; --hover:#EEF5F0;
-  --serif:'Inter',system-ui,sans-serif; --sans:'Inter',system-ui,sans-serif;
-}
-.top{background:#fff;color:var(--ink);box-shadow:0 1px 0 var(--line);padding-top:18px;padding-bottom:18px}
-.brand small{color:var(--muted);opacity:1}
-.search input{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:14px 18px}
-.shell{gap:32px;padding:0 24px}
-#rail{background:#fff;border:0;border-radius:20px;margin-top:24px;padding:24px 16px;
-  box-shadow:0 2px 12px rgba(0,0,0,.04);top:104px;max-height:calc(100vh - 128px)}
-#rail a{border-radius:10px}
-main{padding:24px 0 60px}
-section,.cols section{background:#fff;border-radius:20px;padding:28px;box-shadow:0 2px 12px rgba(0,0,0,.04)}
-section>h2{font-size:24px}
-h1{font-size:32px!important}
-.btn,.seg,select,.filter{border-radius:12px}
-.btn{padding:10px 18px}
-.btn:hover{background:var(--petrol);color:#fff}
-.note{border-radius:12px}
-th{border-bottom:1px solid var(--line)}
-.top-links{display:flex;gap:10px;align-items:center;margin-left:auto;flex-wrap:wrap}
-.top-link{display:inline-flex;align-items:center;gap:6px;padding:10px 16px;border-radius:10px;font-size:14px;font-weight:600;text-decoration:none;transition:all .2s;white-space:nowrap}
-.top-link.outline{border:1px solid var(--petrol);color:var(--petrol);background:#fff}
-.top-link.outline:hover{background:var(--hover)}
-.top-link.solid{background:var(--petrol);color:#fff;border:1px solid var(--petrol)}
-.top-link.solid:hover{opacity:.9}
-@media (max-width:900px){
-  .shell{padding:0 12px;gap:12px}
-  #rail{max-height:none;margin-top:12px}
-  section,.cols section{padding:18px}
-}
-</style>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="assets/css/base.css">
+<link rel="stylesheet" href="assets/css/landing.css">
 </head>
 <body>
-<header class="top">
-  <div class="brand">Импорт ЕС, Центральной Азии и ЕАЭС<small>по странам-поставщикам и товарам HS6, 2024–2025 · UN Comtrade</small></div>
-  <form class="search" id="searchform" role="search" autocomplete="off">
-    <input id="q" type="search" placeholder="Найти товар: код HS (870380, 0306) или слова (вино, медикаменты)" aria-label="Поиск товара">
-  </form>
-  <nav class="top-links" aria-label="Дашборды Казахстана">
-    <a href="kazakhstan.html" class="top-link outline"> Импорт КЗ</a>
-    <a href="kz_export.html" class="top-link solid"> Экспорт КЗ</a>
-  </nav>
-</header>
-<div class="shell">
-  <nav id="rail" class="closed" aria-label="Рынки"></nav>
-  <main id="main"><p class="empty">Загрузка…</p></main>
-</div>
-<script src="data/common.js"></script>
-<script src="data/index.js"></script>
-<script>
-(function(){
-'use strict';
-var YEARS=[2024,2025];
-var COMMON=window.COMMON, INDEX=window.INDEX||[];
-var H=COMMON.H, IND=COMMON.IND, SUB=COMMON.SUB, H4=COMMON.H4;
-var GROUPS=[['eu','Европейский союз'],['ca','Центральная Азия'],['eaeu','ЕАЭС']];
-var state={view:'overview',cc:null,year:2025,partner:0,hs:null,filter:''};
-var loaded={}, htMaps={}, htReady=false;
-var main=document.getElementById('main'), rail=document.getElementById('rail'), q=document.getElementById('q');
 
-/* ---------- helpers ---------- */
-function el(tag,attrs,kids){var e=document.createElement(tag);
-  if(attrs){for(var k in attrs){var v=attrs[k]; if(v==null||v===false)continue;
-    if(k==='class')e.className=v; else if(k==='text')e.textContent=v; else if(k.slice(0,2)==='on')e.addEventListener(k.slice(2),v); else e.setAttribute(k,v===true?'':v);}}
-  (kids||[]).forEach(function(c){if(c==null)return; e.appendChild(typeof c==='string'?document.createTextNode(c):c);}); return e;}
-var nf0=new Intl.NumberFormat('ru-RU',{maximumFractionDigits:0}), nf1=new Intl.NumberFormat('ru-RU',{maximumFractionDigits:1,minimumFractionDigits:1}), nf2=new Intl.NumberFormat('ru-RU',{maximumFractionDigits:2,minimumFractionDigits:2});
-function mln(usd){return nf1.format(usd/1e6);}
-function money(usd){var a=Math.abs(usd); if(a>=1e9)return nf2.format(usd/1e9)+' млрд $'; if(a>=1e6)return nf1.format(usd/1e6)+' млн $'; if(a>=1e3)return nf0.format(usd/1e3)+' тыс. $'; return nf0.format(usd)+' $';}
-function pct(x){return nf1.format(x*100)+'%';}
-function delta(a,b){ // a=2024, b=2025
-  if(!(a>0)) return b>0?el('span',{class:'small',text:'новый'}):el('span',{class:'small',text:'—'});
-  var d=b/a-1; return el('span',{class:d>=0?'pos':'neg',text:(d>=0?'+':'−')+nf1.format(Math.abs(d)*100)+'%'});}
-function yi(y){return y===2024?0:1;}
-function info(cc){return INDEX.filter(function(x){return x.c===cc;})[0];}
-function loadScript(src){return new Promise(function(res,rej){ if(loaded[src])return res();
-  var s=document.createElement('script'); s.src=src; s.onload=function(){loaded[src]=1;res();}; s.onerror=function(){rej(new Error('Не удалось загрузить '+src+'. Откройте сайт из папки, где рядом лежит папка data.'));}; document.head.appendChild(s);});}
-function ensureCountry(cc){ if(window.DATA&&window.DATA[cc])return Promise.resolve(window.DATA[cc]); return loadScript('data/c_'+cc+'.js').then(function(){return window.DATA[cc];});}
-function ensureHT(){ if(window.HT)return Promise.resolve(); return loadScript('data/ht.js');}
-function prepared(D){ if(D._I)return D; D._I={}; D.I.forEach(function(r){var k=r[0]+'_'+r[1]; (D._I[k]=D._I[k]||[]).push([r[2],r[3]]);}); return D;}
-function csv(name,head,rows){var t='\uFEFF'+[head].concat(rows).map(function(r){return r.map(function(c){c=String(c==null?'':c); return /[;"\n]/.test(c)?'"'+c.replace(/"/g,'""')+'"':c;}).join(';');}).join('\r\n');
-  var a=el('a',{href:URL.createObjectURL(new Blob([t],{type:'text/csv;charset=utf-8'})),download:name}); document.body.appendChild(a); a.click(); a.remove();}
-function yearSeg(){var s=el('div',{class:'seg',role:'group','aria-label':'Год'});
-  YEARS.forEach(function(y){s.appendChild(el('button',{type:'button','aria-pressed':String(state.year===y),text:String(y),onclick:function(){state.year=y;render();}}));}); return s;}
-function setView(v){state.view=v; if(location.hash!=='#'+v)location.hash=v; else render();}
+<div id="app-header" data-active="index"></div>
 
-/* ---------- rail ---------- */
-function renderRail(){
-  rail.innerHTML='';
-  var t=el('button',{type:'button',id:'railtoggle',class:'btn','aria-expanded':String(!rail.classList.contains('closed')),text:'Выбрать рынок',onclick:function(){rail.classList.toggle('closed'); t.setAttribute('aria-expanded',String(!rail.classList.contains('closed')));}});
-  rail.appendChild(t);
-  var g=el('div',{class:'groups'}); rail.appendChild(g);
-  g.appendChild(el('a',{role:'link',tabindex:'0','aria-current':String(state.view==='overview'),text:'Все рынки',onclick:function(){state.cc=null;setView('overview');}}));
-  var mx=Math.max.apply(null,INDEX.map(function(x){return x.v[yi(state.year)]||0;}).concat([1]));
-  GROUPS.forEach(function(gr){
-    var items=INDEX.filter(function(x){return x.g===gr[0];}); if(!items.length)return;
-    g.appendChild(el('h3',{text:gr[1]}));
-    items.sort(function(a,b){return a.n.localeCompare(b.n,'ru');}).forEach(function(x){
-      var cur=state.view==='market'&&state.cc===x.c;
-      var a=el('a',{role:'link',tabindex:'0','aria-current':String(cur),onclick:function(){openMarket(x.c);},onkeydown:function(e){if(e.key==='Enter')openMarket(x.c);}},
-        [x.n, x.m?el('span',{class:'mir',text:'зеркально'}):null, el('span',{class:'sz',style:'width:'+Math.max(2,(x.v[yi(state.year)]||0)/mx*100)+'%'})]);
-      g.appendChild(a);});
-  });
-}
-function openMarket(cc){state.cc=cc;state.partner=0;state.filter='';rail.classList.add('closed');setView('market');}
+<main class="container page">
 
-/* ---------- overview ---------- */
-function renderOverview(){
-  var y=yi(state.year), prev=y-1;
-  var rows=INDEX.slice().sort(function(a,b){return (b.v[y]||0)-(a.v[y]||0);});
-  var mx=Math.max.apply(null,rows.map(function(x){return x.v[y]||0;}).concat([1]));
-  var tot=rows.reduce(function(s,x){return s+(x.v[y]||0);},0);
-  var sec=el('section'); 
-  sec.appendChild(el('h2',{text:'Какие рынки есть'}));
-  sec.appendChild(el('p',{class:'lead',text:'Выберите страну слева или найдите товар в строке поиска сверху. Здесь — размер импорта каждого рынка в '+state.year+' году; по клику откроются поставщики, структура и товары HS6.'}));
-  var bar=el('div',{class:'bar-row'},[yearSeg(), el('span',{class:'small',text:'Рынков: '+rows.length+' · общий импорт: '+money(tot)})]);
-  var tb=el('table'); tb.appendChild(el('thead',null,[el('tr',null,[el('th',{text:'Рынок'}),el('th',{class:'bar',text:''}),el('th',{class:'n',text:'2024, млн $'}),el('th',{class:'n',text:'2025, млн $'}),el('th',{class:'n',text:'Δ'}),el('th',{text:'Крупнейший поставщик'}),el('th',{class:'n',text:'Доля'})])]));
-  var tbody=el('tbody');
-  rows.forEach(function(x){
-    var tr=el('tr',{class:'click',tabindex:'0',onclick:function(){openMarket(x.c);},onkeydown:function(e){if(e.key==='Enter')openMarket(x.c);}});
-    tr.appendChild(el('td',{class:'name'},[el('b',{text:x.n}), x.m?el('span',{class:'small',text:' · зеркальные данные'}):null]));
-    tr.appendChild(el('td',{class:'bar'},[el('i',{style:'width:'+Math.max(1,(x.v[y]||0)/mx*100)+'%'})]));
-    tr.appendChild(el('td',{class:'n',text:x.v[0]?mln(x.v[0]):'—'})); tr.appendChild(el('td',{class:'n',text:x.v[1]?mln(x.v[1]):'—'}));
-    tr.appendChild(el('td',{class:'n'},[delta(x.v[0],x.v[1])]));
-    var tp=x.tp&&x.tp[y]; tr.appendChild(el('td',{text:tp?tp[0]:'—'})); tr.appendChild(el('td',{class:'n',text:tp?pct(tp[1]):'—'}));
-    tbody.appendChild(tr);});
-  tb.appendChild(tbody);
-  sec.appendChild(bar); sec.appendChild(el('div',{class:'tw'},[tb]));
-  main.replaceChildren(sec);
-}
+  <section class="hero hero--center" aria-labelledby="h1">
+    <span class="hero__badge">UN Comtrade · данные 2024–2025</span>
+    <h1 id="h1">Торговля <em>ЕС, Центральной Азии</em> и ЕАЭС</h1>
+    <p class="hero__sub">Кто и что продаёт на рынки, куда растут поставки и какие товары в тренде: от страны до кода HS6 в несколько кликов.</p>
+    <div class="hero__actions">
+      <a class="btn btn--light" href="markets.html">Смотреть рынки →</a>
+      <a class="btn btn--ghost" href="kazakhstan.html">Импорт Казахстана</a>
+    </div>
+  </section>
 
-/* ---------- market ---------- */
-function renderMarket(){
-  var x=info(state.cc); if(!x){setView('overview');return;}
-  main.replaceChildren(el('p',{class:'empty',text:'Загружаю данные: '+x.n+'…'}));
-  ensureCountry(state.cc).then(function(D){prepared(D); drawMarket(x,D);}).catch(function(e){main.replaceChildren(el('p',{class:'empty',text:e.message}));});
-}
-function drawMarket(x,D){
-  var y=yi(state.year), P=D.P, p=state.partner;
-  var total=P[p][1+y], prevT=y>0?P[p][1+y-1]:0, mkt=P[0][1+y];
-  var frag=document.createDocumentFragment();
-  frag.appendChild(el('div',{class:'crumb'},[el('a',{text:'Все рынки',onclick:function(){state.cc=null;setView('overview');}}),' / '+x.n]));
-  frag.appendChild(el('h1',{style:'font-family:var(--serif);font-size:30px;margin:0',text:'Импорт '+x.gen+(p?' · поставщик: '+P[p][0]:'')}));
-  var sentence='В '+state.year+' году — '+money(total)+(y>0&&prevT>0?', '+(total>=prevT?'на ':'на ')+nf1.format(Math.abs(total/prevT-1)*100)+'% '+(total>=prevT?'больше':'меньше')+', чем в 2024':'')+'.';
-  if(p===0){var cnt=0,big=null;for(var i=1;i<P.length;i++){if(P[i][1+y]>0){cnt++; if(!big||P[i][1+y]>P[big][1+y])big=i;}}
-    sentence+=' Поставщиков: '+cnt+(big?'; крупнейший — '+P[big][0]+' ('+pct(P[big][1+y]/mkt)+').':'.')+' Товарных позиций HS6: '+nf0.format(P[0][5+y])+'.';}
-  else sentence+=' Это '+pct(mkt?total/mkt:0)+' всего импорта '+x.gen+'. Товарных позиций HS6: '+nf0.format(P[p][5+y])+'.';
-  frag.appendChild(el('p',{class:'lead',text:sentence}));
-  if(x.m)frag.appendChild(el('p',{class:'note',text:'Зеркальные данные. У Comtrade нет собственных данных об импорте '+x.gen+', поэтому показан экспорт других стран в '+x.n+' (цены FOB, не все страны отчитываются). Это оценка, а не точная сумма импорта.'}));
-  // controls
-  var sel=el('select',{id:'psel','aria-label':'Поставщик',onchange:function(){state.partner=+this.value;state.filter='';render();}});
-  sel.appendChild(el('option',{value:'0',text:'Все поставщики'}));
-  var order=[];for(var j=1;j<P.length;j++)order.push(j); order.sort(function(a,b){return P[a][0].localeCompare(P[b][0],'ru');});
-  order.forEach(function(j){if(P[j][1]+P[j][2]>0)sel.appendChild(el('option',{value:String(j),selected:j===p,text:P[j][0]}));});
-  frag.appendChild(el('div',{class:'bar-row'},[yearSeg(),el('label',{class:'ctl'},['Поставщик',sel]), p?el('button',{class:'btn',type:'button',text:'Сбросить поставщика',onclick:function(){state.partner=0;render();}}):null]));
-  // suppliers + industries
-  var cols=el('div',{class:'cols'});
-  var s1=el('section'); s1.appendChild(el('h2',{text:'Откуда везут'})); s1.appendChild(el('p',{class:'sub',text:'Десять крупнейших поставщиков в '+state.year+'. Нажмите на страну, чтобы увидеть, что именно она поставляет.'}));
-  var ps=[];for(var k=1;k<P.length;k++)if(P[k][1+y]>0)ps.push(k); ps.sort(function(a,b){return P[b][1+y]-P[a][1+y];}); ps=ps.slice(0,10);
-  var mxp=Math.max(1,ps.length?P[ps[0]][1+y]:1);
-  var t1=el('table'); t1.appendChild(el('thead',null,[el('tr',null,[el('th',{text:'Страна'}),el('th',{class:'bar'}),el('th',{class:'n',text:'2024, млн $'}),el('th',{class:'n',text:'2025, млн $'}),el('th',{class:'n',text:'Δ'}),el('th',{class:'n',text:'Доля'})])]));
-  var b1=el('tbody'); ps.forEach(function(k){
-    var tr=el('tr',{class:'click'+(k===p?' sel':''),tabindex:'0',onclick:function(){state.partner=k;state.filter='';render();},onkeydown:function(e){if(e.key==='Enter'){state.partner=k;render();}}});
-    tr.appendChild(el('td',{class:'name',text:P[k][0]}));
-    tr.appendChild(el('td',{class:'bar'},[el('i',{style:'width:'+Math.max(1,P[k][1+y]/mxp*100)+'%'}), y>0?el('i',{class:'prev',style:'width:'+Math.max(1,P[k][1]/mxp*100)+'%'}):null]));
-    tr.appendChild(el('td',{class:'n',text:P[k][1]?mln(P[k][1]):'—'})); tr.appendChild(el('td',{class:'n',text:P[k][2]?mln(P[k][2]):'—'}));
-    tr.appendChild(el('td',{class:'n'},[delta(P[k][1],P[k][2])])); tr.appendChild(el('td',{class:'n',text:pct(P[k][1+y]/mkt)})); b1.appendChild(tr);});
-  t1.appendChild(b1); s1.appendChild(el('div',{class:'tw'},[t1]));
-  var s2=el('section'); s2.appendChild(el('h2',{text:'Что везут'})); s2.appendChild(el('p',{class:'sub',text:'Структура импорта по промышленности'+(p?' из '+P[p][0]:'')+', '+state.year+'. Классификация СВОД.'}));
-  var ind=(D._I[p+'_'+y]||[]).slice().sort(function(a,b){return b[1]-a[1];}); var mxi=Math.max(1,ind.length?ind[0][1]:1);
-  var t2=el('table'); t2.appendChild(el('thead',null,[el('tr',null,[el('th',{text:'Промышленность'}),el('th',{class:'bar'}),el('th',{class:'n',text:'млн $'}),el('th',{class:'n',text:'Доля'})])]));
-  var b2=el('tbody'); ind.slice(0,12).forEach(function(r){var tr=el('tr');
-    tr.appendChild(el('td',{class:'name',text:IND[r[0]].charAt(0)+IND[r[0]].slice(1).toLowerCase()})); tr.appendChild(el('td',{class:'bar'},[el('i',{style:'width:'+Math.max(1,r[1]/mxi*100)+'%'})]));
-    tr.appendChild(el('td',{class:'n',text:mln(r[1])})); tr.appendChild(el('td',{class:'n',text:pct(total?r[1]/total:0)})); b2.appendChild(tr);});
-  t2.appendChild(b2); s2.appendChild(el('div',{class:'tw'},[t2]));
-  cols.appendChild(s1); cols.appendChild(s2); frag.appendChild(cols);
-  // products
-  var list=(D.T[p+'_'+y]||[]);
-  var s3=el('section'); s3.appendChild(el('h2',{text:'Какие товары (HS6)'}));
-  s3.appendChild(el('p',{class:'sub',text:'До 30 крупнейших позиций'+(p?' из '+P[p][0]:'')+' в '+state.year+'. Нажмите на строку, чтобы увидеть товар по всем рынкам.'}));
-  var f=el('input',{class:'filter',type:'search',placeholder:'Фильтр по коду или названию',value:state.filter,'aria-label':'Фильтр товаров'});
-  var tw=el('div',{class:'tw'}); var info3=el('span',{class:'small'});
-  function drawTable(){
-    var term=f.value.trim().toLowerCase(); state.filter=f.value;
-    var rows=list.filter(function(r){var h=H[r[0]]; return !term||h[0].indexOf(term)===0||(h[1]+' '+SUB[h[3]]).toLowerCase().indexOf(term)>=0;});
-    info3.textContent='Показано '+rows.length+' из '+list.length;
-    var t=el('table'); t.appendChild(el('thead',null,[el('tr',null,[el('th',{text:'Код HS6'}),el('th',{text:'Товар (описание Comtrade)'}),el('th',{text:'Подотрасль'}),el('th',{class:'n',text:'2024, млн $'}),el('th',{class:'n',text:'2025, млн $'}),el('th',{class:'n',text:'Δ'}),el('th',{class:'n',text:'Доля'})])]));
-    var b=el('tbody'); rows.forEach(function(r){var h=H[r[0]];
-      var tr=el('tr',{class:'click',tabindex:'0',onclick:function(){openProduct(r[0],state.cc);},onkeydown:function(e){if(e.key==='Enter')openProduct(r[0],state.cc);}});
-      tr.appendChild(el('td',{class:'code',text:h[0]})); tr.appendChild(el('td',{text:h[1]})); tr.appendChild(el('td',{class:'small',text:SUB[h[3]]}));
-      tr.appendChild(el('td',{class:'n',text:r[1]?mln(r[1]):'—'})); tr.appendChild(el('td',{class:'n',text:r[2]?mln(r[2]):'—'}));
-      tr.appendChild(el('td',{class:'n'},[delta(r[1],r[2])])); tr.appendChild(el('td',{class:'n',text:pct(total?r[1+y]/total:0)})); b.appendChild(tr);});
-    t.appendChild(b); tw.replaceChildren(rows.length?t:el('p',{class:'empty',text:'Ничего не найдено среди крупнейших позиций. Попробуйте поиск сверху — он ищет по всем товарам.'}));
-  }
-  f.addEventListener('input',drawTable);
-  s3.appendChild(el('div',{class:'bar-row'},[f,info3,el('button',{class:'btn',type:'button',text:'Скачать CSV',onclick:function(){
-    csv('import_'+x.c+'_'+(p?P[p][0]:'all')+'_'+state.year+'.csv',['Код HS6','Товар','Подотрасль','2024, $','2025, $'],list.map(function(r){var h=H[r[0]];return [h[0],h[1],SUB[h[3]],r[1],r[2]];}));}})]));
-  s3.appendChild(tw); frag.appendChild(s3); drawTable();
-  main.replaceChildren(frag);
-}
+  <div class="panel" role="list" aria-label="Коротко о данных">
+    <div class="stat" role="listitem"><b>35</b><span>рынков в анализе</span></div>
+    <div class="stat" role="listitem"><b>3</b><span>региона: ЕС, ЦА, ЕАЭС</span></div>
+    <div class="stat" role="listitem"><b>HS6</b><span>детализация по товарам</span></div>
+    <div class="stat" role="listitem"><b>2024–25</b><span>сравнение по годам</span></div>
+  </div>
 
-/* ---------- product ---------- */
-function openProduct(h,cc){state.hs=h; if(cc)state.cc=cc; setView('product');}
-function searchProducts(text){
-  var t=text.trim().toLowerCase(); if(!t)return []; var digits=/^\d+$/.test(t); var out=[];
-  for(var i=0;i<H.length;i++){var r=H[i],ok;
-    if(digits)ok=r[0].indexOf(t)===0; else{var hay=(r[1]+' '+SUB[r[3]]+' '+IND[r[2]]+' '+(H4[r[0].slice(0,4)]||'')).toLowerCase(); ok=t.split(/\s+/).every(function(w){return hay.indexOf(w)>=0;});}
-    if(ok){out.push(i); if(out.length>=60)break;}}
-  return out;}
-function renderSearch(text){
-  var res=searchProducts(text); var frag=document.createDocumentFragment();
-  frag.appendChild(el('h1',{style:'font-family:var(--serif);font-size:28px;margin:0',text:'Товары: «'+text+'»'}));
-  if(!res.length){frag.appendChild(el('p',{class:'empty',text:'Ничего не найдено. Введите код HS (например 870380 или 0306) либо слова из названия на английском (wine, medicaments) или название подотрасли по-русски.'}));}
-  else{frag.appendChild(el('p',{class:'lead',text:'Найдено '+(res.length>=60?'60+':res.length)+'. Выберите товар, чтобы увидеть, какие рынки его ввозят.'}));
-    var ul=el('ul',{class:'results'}); res.forEach(function(i){var r=H[i]; ul.appendChild(el('li',null,[el('a',{role:'link',tabindex:'0',onclick:function(){openProduct(i,state.cc);},onkeydown:function(e){if(e.key==='Enter')openProduct(i,state.cc);}},[el('b',{text:r[0]}),r[1],el('div',{class:'small',text:SUB[r[3]]+' · '+(H4[r[0].slice(0,4)]||'')})])]));}); frag.appendChild(ul);}
-  main.replaceChildren(frag);
-}
-function htMap(cc){ if(htMaps[cc])return htMaps[cc]; var m={}; (window.HT[cc]||[]).forEach(function(r){m[r[0]]=[r[1],r[2]];}); return htMaps[cc]=m;}
-function renderProduct(){
-  if(state.hs==null){renderSearch(q.value||'');return;}
-  var h=H[state.hs]; main.replaceChildren(el('p',{class:'empty',text:'Загружаю данные…'}));
-  ensureHT().then(function(){drawProduct(h);}).catch(function(e){main.replaceChildren(el('p',{class:'empty',text:e.message}));});
-}
-function drawProduct(h){
-  var y=yi(state.year), frag=document.createDocumentFragment();
-  frag.appendChild(el('div',{class:'crumb'},[el('a',{text:'Все рынки',onclick:function(){state.cc=null;state.hs=null;setView('overview');}}),' / товар '+h[0]]));
-  frag.appendChild(el('h1',{style:'font-family:var(--serif);font-size:28px;margin:0',text:h[0]+' · '+h[1]}));
-  frag.appendChild(el('p',{class:'lead',text:SUB[h[3]]+' · '+IND[h[2]].charAt(0)+IND[h[2]].slice(1).toLowerCase()+(H4[h[0].slice(0,4)]?'. Позиция HS4 '+h[0].slice(0,4)+': '+H4[h[0].slice(0,4)]:'')}));
-  frag.appendChild(el('div',{class:'bar-row'},[yearSeg()]));
-  var hidx=H.indexOf(h); var rows=[];
-  INDEX.forEach(function(x){var m=htMap(x.c)[hidx]; if(m&&(m[0]>0||m[1]>0))rows.push({x:x,v:m});});
-  rows.sort(function(a,b){return b.v[y]-a.v[y];});
-  var mx=Math.max(1,rows.length?rows[0].v[y]:1);
-  var s=el('section'); s.appendChild(el('h2',{text:'Какие рынки ввозят этот товар'}));
-  s.appendChild(el('p',{class:'sub',text:'Импорт по каждому рынку из ваших данных, '+state.year+'. Нажмите на строку, чтобы увидеть поставщиков.'}));
-  if(!rows.length)s.appendChild(el('p',{class:'empty',text:'Этот код не встречается в импорте выбранных рынков.'}));
-  else{var t=el('table'); t.appendChild(el('thead',null,[el('tr',null,[el('th',{text:'Рынок'}),el('th',{class:'bar'}),el('th',{class:'n',text:'2024, млн $'}),el('th',{class:'n',text:'2025, млн $'}),el('th',{class:'n',text:'Δ'})])]));
-    var b=el('tbody'); rows.forEach(function(r){var tr=el('tr',{class:'click'+(r.x.c===state.cc?' sel':''),tabindex:'0',onclick:function(){state.cc=r.x.c;render();},onkeydown:function(e){if(e.key==='Enter'){state.cc=r.x.c;render();}}});
-      tr.appendChild(el('td',{class:'name'},[r.x.n,r.x.m?el('span',{class:'small',text:' · зеркально'}):null])); tr.appendChild(el('td',{class:'bar'},[el('i',{style:'width:'+Math.max(1,r.v[y]/mx*100)+'%'})]));
-      tr.appendChild(el('td',{class:'n',text:r.v[0]?mln(r.v[0]):'—'})); tr.appendChild(el('td',{class:'n',text:r.v[1]?mln(r.v[1]):'—'})); tr.appendChild(el('td',{class:'n'},[delta(r.v[0],r.v[1])])); b.appendChild(tr);});
-    t.appendChild(b); s.appendChild(el('div',{class:'tw'},[t]));
-    s.appendChild(el('div',{class:'bar-row'},[el('button',{class:'btn',type:'button',text:'Скачать CSV',onclick:function(){csv('hs'+h[0]+'_markets.csv',['Рынок','2024, $','2025, $'],rows.map(function(r){return [r.x.n,r.v[0],r.v[1]];}));}})]));}
-  frag.appendChild(s);
-  var sup=el('section'); frag.appendChild(sup); main.replaceChildren(frag);
-  var cur=state.cc&&info(state.cc);
-  if(cur){ sup.appendChild(el('h2',{text:'Поставщики на рынок: '+cur.n})); sup.appendChild(el('p',{class:'sub',text:'Десять крупнейших в '+state.year+'.'}));
-    ensureCountry(cur.c).then(function(D){var list=(D.S[hidx+'_'+y]||[]); 
-      if(!list.length){sup.appendChild(el('p',{class:'empty',text:'В '+state.year+' году этот рынок не ввозил товар.'}));return;}
-      var tot=(htMap(cur.c)[hidx]||[0,0])[y], mxs=Math.max(1,list[0][1]);
-      var t=el('table'); t.appendChild(el('thead',null,[el('tr',null,[el('th',{text:'Страна'}),el('th',{class:'bar'}),el('th',{class:'n',text:'млн $'}),el('th',{class:'n',text:'Доля'})])]));
-      var b=el('tbody'); list.forEach(function(r){var tr=el('tr'); tr.appendChild(el('td',{class:'name',text:D.P[r[0]][0]})); tr.appendChild(el('td',{class:'bar'},[el('i',{style:'width:'+Math.max(1,r[1]/mxs*100)+'%'})]));
-        tr.appendChild(el('td',{class:'n',text:mln(r[1])})); tr.appendChild(el('td',{class:'n',text:pct(tot?r[1]/tot:0)})); b.appendChild(tr);});
-      t.appendChild(b); sup.appendChild(el('div',{class:'tw'},[t]));}).catch(function(e){sup.appendChild(el('p',{class:'empty',text:e.message}));});}
-  else sup.appendChild(el('p',{class:'empty',text:'Выберите рынок в таблице выше, чтобы увидеть его поставщиков этого товара.'}));
-}
+  <section class="block" aria-labelledby="h-sections">
+    <div class="block__head">
+      <h2 id="h-sections">Что можно изучить</h2>
+      <p>Три раздела, которые отвечают на разные вопросы о торговле.</p>
+    </div>
+    <div class="cards">
+      <a class="tile" href="markets.html">
+        <div class="tile__ico" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.8 3 2.8 15 0 18M12 3c-2.8 3-2.8 15 0 18"/></svg>
+        </div>
+        <h3>Рынки импорта</h3>
+        <p>Размер импорта по странам ЕС, Центральной Азии и ЕАЭС, крупнейшие поставщики и структура по отраслям.</p>
+        <div class="tags"><span class="tag">Поставщики</span><span class="tag">Отрасли</span><span class="tag">Поиск по HS</span></div>
+        <span class="tile__more">Открыть <i>→</i></span>
+      </a>
+      <a class="tile" href="kazakhstan.html">
+        <div class="tile__ico" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v12M6 11l6 6 6-6M4 20h16"/></svg>
+        </div>
+        <h3>Импорт Казахстана</h3>
+        <p>Откуда Казахстан ввозит товары, как менялись поставки и какие отрасли растут быстрее всего.</p>
+        <div class="tags"><span class="tag">Дашборд 2025</span><span class="tag">Динамика</span></div>
+        <span class="tile__more">Открыть <i>→</i></span>
+      </a>
+      <a class="tile" href="kz_export.html">
+        <div class="tile__ico" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20V8M6 13l6-6 6 6M4 4h16"/></svg>
+        </div>
+        <h3>Экспорт Казахстана</h3>
+        <p>Куда уходит казахстанский экспорт, какие рынки приоритетны и где есть потенциал для роста.</p>
+        <div class="tags"><span class="tag">Экспортный анализ</span><span class="tag">Рынки сбыта</span></div>
+        <span class="tile__more">Открыть <i>→</i></span>
+      </a>
+    </div>
+  </section>
 
-/* ---------- router ---------- */
-function render(){ renderRail(); if(state.view==='market'&&state.cc)renderMarket(); else if(state.view==='product')renderProduct(); else{state.view='overview'; renderRail(); renderOverview();} window.scrollTo(0,0);}
-function fromHash(){var v=(location.hash||'').replace('#',''); state.view=(v==='market'||v==='product')?v:'overview'; if(state.view==='market'&&!state.cc)state.view='overview'; render();}
-window.addEventListener('hashchange',fromHash);
-document.getElementById('searchform').addEventListener('submit',function(e){e.preventDefault(); state.hs=null; if(location.hash==='#product')render(); else location.hash='product';});
-q.addEventListener('input',function(){ if(q.value.trim().length>=2){state.hs=null; state.view='product'; if(location.hash!=='#product'){history.replaceState(null,'','#product');} render();} });
-// start
-if(!INDEX.length){main.replaceChildren(el('p',{class:'empty',text:'Нет данных. Сначала запустите 3_build_site.py.'}));}
-else{ if(INDEX.length===1&&!state.cc){} fromHash(); }
-})();
-</script>
+  <section class="block" aria-labelledby="h-how">
+    <div class="block__head">
+      <h2 id="h-how">Как пользоваться</h2>
+      <p>От общей картины до конкретного товара.</p>
+    </div>
+    <div class="steps">
+      <div class="step"><h3>Выберите рынок</h3><p>Откройте страну в списке слева или найдите товар по коду HS и названию.</p></div>
+      <div class="step"><h3>Сравните поставщиков</h3><p>Смотрите доли стран, рост 2025 к 2024 и структуру импорта по отраслям.</p></div>
+      <div class="step"><h3>Скачайте данные</h3><p>Выгрузите таблицу в CSV и используйте её в отчётах и презентациях.</p></div>
+    </div>
+  </section>
+
+  <section class="band" aria-labelledby="h-cta">
+    <h2 id="h-cta">Готовы изучить рынки?</h2>
+    <p>Откройте интерактивную аналитику: она работает прямо в браузере, без регистрации.</p>
+    <a class="btn btn--light" href="markets.html">Открыть аналитику →</a>
+  </section>
+
+</main>
+
+<div id="app-footer"></div>
+<script src="assets/js/components.js"></script>
 </body>
 </html>

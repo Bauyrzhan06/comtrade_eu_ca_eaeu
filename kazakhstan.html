@@ -1,536 +1,110 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Казахстан — Импорт 2024–2025</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Импорт Казахстана 2024–2025 · Аналитика торговли</title>
+<link rel="icon" href="assets/img/favicon.png" type="image/png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="icon" href="favicon.png" type="image/png">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="assets/css/base.css">
+<link rel="stylesheet" href="assets/css/kz.css">
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
-<style>
-:root {
-  --green:       #00803d;
-  --green-hover: #00b958;
-  --green-bright:#17a259;
-  --green-dark:  #003318;
-  --green-mid:   #001a0c;
-  --gold:        #cca25e;
-  --gold-dark:   #b4915a;
-  --bg:          #f4f3f1;
-  --white:       #ffffff;
-  --text:        #333333;
-  --text-muted:  rgba(51,51,51,.65);
-  --border:      rgba(41,61,51,.1);
-  --border-solid:#edebe8;
-  --red:         #c0392b;
-  --shadow-sm:   0 4px 8px rgba(0,0,0,.07);
-  --r-sm:  6px;
-  --r-md:  16px;
-  --r-lg:  24px;
-  --r-xl:  32px;
-}
-*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-html { scroll-behavior: smooth; }
-body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; font-size: 16px; line-height: 1.5; }
-
-/* ── HEADER ─────────────────────────────────────────────── */
-.site-header { background: var(--white); padding: 20px 0; border-bottom: 1px solid var(--border-solid); position: sticky; top: 0; z-index: 200; }
-.site-header-inner { max-width: 1200px; margin: 0 auto; padding: 0 40px; display: flex; align-items: center; gap: 32px; }
-.logo { display: flex; align-items: center; gap: 12px; text-decoration: none; }
-.logo-icon { width: 36px; height: 36px; }
-.logo-text { font-size: 20px; font-weight: 400; color: var(--green); letter-spacing: -0.03em; line-height: 110%; }
-.logo-divider { width: 1px; height: 24px; background: var(--border-solid); }
-.logo-sub { font-size: 13px; color: var(--text-muted); font-weight: 400; }
-.header-nav { display: flex; gap: 32px; margin-left: auto; align-items: center; }
-.header-nav a { font-size: 15px; font-weight: 500; color: var(--green-mid); text-decoration: none; transition: color .2s; }
-.header-nav a:hover, .header-nav a.active { color: var(--green); }
-.btn-primary { display: inline-flex; align-items: center; gap: 8px; background: var(--green); color: var(--white); font-size: 15px; font-weight: 500; padding: 12px 24px; border-radius: var(--r-sm); border: none; cursor: pointer; text-decoration: none; transition: background .3s; }
-.btn-primary:hover { background: var(--green-hover); }
-.btn-ghost { display: inline-flex; align-items: center; gap: 8px; background: transparent; color: var(--white); font-size: 15px; font-weight: 500; padding: 12px 24px; border-radius: var(--r-sm); border: 1px solid rgba(255,255,255,.5); cursor: pointer; text-decoration: none; transition: all .3s; }
-.btn-ghost:hover { background: rgba(255,255,255,.1); border-color: rgba(255,255,255,.8); }
-
-/* ── HERO ────────────────────────────────────────────────── */
-.hero-wrap { max-width: 1280px; margin: 0 auto; padding: 24px 40px 0; }
-.hero { background: linear-gradient(rgba(0,51,24,.85), rgba(0,51,24,.85)), var(--green-dark); border-radius: var(--r-xl); padding: 56px 64px; position: relative; overflow: hidden; }
-.hero::before { content: ''; position: absolute; inset: 0; background: radial-gradient(ellipse 60% 80% at 85% 50%, rgba(0,128,61,.32), transparent); pointer-events: none; }
-.hero-breadcrumb { font-size: 13px; color: rgba(255,255,255,.55); margin-bottom: 20px; position: relative; }
-.hero-breadcrumb a { color: rgba(255,255,255,.7); text-decoration: none; transition: color .2s; }
-.hero-breadcrumb a:hover { color: rgba(255,255,255,.95); }
-.hero-breadcrumb span { margin: 0 8px; }
-.hero h1 { font-size: 52px; font-weight: 400; color: var(--white); letter-spacing: -0.03em; line-height: 110%; margin-bottom: 14px; position: relative; }
-.hero-sub { font-size: 16px; color: rgba(255,255,255,.72); line-height: 170%; margin-bottom: 32px; max-width: 620px; position: relative; }
-.hero-actions { display: flex; gap: 12px; flex-wrap: wrap; position: relative; }
-.hero-badge { position: absolute; top: 36px; right: 44px; background: rgba(204,162,94,.15); border: 1px solid rgba(204,162,94,.4); border-radius: 20px; padding: 8px 18px; font-size: 13px; color: var(--gold); font-weight: 500; }
-
-/* ── MAIN ────────────────────────────────────────────────── */
-.main { max-width: 1200px; margin: 0 auto; padding: 36px 40px 60px; }
-
-/* ── KPI ROW ─────────────────────────────────────────────── */
-.kpi-row { display: grid; grid-template-columns: repeat(5, 1fr); gap: 16px; margin-bottom: 36px; }
-.kpi { background: var(--white); border: 1px solid var(--border-solid); border-radius: var(--r-lg); padding: 22px 24px; box-shadow: var(--shadow-sm); }
-.kpi-label { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .6px; color: var(--text-muted); margin-bottom: 8px; }
-.kpi-value { font-size: 22px; font-weight: 500; letter-spacing: -0.02em; color: var(--text); line-height: 1.15; }
-.kpi-delta { font-size: 13px; margin-top: 6px; font-weight: 500; color: var(--text-muted); }
-.kpi-delta.pos { color: var(--green); }
-.kpi-delta.neg { color: var(--red); }
-
-/* ── SECTION TITLE ───────────────────────────────────────── */
-.sec { margin-bottom: 20px; margin-top: 12px; }
-.sec-title { font-size: 28px; font-weight: 400; letter-spacing: -0.02em; color: var(--text); margin-bottom: 4px; }
-.sec-sub { font-size: 14px; color: var(--text-muted); }
-
-/* ── GRID & CARDS ────────────────────────────────────────── */
-.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 32px; }
-.card { background: var(--white); border: 1px solid var(--border-solid); border-radius: var(--r-lg); box-shadow: var(--shadow-sm); overflow: hidden; margin-bottom: 32px; }
-.grid-2 .card { margin-bottom: 0; }
-.card-header { padding: 22px 28px 18px; border-bottom: 1px solid var(--border-solid); display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
-.card-title { font-size: 18px; font-weight: 500; letter-spacing: -0.01em; color: var(--text); }
-.card-subtitle { font-size: 13px; color: var(--text-muted); margin-top: 2px; }
-.card-body { padding: 24px 28px; }
-
-/* ── BADGES ─────────────────────────────────────────────── */
-.badge { display: inline-flex; align-items: center; gap: 5px; padding: 5px 12px; border-radius: 20px; font-size: 12px; font-weight: 600; }
-.badge-green { background: rgba(0,128,61,.1); color: var(--green); }
-.badge-gold { background: rgba(204,162,94,.15); color: var(--gold-dark); border: 1px solid rgba(204,162,94,.3); }
-
-/* ── PIE CHARTS ──────────────────────────────────────────── */
-.chart-split { display: grid; grid-template-columns: 200px 1fr; gap: 20px; align-items: center; }
-.chart-wrap { position: relative; height: 200px; display: flex; align-items: center; justify-content: center; }
-.chart-wrap canvas { max-height: 200px; }
-.legend-list { list-style: none; display: flex; flex-direction: column; gap: 6px; }
-.legend-list li { display: flex; align-items: center; gap: 8px; font-size: 13px; line-height: 1.3; }
-.legend-dot { width: 10px; height: 10px; border-radius: 3px; flex-shrink: 0; }
-.legend-name { flex: 1; color: var(--text); }
-.legend-pct { font-weight: 600; color: var(--green); font-size: 13px; }
-
-/* ── TABLES ──────────────────────────────────────────────── */
-.data-table { width: 100%; border-collapse: collapse; font-size: 14px; }
-.data-table th {
-  background: rgba(0,51,24,.04); color: var(--green-dark); font-size: 11px; font-weight: 700;
-  text-transform: uppercase; letter-spacing: .5px; padding: 12px 16px; text-align: left;
-  border-bottom: 2px solid var(--border-solid); white-space: nowrap;
-}
-.data-table th.num { text-align: right; }
-.data-table td { padding: 11px 16px; border-bottom: 1px solid var(--border-solid); vertical-align: middle; }
-.data-table td.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.data-table tr:last-child td { border-bottom: none; }
-.data-table tr:hover td { background: rgba(0,128,61,.03); }
-
-.hs-code { font-family: 'Courier New', monospace; background: rgba(0,128,61,.08); color: var(--green); padding: 3px 8px; border-radius: 4px; font-size: 12px; font-weight: 700; }
-.delta-pos { color: var(--green); font-weight: 600; }
-.delta-neg { color: var(--red); font-weight: 600; }
-.share-bar { display: flex; align-items: center; gap: 8px; }
-.bar-track { height: 5px; background: var(--border-solid); border-radius: 3px; flex: 1; min-width: 55px; }
-.bar-fill { height: 100%; background: var(--green); border-radius: 3px; }
-.rank-badge { display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; border-radius: 50%; font-size: 11px; font-weight: 700; }
-.rank-1 { background: #FFD700; color: #7a5a00; }
-.rank-2 { background: #C0C0C0; color: #444; }
-.rank-3 { background: #CD7F32; color: #fff; }
-.rank-n { background: var(--border-solid); color: var(--text-muted); }
-
-/* ── FILTER INPUT ────────────────────────────────────────── */
-.filter-input { padding: 10px 14px; border: 1px solid var(--border-solid); border-radius: var(--r-sm); font-size: 14px; font-family: 'Inter', sans-serif; color: var(--text); background: var(--bg); outline: none; min-width: 260px; transition: border-color .2s, box-shadow .2s; }
-.filter-input:focus { border-color: var(--green); box-shadow: 0 0 0 3px rgba(0,128,61,.1); background: var(--white); }
-
-/* ── FOOTER ──────────────────────────────────────────────── */
-.site-footer { background: #e8e6e3; padding: 32px 40px; margin-top: 20px; }
-.site-footer-inner { max-width: 1200px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 24px; flex-wrap: wrap; }
-.footer-copy { font-size: 13px; color: var(--text-muted); }
-.footer-links { display: flex; gap: 24px; }
-.footer-links a { font-size: 13px; color: var(--text-muted); text-decoration: none; transition: color .2s; }
-.footer-links a:hover { color: var(--green); }
-
-@media (max-width: 960px) {
-  .kpi-row { grid-template-columns: repeat(2, 1fr); }
-  .grid-2 { grid-template-columns: 1fr; }
-  .chart-split { grid-template-columns: 1fr; }
-  .hero-wrap { padding: 16px 16px 0; }
-  .hero { padding: 36px 24px; }
-  .hero h1 { font-size: 36px; }
-  .hero-badge { position: static; display: inline-block; margin-bottom: 14px; }
-  .main { padding: 24px 16px 40px; }
-  .site-header-inner { padding: 0 16px; }
-  .header-nav { display: none; }
-}
-</style>
 </head>
 <body>
 
-<!-- HEADER -->
-<header class="site-header">
-  <div class="site-header-inner">
-    <a href="index.html#market" class="logo">
-      <svg class="logo-icon" viewBox="0 0 36 36" fill="none"><circle cx="18" cy="18" r="18" fill="#003318"/><path d="M18 8v20M10 18h16M13 13l10 10M23 13L13 23" stroke="#00803d" stroke-width="1.8" stroke-linecap="round"/></svg>
-      <span class="logo-text">COMTRADE</span>
-      <div class="logo-divider"></div>
-      <span class="logo-sub">ЕС · ЦА · ЕАЭС</span>
-    </a>
-    <nav class="header-nav">
-      <a href="index.html#market">Рынки</a>
-      <a href="kazakhstan.html" class="active"> Импорт КЗ</a>
-      <a href="kz_export.html">Экспорт КЗ</a>
-    </nav>
-    <a href="kz_export.html" class="btn-primary">📤 Экспортный анализ</a>
-  </div>
-</header>
+<div id="app-header" data-active="kazakhstan"></div>
 
-<!-- HERO -->
-<div class="hero-wrap">
-  <div class="hero">
-    <div class="hero-breadcrumb">
-      <a href="index.html#market">Главная</a><span>›</span>
-      <a href="index.html#market">Все рынки</a><span>›</span>
-      <strong style="color:rgba(255,255,255,.9)">🇰🇿 Импорт Казахстана</strong>
-    </div>
-    <div class="hero-badge">UN Comtrade 2024–2025</div>
-    <h1>🇰🇿 Импорт Казахстана</h1>
-    <p class="hero-sub">Детальная структура импорта Республики Казахстан по странам-поставщикам, отраслям (классификация СВОД) и товарным позициям HS6.</p>
-    <div class="hero-actions">
-      <a href="#charts-section" class="btn-primary">📊 Дашборд 2025</a>
-      <a href="kz_export.html" class="btn-ghost"> Перейти к экспорту КЗ</a>
-    </div>
-  </div>
-</div>
+<main class="container page">
 
-<!-- MAIN -->
-<div class="main">
+  <section class="hero">
+    <div class="crumbs"><a href="index.html">Главная</a><span>›</span><a href="markets.html">Рынки</a><span>›</span><b>Импорт Казахстана</b></div>
+    <span class="hero__badge">UN Comtrade 2024–2025</span>
+    <h1>Импорт Казахстана</h1>
+    <p class="hero__sub">Детальная структура импорта Республики Казахстан по странам-поставщикам, отраслям (классификация СВОД) и товарным позициям HS6.</p>
+    <div class="hero__actions">
+      <a class="btn btn--light" href="#charts">Дашборд 2025</a>
+      <a class="btn btn--ghost" href="kz_export.html">Перейти к экспорту КЗ</a>
+    </div>
+  </section>
 
-  <!-- KPI ROW -->
-  <div class="kpi-row">
-    <div class="kpi">
-      <div class="kpi-label">Импорт 2025</div>
-      <div class="kpi-value">65,43 млрд $</div>
-      <div class="kpi-delta pos">▲ +9,4% к 2024</div>
-    </div>
-    <div class="kpi">
-      <div class="kpi-label">Импорт 2024</div>
-      <div class="kpi-value">59,79 млрд $</div>
-      <div class="kpi-delta">базовый период</div>
-    </div>
-    <div class="kpi">
-      <div class="kpi-label">Поставщиков</div>
-      <div class="kpi-value">184</div>
-      <div class="kpi-delta">стран-партнёров</div>
-    </div>
-    <div class="kpi">
-      <div class="kpi-label">Крупнейший</div>
-      <div class="kpi-value">Россия</div>
-      <div class="kpi-delta" style="color:var(--gold-dark)">29,9% доля рынка</div>
-    </div>
-    <div class="kpi">
-      <div class="kpi-label">Товарных позиций</div>
-      <div class="kpi-value">4 962</div>
-      <div class="kpi-delta">кодов HS6</div>
-    </div>
-  </div>
+  <div class="kpi-row" id="kpis"></div>
 
-  <!-- SECTION 1: CHARTS -->
-  <div class="sec" id="charts-section">
-    <div class="sec-title">Дашборд импорта · 2025</div>
-    <div class="sec-sub">Распределение по странам-поставщикам и отраслевой структуре</div>
+  <div class="sec" id="charts">
+    <h2 class="sec__title">Дашборд импорта · 2025</h2>
+    <p class="sec__sub">Распределение по странам-поставщикам и отраслевой структуре</p>
   </div>
   <div class="grid-2">
     <div class="card">
-      <div class="card-header">
-        <div>
-          <div class="card-title">Откуда везут — Топ-10 поставщиков</div>
-          <div class="card-subtitle">Доля в общем импорте 2025 года</div>
-        </div>
-        <span class="badge badge-green">Топ-10</span>
+      <div class="card__head">
+        <div><div class="card__title">Откуда везут — Топ-10 поставщиков</div><div class="card__sub">Доля в общем импорте 2025 года</div></div>
+        <span class="badge badge--green">Топ-10</span>
       </div>
-      <div class="card-body">
-        <div class="chart-split">
-          <div class="chart-wrap"><canvas id="chartSuppliers"></canvas></div>
-          <ul class="legend-list" id="legendSuppliers"></ul>
-        </div>
-      </div>
+      <div class="card__body"><div class="chart-split">
+        <div class="chart-wrap"><canvas id="chartSuppliers"></canvas></div>
+        <ul class="legend" id="legendSuppliers"></ul>
+      </div></div>
     </div>
-
     <div class="card">
-      <div class="card-header">
-        <div>
-          <div class="card-title">Что везут — Структура по отраслям</div>
-          <div class="card-subtitle">Классификация СВОД, импорт 2025</div>
-        </div>
-        <span class="badge badge-gold">СВОД</span>
+      <div class="card__head">
+        <div><div class="card__title">Что везут — Структура по отраслям</div><div class="card__sub">Классификация СВОД, импорт 2025</div></div>
+        <span class="badge badge--gold">СВОД</span>
       </div>
-      <div class="card-body">
-        <div class="chart-split">
-          <div class="chart-wrap"><canvas id="chartIndustry"></canvas></div>
-          <ul class="legend-list" id="legendIndustry"></ul>
-        </div>
-      </div>
+      <div class="card__body"><div class="chart-split">
+        <div class="chart-wrap"><canvas id="chartIndustry"></canvas></div>
+        <ul class="legend" id="legendIndustry"></ul>
+      </div></div>
     </div>
   </div>
 
-  <!-- SECTION 2: Suppliers Table -->
   <div class="sec">
-    <div class="sec-title">Страны-поставщики</div>
-    <div class="sec-sub">Топ-10 крупнейших экспортёров в Казахстан, 2024–2025</div>
+    <h2 class="sec__title">Страны-поставщики</h2>
+    <p class="sec__sub">Топ-10 крупнейших экспортёров в Казахстан, 2024–2025</p>
   </div>
-  <div class="card">
-    <div class="card-body" style="padding:0; overflow-x:auto;">
-      <table class="data-table" id="suppliersTable">
-        <thead>
-          <tr>
-            <th>#</th>
-            <th>Страна</th>
-            <th class="num">2024, млн $</th>
-            <th class="num">2025, млн $</th>
-            <th class="num">Δ</th>
-            <th>Доля 2025</th>
-          </tr>
-        </thead>
-        <tbody id="suppliersBody"></tbody>
-      </table>
-    </div>
-  </div>
+  <div class="card"><div class="card__body card__body--flush">
+    <table class="table">
+      <thead><tr><th>#</th><th>Страна</th><th class="num">2024, млн $</th><th class="num">2025, млн $</th><th class="num">Δ</th><th>Доля 2025</th></tr></thead>
+      <tbody id="suppliersBody"></tbody>
+    </table>
+  </div></div>
 
-  <!-- SECTION 3: Industry Table -->
   <div class="sec">
-    <div class="sec-title">Отраслевая структура импорта</div>
-    <div class="sec-sub">Распределение по отраслям промышленности (СВОД), 2025</div>
+    <h2 class="sec__title">Отраслевая структура импорта</h2>
+    <p class="sec__sub">Распределение по отраслям промышленности (СВОД), 2025</p>
   </div>
-  <div class="card">
-    <div class="card-body" style="padding:0; overflow-x:auto;">
-      <table class="data-table" id="industryTable">
-        <thead>
-          <tr>
-            <th>#</th>
-            <th>Отрасль</th>
-            <th class="num">2025, млн $</th>
-            <th>Доля</th>
-          </tr>
-        </thead>
-        <tbody id="industryBody"></tbody>
-      </table>
-    </div>
-  </div>
+  <div class="card"><div class="card__body card__body--flush">
+    <table class="table">
+      <thead><tr><th>#</th><th>Отрасль</th><th class="num">2025, млн $</th><th>Доля</th></tr></thead>
+      <tbody id="industryBody"></tbody>
+    </table>
+  </div></div>
 
-  <!-- SECTION 4: HS6 Products Table -->
   <div class="sec">
-    <div class="sec-title">Топ-30 товарных позиций HS6</div>
-    <div class="sec-sub">Крупнейшие товарные позиции импорта Казахстана · показано 30 из 4 962</div>
+    <h2 class="sec__title">Топ-30 товарных позиций HS6</h2>
+    <p class="sec__sub" id="hsSub"></p>
   </div>
   <div class="card">
-    <div class="card-header">
-      <div>
-        <div class="card-title">Детализация по кодам HS6</div>
-        <div class="card-subtitle">Поиск по 6-значному коду, названию товара или подотрасли</div>
-      </div>
-      <input class="filter-input" type="text" id="hsFilter" placeholder="🔍 Код HS или название...">
+    <div class="card__head">
+      <div><div class="card__title">Детализация по кодам HS6</div><div class="card__sub">Поиск по 6-значному коду, названию товара или подотрасли</div></div>
+      <input class="filter" type="search" id="hsFilter" placeholder="Код HS или название…" aria-label="Фильтр товаров">
     </div>
-    <div class="card-body" style="padding:0; overflow-x:auto;">
-      <table class="data-table" id="hsTable">
-        <thead>
-          <tr>
-            <th>#</th>
-            <th>Код HS6</th>
-            <th>Товар</th>
-            <th>Подотрасль</th>
-            <th class="num">2024, млн $</th>
-            <th class="num">2025, млн $</th>
-            <th class="num">Δ</th>
-            <th>Доля</th>
-          </tr>
-        </thead>
+    <div class="card__body card__body--flush">
+      <table class="table">
+        <thead><tr><th>#</th><th>Код HS6</th><th>Товар</th><th>Подотрасль</th><th class="num">2024, млн $</th><th class="num">2025, млн $</th><th class="num">Δ</th><th>Доля</th></tr></thead>
         <tbody id="hsBody"></tbody>
       </table>
     </div>
   </div>
 
-</div>
+</main>
 
-<!-- FOOTER -->
-<footer class="site-footer">
-  <div class="site-footer-inner">
-    <span class="footer-copy">© 2025 Comtrade Analytics · UN Comtrade · Данные за 2024–2025</span>
-    <div class="footer-links">
-      <a href="index.html#market">Все рынки</a>
-      <a href="kazakhstan.html">Импорт КЗ</a>
-      <a href="kz_export.html">Экспорт КЗ</a>
-    </div>
-  </div>
-</footer>
+<div id="app-footer"></div>
 
-<script>
-const suppliers = [
-  { name: 'Россия',              v24: 18252.0, v25: 19539.1, delta: '+7,1%',  share: 29.9 },
-  { name: 'Китай',               v24: 15153.5, v25: 18970.3, delta: '+25,2%', share: 29.0 },
-  { name: 'Германия',            v24: 2835.5,  v25: 3238.0,  delta: '+14,2%', share: 4.9  },
-  { name: 'Республика Корея',    v24: 1908.7,  v25: 2242.9,  delta: '+17,5%', share: 3.4  },
-  { name: 'США',                 v24: 2271.7,  v25: 2187.7,  delta: '−3,7%',  share: 3.3  },
-  { name: 'Франция',             v24: 1860.6,  v25: 1569.6,  delta: '−15,6%', share: 2.4  },
-  { name: 'Турция',              v24: 1658.7,  v25: 1512.6,  delta: '−8,8%',  share: 2.3  },
-  { name: 'Япония',              v24: 1278.2,  v25: 1351.2,  delta: '+5,7%',  share: 2.1  },
-  { name: 'Узбекистан',          v24: 1305.7,  v25: 1278.9,  delta: '−2,1%',  share: 2.0  },
-  { name: 'Италия',              v24: 1269.5,  v25: 1278.6,  delta: '+0,7%',  share: 2.0  },
-  { name: 'Остальные',           v24: null,    v25: null,     delta: '',       share: 18.7 },
-];
-
-const industries = [
-  { name: 'Машиностроение',              v25: 17821.8, share: 27.2 },
-  { name: 'Транспортные средства',       v25: 10648.1, share: 16.3 },
-  { name: 'Металлургия',                 v25: 7783.7,  share: 11.9 },
-  { name: 'Пищевая промышленность',      v25: 5729.9,  share: 8.8  },
-  { name: 'Химическая промышленность',   v25: 5210.0,  share: 8.0  },
-  { name: 'Нефтехимия',                  v25: 4704.5,  share: 7.2  },
-  { name: 'Другие отрасли',              v25: 4116.5,  share: 6.3  },
-  { name: 'Лёгкая промышленность',       v25: 3316.8,  share: 5.1  },
-  { name: 'Фармацевтика',                v25: 2872.8,  share: 4.4  },
-  { name: 'Деревообработка и мебель',    v25: 2024.1,  share: 3.1  },
-  { name: 'Строительные товары',         v25: 1202.6,  share: 1.8  },
-];
-
-const hs6 = [
-  { code:'300490', name:'Лекарственные средства (смешанные продукты), для терапевт. или профилакт. целей, в розн. упаковке', sub:'Препараты фармацевт.', v24:1276.7, v25:1458.4, delta:'+14,2%', share:2.2 },
-  { code:'870323', name:'Автомобили с двиг. вн. сгор. (искровое зажигание), 1500–3000 куб.см', sub:'Автомобили', v24:1106.5, v25:1200.9, delta:'+8,5%', share:1.8 },
-  { code:'870710', name:'Кузова для автомобилей (легк.)', sub:'Кузова; прицепы', v24:1059.5, v25:1184.8, delta:'+11,8%', share:1.8 },
-  { code:'271019', name:'Нефтепродукты (не сырые, не лёгкие) ≥70% нефти', sub:'Нефтепродукты', v24:546.6,  v25:1008.5, delta:'+84,5%', share:1.5 },
-  { code:'271121', name:'Газы нефтяные; природный газ в газообразном состоянии', sub:'Природный газ', v24:770.7,  v25:948.1,  delta:'+23,0%', share:1.4 },
-  { code:'851713', name:'Смартфоны для сотовых сетей', sub:'Коммуникац. оборудование', v24:1022.8, v25:900.9,  delta:'−11,9%', share:1.4 },
-  { code:'880240', name:'Самолёты и летат. аппараты более 15 000 кг', sub:'Авиатехника', v24:1711.0, v25:859.2,  delta:'−49,8%', share:1.3 },
-  { code:'850239', name:'Электрогенерирующие установки прочие (не поршневые ДВС), кроме ветровых', sub:'Электроген., генераторы', v24:24.7,   v25:789.1,  delta:'+3100,6%', share:1.2 },
-  { code:'710812', name:'Золото (не в порошке), немонетарное в необработ. виде', sub:'Драгметаллы', v24:541.1,  v25:752.4,  delta:'+39,1%', share:1.1 },
-  { code:'840734', name:'Поршневые двигатели вн. сгор. для ТС, >1000 куб.см', sub:'Автомобили', v24:574.1,  v25:722.5,  delta:'+25,9%', share:1.1 },
-  { code:'870322', name:'Автомобили с двиг. вн. сгор. 1000–1500 куб.см', sub:'Автомобили', v24:535.7,  v25:634.1,  delta:'+18,4%', share:1.0 },
-  { code:'847150', name:'Процессорные блоки ЭВМ (обраб. данных)', sub:'Компьютеры и периф.', v24:272.4,  v25:508.8,  delta:'+86,8%', share:0.8 },
-  { code:'730890', name:'Конструкции из чёрных металлов прочие', sub:'Металлоконструкции', v24:299.0,  v25:499.9,  delta:'+67,2%', share:0.8 },
-  { code:'851762', name:'Коммуникационные аппараты (маршрутизаторы, свитчи)', sub:'Коммуникац. оборудование', v24:465.2,  v25:486.4,  delta:'+4,5%', share:0.7 },
-  { code:'841989', name:'Промышленные установки для обработки материалов теплом (прочие)', sub:'Оборудование общего назначения', v24:66.9,   v25:467.4,  delta:'+598,1%', share:0.7 },
-  { code:'630299', name:'Туалетное и кухонное бельё из прочих текстильных материалов', sub:'Текстильные изделия', v24:250.7,  v25:417.1,  delta:'+66,4%', share:0.6 },
-  { code:'210690', name:'Пищевые продукты прочие', sub:'Пищевые продукты', v24:429.1,  v25:416.5,  delta:'−2,9%', share:0.6 },
-  { code:'271600', name:'Электроэнергия', sub:'Электроэнергия', v24:302.4,  v25:397.7,  delta:'+31,5%', share:0.6 },
-  { code:'284420', name:'Уран, обогащённый U235; плутоний; их соединения', sub:'Хим. вещества основные', v24:548.2,  v25:381.4,  delta:'−30,4%', share:0.6 },
-  { code:'870324', name:'Автомобили с двиг. вн. сгор. >3000 куб.см', sub:'Автомобили', v24:424.9,  v25:368.6,  delta:'−13,3%', share:0.6 },
-  { code:'848180', name:'Краны, клапаны и аналогичные арматуры для трубопроводов', sub:'Машины общего назначения', v24:329.6,  v25:367.8,  delta:'+11,6%', share:0.6 },
-  { code:'721420', name:'Прутки горячекатаные из нелегированной стали с выступами (арматура)', sub:'Чёрные металлы', v24:226.5,  v25:366.9,  delta:'+62,0%', share:0.6 },
-  { code:'170199', name:'Сахар-сырец (сахароза хим. чистая), твёрдый', sub:'Пищевые продукты', v24:281.4,  v25:319.7,  delta:'+13,6%', share:0.5 },
-  { code:'732690', name:'Изделия из чёрных металлов прочие', sub:'Металлоизделия готовые', v24:287.1,  v25:317.1,  delta:'+10,5%', share:0.5 },
-  { code:'870790', name:'Кузова для грузовых, автобусов, спецавтомобилей', sub:'Кузова; прицепы', v24:307.1,  v25:313.1,  delta:'+1,9%', share:0.5 },
-  { code:'870829', name:'Части и принадлежности кузовов автомобилей', sub:'Части и принадл. авт.', v24:142.9,  v25:286.4,  delta:'+100,5%', share:0.4 },
-  { code:'300215', name:'Препараты иммунологические, в дозированной упаковке', sub:'Препараты фармацевт.', v24:270.4,  v25:285.4,  delta:'+5,6%', share:0.4 },
-  { code:'401110', name:'Новые пневматические шины для легковых автомобилей', sub:'Резиновые изделия', v24:256.7,  v25:276.8,  delta:'+7,8%', share:0.4 },
-  { code:'850231', name:'Ветровые электростанции (генераторные установки)', sub:'Машины общего назначения', v24:88.7,   v25:271.9,  delta:'+206,7%', share:0.4 },
-  { code:'870360', name:'Гибридные электромобили (подзаряжаемые от внешней сети)', sub:'Автомобили', v24:24.0,   v25:262.2,  delta:'+991,4%', share:0.4 },
-];
-
-const palette = [
-  '#00803d','#003318','#cca25e','#17a259','#2563eb',
-  '#7c3aed','#0891b2','#b4915a','#d97706','#6b7280','#d5d2cd'
-];
-const palIndustry = [
-  '#00803d','#003318','#cca25e','#2563eb','#7c3aed',
-  '#0891b2','#65a30d','#d97706','#db2777','#0f766e','#b45309'
-];
-
-function renderPie(canvasId, legendId, data, colors) {
-  const ctx = document.getElementById(canvasId).getContext('2d');
-  new Chart(ctx, {
-    type: 'doughnut',
-    data: {
-      labels: data.map(d => d.name),
-      datasets: [{
-        data: data.map(d => d.share),
-        backgroundColor: colors,
-        borderWidth: 3,
-        borderColor: '#f4f3f1',
-        hoverOffset: 6
-      }]
-    },
-    options: {
-      cutout: '62%',
-      plugins: {
-        legend: { display: false },
-        tooltip: { callbacks: { label: ctx => ` ${ctx.label}: ${ctx.parsed}%` } }
-      },
-      animation: { animateRotate: true, duration: 700 }
-    }
-  });
-  const ul = document.getElementById(legendId);
-  data.forEach((d, i) => {
-    const li = document.createElement('li');
-    li.innerHTML = `<span class="legend-dot" style="background:${colors[i]}"></span>
-      <span class="legend-name">${d.name}</span>
-      <span class="legend-pct">${d.share}%</span>`;
-    ul.appendChild(li);
-  });
-}
-
-function renderSuppliers() {
-  const tbody = document.getElementById('suppliersBody');
-  suppliers.filter(s => s.name !== 'Остальные').forEach((s, i) => {
-    const rank = i + 1;
-    const isPos = s.delta.startsWith('+');
-    const isNeg = s.delta.startsWith('−');
-    const badgeClass = rank === 1 ? 'rank-1' : rank === 2 ? 'rank-2' : rank === 3 ? 'rank-3' : 'rank-n';
-    tbody.innerHTML += `<tr>
-      <td><span class="rank-badge ${badgeClass}">${rank}</span></td>
-      <td>${s.name}</td>
-      <td class="num">${s.v24 ? s.v24.toLocaleString('ru') : '—'}</td>
-      <td class="num"><strong>${s.v25 ? s.v25.toLocaleString('ru') : '—'}</strong></td>
-      <td class="num ${isPos ? 'delta-pos' : isNeg ? 'delta-neg' : ''}">${s.delta}</td>
-      <td>
-        <div class="share-bar">
-          <div class="bar-track"><div class="bar-fill" style="width:${Math.min(s.share / 30 * 100, 100)}%"></div></div>
-          <span style="font-size:12px;font-weight:600;color:var(--green);min-width:38px">${s.share}%</span>
-        </div>
-      </td>
-    </tr>`;
-  });
-}
-
-function renderIndustry() {
-  const tbody = document.getElementById('industryBody');
-  industries.forEach((ind, i) => {
-    tbody.innerHTML += `<tr>
-      <td><span class="rank-badge ${i < 3 ? ['rank-1','rank-2','rank-3'][i] : 'rank-n'}">${i+1}</span></td>
-      <td>${ind.name}</td>
-      <td class="num"><strong>${ind.v25.toLocaleString('ru')}</strong></td>
-      <td>
-        <div class="share-bar">
-          <div class="bar-track"><div class="bar-fill" style="width:${ind.share / 27.2 * 100}%;background:${palIndustry[i]}"></div></div>
-          <span style="font-size:12px;font-weight:600;color:${palIndustry[i]};min-width:38px">${ind.share}%</span>
-        </div>
-      </td>
-    </tr>`;
-  });
-}
-
-function renderHS(filter = '') {
-  const tbody = document.getElementById('hsBody');
-  tbody.innerHTML = '';
-  const f = filter.toLowerCase();
-  hs6.filter(h => !f || h.code.includes(f) || h.name.toLowerCase().includes(f) || h.sub.toLowerCase().includes(f))
-    .forEach((h, i) => {
-      const isPos = h.delta.startsWith('+');
-      const isNeg = h.delta.startsWith('−');
-      tbody.innerHTML += `<tr>
-        <td style="color:var(--text-muted);font-size:12px">${i+1}</td>
-        <td><span class="hs-code">${h.code}</span></td>
-        <td style="max-width:340px;font-size:13px">${h.name}</td>
-        <td style="font-size:12px;color:var(--text-muted)">${h.sub}</td>
-        <td class="num" style="font-size:13px">${h.v24.toLocaleString('ru')}</td>
-        <td class="num" style="font-size:13px"><strong>${h.v25.toLocaleString('ru')}</strong></td>
-        <td class="num ${isPos ? 'delta-pos' : isNeg ? 'delta-neg' : ''}" style="font-size:13px">${h.delta}</td>
-        <td>
-          <div class="share-bar">
-            <div class="bar-track" style="min-width:45px"><div class="bar-fill" style="width:${h.share / 2.2 * 100}%"></div></div>
-            <span style="font-size:12px;font-weight:600;color:var(--green);min-width:32px">${h.share}%</span>
-          </div>
-        </td>
-      </tr>`;
-    });
-}
-
-renderPie('chartSuppliers', 'legendSuppliers', suppliers, palette);
-renderPie('chartIndustry', 'legendIndustry', industries, palIndustry);
-renderSuppliers();
-renderIndustry();
-renderHS();
-
-document.getElementById('hsFilter').addEventListener('input', e => renderHS(e.target.value));
-</script>
+<script src="data/kz_import.js"></script>
+<script src="assets/js/common.js"></script>
+<script src="assets/js/components.js"></script>
+<script src="assets/js/charts.js"></script>
+<script src="assets/js/kazakhstan.js"></script>
 </body>
 </html>

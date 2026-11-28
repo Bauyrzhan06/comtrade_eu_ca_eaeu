@@ -1,0 +1,58 @@
+/* ============================================================
+   markets.css — дашборд рынков (markets.html)
+   ============================================================ */
+
+/* Поиск в hero */
+.hero--page { padding: 48px 56px 52px; }
+.hero-search { position: relative; margin-top: 28px; max-width: 760px; }
+.hero-search svg { position: absolute; left: 20px; top: 50%; transform: translateY(-50%); width: 22px; height: 22px; color: var(--muted); pointer-events: none; }
+.hero-search input { width: 100%; padding: 18px 22px 18px 56px; border: 0; border-radius: 18px; background: #fff; color: var(--text);
+  font-size: 16px; box-shadow: 0 10px 30px rgba(0, 0, 0, .22); outline: none; }
+.hero-search input::placeholder { color: #8a8f8b; }
+.hero-search input:focus-visible { outline: 3px solid var(--gold); }
+
+/* Раскладка: список рынков слева, данные справа */
+.layout { display: grid; grid-template-columns: 290px minmax(0, 1fr); gap: 24px; margin-top: 24px; align-items: start; }
+.rail { position: sticky; top: 92px; max-height: calc(100vh - 112px); overflow: auto; padding: 20px 14px 24px;
+  background: var(--white); border-radius: var(--r-lg); box-shadow: var(--shadow-sm); }
+.rail__title { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 18px 10px 6px; }
+.rail__item { display: block; width: 100%; text-align: left; padding: 9px 12px; border: 0; border-radius: 12px; background: transparent; cursor: pointer; }
+.rail__item:hover { background: var(--chip); }
+.rail__item[aria-current="true"] { background: var(--green-soft); color: var(--green); font-weight: 700; box-shadow: inset 3px 0 0 var(--green); }
+.rail__bar { display: block; height: 3px; background: var(--green); margin-top: 5px; border-radius: 2px; opacity: .55; }
+.rail__mirror { font-size: 12px; color: var(--muted); margin-left: 6px; font-weight: 400; }
+.rail__toggle { display: none; width: 100%; }
+
+/* Содержимое */
+.view-title { font-size: clamp(24px, 3vw, 34px); font-weight: 700; letter-spacing: -.015em; line-height: 1.15; }
+.lead { max-width: 74ch; margin-top: 10px; color: var(--text); }
+.crumb { font-size: 14px; margin-bottom: 8px; color: var(--muted); }
+.crumb button { border: 0; background: none; padding: 0; color: var(--green); cursor: pointer; font-weight: 600; }
+.crumb button:hover { text-decoration: underline; }
+.toolbar { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; margin: 18px 0 20px; }
+.toolbar label { display: inline-flex; gap: 10px; align-items: center; font-size: 14px; color: var(--muted); font-weight: 500; }
+.toolbar select { padding: 10px 14px; border: 1px solid var(--line); border-radius: 12px; background: #fff; max-width: 100%; }
+.year-seg { display: inline-flex; padding: 4px; background: var(--white); border-radius: 14px; box-shadow: var(--shadow-sm); }
+.year-seg button { padding: 9px 20px; border: 0; border-radius: 10px; background: transparent; font-weight: 600; cursor: pointer; color: var(--muted); }
+.year-seg button[aria-pressed="true"] { background: var(--green); color: #fff; }
+.view .card { margin-bottom: 20px; }
+.view .grid-2 { margin-bottom: 20px; align-items: start; }
+.view .card__body--flush { max-height: none; }
+.table td.name { min-width: 150px; }
+.table td.bar-cell, .table th.bar-cell { width: 18%; min-width: 80px; }
+.mini { display: block; height: 10px; background: var(--green); border-radius: 3px; }
+.mini.prev { height: 5px; background: #b7d9c4; margin-top: 3px; }
+.results { margin-top: 14px; }
+.results li { border-bottom: 1px solid var(--line); }
+.results button { display: block; width: 100%; text-align: left; padding: 14px 8px; border: 0; background: none; cursor: pointer; border-radius: 8px; }
+.results button:hover { background: var(--green-soft); }
+.results b { margin-right: 10px; color: var(--green); }
+
+@media (max-width: 980px) {
+  .hero--page { padding: 32px 22px 36px; }
+  .layout { grid-template-columns: 1fr; gap: 16px; }
+  .rail { position: static; max-height: none; padding: 14px; }
+  .rail__toggle { display: block; }
+  .rail.closed .rail__groups { display: none; }
+  .rail__groups { margin-top: 10px; }
+}
