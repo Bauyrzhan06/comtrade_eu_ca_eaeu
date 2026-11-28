@@ -28,7 +28,6 @@
           '<span class="brand__prod"><b>Аналитика торговли</b>ЕС · ЦА · ЕАЭС</span>' +
         '</a>' +
         '<nav class="nav" id="main-nav" aria-label="Основное меню">' + links + '</nav>' +
-        '<a class="btn btn--primary btn--sm site-header__cta" href="markets.html">Открыть аналитику</a>' +
         '<button class="burger" type="button" aria-label="Меню" aria-expanded="false" aria-controls="main-nav"><span></span></button>' +
       '</div></header>';
   }

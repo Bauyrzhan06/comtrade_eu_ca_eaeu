@@ -17,7 +17,7 @@
   var GROUPS = [['eu', 'Европейский союз', 'ЕС'], ['ca', 'Центральная Азия', 'ЦА'], ['eaeu', 'ЕАЭС', 'ЕАЭС']];
 
   var state = { view: 'overview', cc: null, year: 2025, partner: 0, hs: null, filter: '', region: 'eu' };
-  var loaded = {}, htMaps = {};
+  var loaded = {}, htMaps = {}, scrollToSuppliers = false;
   var view = document.getElementById('view');
   var rail = document.getElementById('rail');
   var q = document.getElementById('q');
@@ -26,6 +26,19 @@
   function yi(y) { return y === 2024 ? 0 : 1; }
   function info(cc) { return INDEX.filter(function (x) { return x.c === cc; })[0]; }
   function cap(s) { return s.charAt(0) + s.slice(1).toLowerCase(); }
+  /** Русское название товара (позиция HS4, как в Excel) и английское описание Comtrade */
+  function ruName(h) { return H4[h[0].slice(0, 4)] || h[1]; }
+  function nameCell(h) {
+    return el('div', null, [el('div', { text: ruName(h) }), el('div', { class: 'small', text: h[1] })]);
+  }
+  /** Вес: кг → тонны; цена за тонну */
+  function tons(kg) {
+    if (!(kg > 0)) return '—';
+    var t = kg / 1000;
+    return t < 10 ? U.nf1.format(t) : U.nf0.format(t);
+  }
+  function perTon(usd, kg) { return usd > 0 && kg > 0 ? U.nf0.format(usd / (kg / 1000)) : '—'; }
+  function regionName(g) { var r = GROUPS.filter(function (x) { return x[0] === g; })[0]; return r ? r[1] : ''; }
 
   function loadScript(src) {
     return new Promise(function (resolve, reject) {
@@ -115,7 +128,11 @@
     var seg = el('div', { class: 'rail__regions', role: 'group', 'aria-label': 'Регион' });
     GROUPS.forEach(function (gr) {
       seg.appendChild(el('button', { type: 'button', text: gr[2], title: gr[1], 'aria-pressed': String(state.region === gr[0]),
-        onclick: function () { state.region = gr[0]; renderRail(); } }));
+        onclick: function () {
+          state.region = gr[0];
+          if (state.view === 'product' && state.hs != null) render(false);   // товар: показать рынки выбранного региона
+          else renderRail();
+        } }));
     });
     groups.appendChild(seg);
 
@@ -289,17 +306,20 @@
       });
       counter.textContent = 'Показано ' + rows.length + ' из ' + list.length;
       var t = el('table', { class: 'table' });
-      t.appendChild(el('thead', null, [el('tr', null, [th('Код HS6'), th('Товар (описание Comtrade)'), th('Подотрасль'), th('2024, млн $', 'num'), th('2025, млн $', 'num'), th('Δ', 'num'), th('Доля', 'num')])]));
+      t.appendChild(el('thead', null, [el('tr', null, [th('Код HS6'), th('Товар'), th('Подотрасль'), th('2024, млн $', 'num'), th('2025, млн $', 'num'), th('Δ', 'num'),
+        th('Тонн ' + state.year, 'num'), th('$ за тонну', 'num'), th('Доля', 'num')])]));
       var b = el('tbody');
       rows.forEach(function (r) {
         var h = H[r[0]];
         var tr = U.clickable(el('tr'), function () { openProduct(r[0], state.cc); });
         tr.appendChild(td(el('span', { class: 'code', text: h[0] })));
-        tr.appendChild(td(h[1]));
+        tr.appendChild(td(nameCell(h)));
         tr.appendChild(td(SUB[h[3]], 'small'));
         tr.appendChild(td(r[1] ? U.mln(r[1]) : '—', 'num'));
         tr.appendChild(td(r[2] ? U.mln(r[2]) : '—', 'num'));
         tr.appendChild(td(U.deltaEl(r[1], r[2]), 'num'));
+        tr.appendChild(td(tons(r[3 + y]), 'num'));
+        tr.appendChild(td(perTon(r[1 + y], r[3 + y]), 'num'));
         tr.appendChild(td(U.pct(total ? r[1 + y] / total : 0), 'num'));
         b.appendChild(tr);
       });
@@ -316,8 +336,8 @@
         ]),
         el('div', { class: 'toolbar', style: 'margin:0' }, [filterInput, counter, csvButton('Скачать CSV', function () {
           U.downloadCsv('import_' + x.c + '_' + (p ? P[p][0] : 'all') + '_' + state.year + '.csv',
-            ['Код HS6', 'Товар', 'Подотрасль', '2024, $', '2025, $'],
-            list.map(function (r) { var h = H[r[0]]; return [h[0], h[1], SUB[h[3]], r[1], r[2]]; }));
+            ['Код HS6', 'Товар (HS4, рус.)', 'Товар (Comtrade, англ.)', 'Подотрасль', '2024, $', '2025, $', '2024, кг', '2025, кг'],
+            list.map(function (r) { var h = H[r[0]]; return [h[0], ruName(h), h[1], SUB[h[3]], r[1], r[2], r[3], r[4]]; }));
         })])
       ]),
       tableWrap
@@ -356,7 +376,7 @@
       res.forEach(function (i) {
         var r = H[i];
         ul.appendChild(el('li', null, [el('button', { type: 'button', onclick: function () { openProduct(i, state.cc); } }, [
-          el('b', { text: r[0] }), r[1], el('div', { class: 'small', text: SUB[r[3]] + ' · ' + (H4[r[0].slice(0, 4)] || '') })
+          el('b', { text: r[0] }), ruName(r), el('div', { class: 'small', text: r[1] + ' · ' + SUB[r[3]] })
         ])]));
       });
       frag.appendChild(el('div', { class: 'card' }, [el('div', { class: 'card__body' }, [ul])]));
@@ -367,13 +387,14 @@
   function htMap(cc) {
     if (htMaps[cc]) return htMaps[cc];
     var m = {};
-    (window.HT[cc] || []).forEach(function (r) { m[r[0]] = [r[1], r[2]]; });
+    (window.HT[cc] || []).forEach(function (r) { m[r[0]] = [r[1], r[2], r[3] || 0, r[4] || 0]; });   // $24, $25, кг24, кг25
     return (htMaps[cc] = m);
   }
 
   function renderProduct() {
     if (state.hs == null) { renderSearch(q.value || ''); return; }
     var h = H[state.hs];
+    if (window.HT) { drawProduct(h); return; }   // данные уже есть — перерисовываем без «Загрузка…», страница не прыгает
     view.replaceChildren(el('p', { class: 'empty', text: 'Загружаю данные…' }));
     ensureHT().then(function () { drawProduct(h); })
       .catch(function (e) { view.replaceChildren(el('p', { class: 'empty', text: e.message })); });
@@ -382,13 +403,15 @@
   function drawProduct(h) {
     var y = yi(state.year), frag = document.createDocumentFragment();
     frag.appendChild(crumb([{ text: 'Все рынки', fn: goOverview }, { text: 'товар ' + h[0] }]));
-    frag.appendChild(el('h2', { class: 'view-title', text: h[0] + ' · ' + h[1] }));
-    frag.appendChild(el('p', { class: 'lead', text: SUB[h[3]] + ' · ' + cap(IND[h[2]]) +
-      (H4[h[0].slice(0, 4)] ? '. Позиция HS4 ' + h[0].slice(0, 4) + ': ' + H4[h[0].slice(0, 4)] : '') }));
-    frag.appendChild(el('div', { class: 'toolbar' }, [yearSeg()]));
+    frag.appendChild(el('h2', { class: 'view-title', text: h[0] + ' · ' + ruName(h) }));
+    frag.appendChild(el('p', { class: 'lead', text: h[1] }));
+    frag.appendChild(el('p', { class: 'small', text: SUB[h[3]] + ' · ' + cap(IND[h[2]]) }));
+    frag.appendChild(el('div', { class: 'toolbar' }, [yearSeg(),
+      el('span', { class: 'small', text: 'Регион: ' + regionName(state.region) + ' — переключите ЕС / ЦА / ЕАЭС слева' })]));
 
     var hidx = H.indexOf(h), rows = [];
     INDEX.forEach(function (x) {
+      if (x.g !== state.region) return;
       var m = htMap(x.c)[hidx];
       if (m && (m[0] > 0 || m[1] > 0)) rows.push({ x: x, v: m });
     });
@@ -397,39 +420,48 @@
 
     var body;
     if (!rows.length) {
-      body = el('p', { class: 'empty', text: 'Этот код не встречается в импорте выбранных рынков.' });
+      body = el('p', { class: 'empty', text: 'Этот код не встречается в импорте рынков региона «' + regionName(state.region) + '». Переключите регион слева.' });
     } else {
       var t = el('table', { class: 'table' });
-      t.appendChild(el('thead', null, [el('tr', null, [th('Рынок'), th('', 'bar-cell'), th('2024, млн $', 'num'), th('2025, млн $', 'num'), th('Δ', 'num')])]));
+      t.appendChild(el('thead', null, [el('tr', null, [th('Рынок'), th('', 'bar-cell'), th('2024, млн $', 'num'), th('2025, млн $', 'num'), th('Δ', 'num'),
+        th('Тонн ' + state.year, 'num'), th('$ за тонну', 'num')])]));
       var b = el('tbody');
       rows.forEach(function (r) {
-        var tr = U.clickable(el('tr', { class: r.x.c === state.cc ? 'is-sel' : null }), function () { state.cc = r.x.c; render(true); });
+        // без перехода наверх: остаёмся на месте и показываем поставщиков ниже
+        var tr = U.clickable(el('tr', { class: r.x.c === state.cc ? 'is-sel' : null }), function () {
+          scrollToSuppliers = true; state.cc = r.x.c; render(false);
+        });
         tr.appendChild(td(r.x.n + (r.x.m ? ' · зеркально' : ''), 'name'));
         tr.appendChild(td(el('i', { class: 'mini', style: 'width:' + Math.max(1, r.v[y] / mx * 100) + '%' }), 'bar-cell'));
         tr.appendChild(td(r.v[0] ? U.mln(r.v[0]) : '—', 'num'));
         tr.appendChild(td(r.v[1] ? U.mln(r.v[1]) : '—', 'num'));
         tr.appendChild(td(U.deltaEl(r.v[0], r.v[1]), 'num'));
+        tr.appendChild(td(tons(r.v[2 + y]), 'num'));
+        tr.appendChild(td(perTon(r.v[y], r.v[2 + y]), 'num'));
         b.appendChild(tr);
       });
       t.appendChild(b);
       body = t;
     }
-    var marketsCard = card('Какие рынки ввозят этот товар', 'Импорт по каждому рынку из ваших данных, ' + state.year + '. Нажмите на строку, чтобы увидеть поставщиков.', body, !!rows.length);
+    var marketsCard = card('Какие рынки ввозят этот товар · ' + regionName(state.region), 'Импорт по каждому рынку региона, ' + state.year + '. Нажмите на строку, чтобы увидеть поставщиков.', body, !!rows.length);
     if (rows.length) {
       marketsCard.querySelector('.card__head').appendChild(csvButton('Скачать CSV', function () {
-        U.downloadCsv('hs' + h[0] + '_markets.csv', ['Рынок', '2024, $', '2025, $'], rows.map(function (r) { return [r.x.n, r.v[0], r.v[1]]; }));
+        U.downloadCsv('hs' + h[0] + '_markets.csv', ['Рынок', '2024, $', '2025, $', '2024, кг', '2025, кг'],
+          rows.map(function (r) { return [r.x.n, r.v[0], r.v[1], r.v[2], r.v[3]]; }));
       }));
     }
     frag.appendChild(marketsCard);
 
     var supBox = el('div');
-    frag.appendChild(el('section', { class: 'card' }, [
+    var supCard = el('section', { class: 'card' }, [
       el('div', { class: 'card__head' }, [el('div', null, [el('div', { class: 'card__title', text: 'Поставщики этого товара на выбранный рынок' })])]),
       el('div', { class: 'card__body' }, [supBox])
-    ]));
+    ]);
+    frag.appendChild(supCard);
     view.replaceChildren(frag);
 
     var cur = state.cc && info(state.cc);
+    if (cur && cur.g !== state.region) cur = null;   // рынок из другого региона — не показываем
     if (!cur) {
       supBox.appendChild(el('p', { class: 'empty', style: 'padding:0', text: 'Выберите рынок в таблице выше, чтобы увидеть его поставщиков этого товара.' }));
       return;
@@ -440,18 +472,21 @@
       if (!list.length) { supBox.appendChild(el('p', { class: 'empty', style: 'padding:0', text: 'В ' + state.year + ' году этот рынок не ввозил товар.' })); return; }
       var tot = (htMap(cur.c)[hidx] || [0, 0])[y], mxs = Math.max(1, list[0][1]);
       var t = el('table', { class: 'table' });
-      t.appendChild(el('thead', null, [el('tr', null, [th('Страна'), th('', 'bar-cell'), th('млн $', 'num'), th('Доля', 'num')])]));
+      t.appendChild(el('thead', null, [el('tr', null, [th('Страна'), th('', 'bar-cell'), th('млн $', 'num'), th('Тонн', 'num'), th('$ за тонну', 'num'), th('Доля', 'num')])]));
       var b = el('tbody');
       list.forEach(function (r) {
         var tr = el('tr');
         tr.appendChild(td(D.P[r[0]][0], 'name'));
         tr.appendChild(td(el('i', { class: 'mini', style: 'width:' + Math.max(1, r[1] / mxs * 100) + '%' }), 'bar-cell'));
         tr.appendChild(td(U.mln(r[1]), 'num'));
+        tr.appendChild(td(tons(r[2]), 'num'));
+        tr.appendChild(td(perTon(r[1], r[2]), 'num'));
         tr.appendChild(td(U.pct(tot ? r[1] / tot : 0), 'num'));
         b.appendChild(tr);
       });
       t.appendChild(b);
       supBox.appendChild(el('div', { class: 'card__body--flush' }, [t]));
+      if (scrollToSuppliers) { scrollToSuppliers = false; supCard.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }
     }).catch(function (e) { supBox.appendChild(el('p', { class: 'empty', text: e.message })); });
   }
 

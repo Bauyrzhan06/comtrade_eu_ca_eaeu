@@ -19,7 +19,7 @@
     var w = Math.max(1, Math.min(share / max * 100, 100));
     return '<div class="bar"><div class="bar__track"><div class="bar__fill" style="width:' + w + '%' +
       (color ? ';background:' + color : '') + '"></div></div>' +
-      '<span class="bar__val"' + (color ? ' style="color:' + color + '"' : '') + '>' + share + '%</span></div>';
+      '<span class="bar__val"' + (color ? ' style="color:' + color + '"' : '') + '>' + Number(share).toLocaleString('ru') + '%</span></div>';
   }
 
   /* ---------- KPI ---------- */
@@ -62,13 +62,85 @@
     }).join('');
   }
 
+  /* ---------- Поставщики товара (по клику на строку топ-30) ----------
+     Данные: data/common.js (справочник HS6) и data/c_398.js (импорт Казахстана),
+     S[индекс товара_1] = [[партнёр, $, кг] …] — 10 крупнейших поставщиков 2025 года. */
+  var KZ = '398', loaded = {}, openCode = null;
+  function loadScript(src) {
+    return new Promise(function (resolve, reject) {
+      if (loaded[src]) return resolve();
+      var s = document.createElement('script');
+      s.src = src;
+      s.onload = function () { loaded[src] = 1; resolve(); };
+      s.onerror = function () { reject(new Error('Не удалось загрузить ' + src)); };
+      document.head.appendChild(s);
+    });
+  }
+  function ensureData() {
+    return loadScript('data/common.js').then(function () { return loadScript('data/c_' + KZ + '.js'); })
+      .then(function () { return window.DATA[KZ]; });
+  }
+  function tons(kg) { return kg > 0 ? Util.nf0.format(kg / 1000) : '—'; }
+  function perTon(usd, kg) { return usd > 0 && kg > 0 ? Util.nf0.format(usd / (kg / 1000)) : '—'; }
+
+  function toggleDetail(tr, item) {
+    var old = document.getElementById('hsDetail');
+    if (old) old.remove();
+    document.querySelectorAll('#hsBody tr.is-sel').forEach(function (r) { r.classList.remove('is-sel'); });
+    if (openCode === item.code) { openCode = null; return; }
+    openCode = item.code;
+    tr.classList.add('is-sel');
+    var row = document.createElement('tr');
+    row.id = 'hsDetail';
+    row.className = 'hs-detail';
+    row.innerHTML = '<td colspan="8"><p class="small">Загрузка поставщиков…</p></td>';
+    tr.after(row);
+
+    ensureData().then(function (K) {
+      if (openCode !== item.code || !document.getElementById('hsDetail')) return;
+      var H = window.COMMON.H, hidx = -1;
+      for (var i = 0; i < H.length; i++) if (H[i][0] === item.code) { hidx = i; break; }
+      var list = (hidx >= 0 && K.S[hidx + '_1']) || [];
+      var all = (K.T['0_1'] || []).filter(function (r) { return r[0] === hidx; })[0];
+      var total = all ? all[2] : item.v25 * 1e6;
+      var totalKg = all ? all[4] : 0;
+      if (!list.length) { row.firstChild.innerHTML = '<p class="small">Нет данных о поставщиках за 2025 год.</p>'; return; }
+
+      var items = list.slice(0, 8).map(function (r, i) {
+        return { name: K.P[r[0]][0], value: Math.round(r[1] / total * 1000) / 10, color: PALETTE_SUPPLIERS[i] };
+      });
+      var used = items.reduce(function (a, b) { return a + b.value; }, 0);
+      if (used < 99.9) items.push({ name: 'Прочие', value: Math.round((100 - used) * 10) / 10, color: '#d5d2cd' });
+
+      var mx = Math.round(list[0][1] / total * 1000) / 10 || 1;
+      var table = '<table class="table"><thead><tr><th>Страна</th><th class="num">2025, млн $</th><th class="num">Тонн</th><th class="num">$ за тонну</th><th>Доля</th></tr></thead><tbody>' +
+        list.map(function (r) {
+          var sh = Math.round(r[1] / total * 1000) / 10;
+          return '<tr><td>' + esc(K.P[r[0]][0]) + '</td><td class="num"><strong>' + Util.mln(r[1]) + '</strong></td>' +
+            '<td class="num">' + tons(r[2]) + '</td><td class="num">' + perTon(r[1], r[2]) + '</td>' +
+            '<td>' + barCell(sh, mx) + '</td></tr>';
+        }).join('') + '</tbody></table>';
+
+      row.firstChild.innerHTML =
+        '<div class="hs-detail__head"><b>Кто поставляет HS ' + esc(item.code) + ' в Казахстан, 2025</b>' +
+          '<span class="small">Всего: ' + Util.mln(total) + ' млн $ · ' + tons(totalKg) + ' т · ' + perTon(total, totalKg) + ' $ за тонну</span></div>' +
+        '<div class="hs-detail__grid">' +
+          '<div class="chart-split"><div class="chart-wrap"><canvas id="chartHs"></canvas></div><ul class="legend" id="legendHs"></ul></div>' +
+          '<div class="card__body--flush">' + table + '</div>' +
+        '</div>';
+      Charts.doughnut('chartHs', 'legendHs', items, { cutout: '62%' });
+    }).catch(function (e) { row.firstChild.innerHTML = '<p class="small">' + esc(e.message) + '</p>'; });
+  }
+
   function renderHS(filter) {
     var f = (filter || '').toLowerCase();
     var rows = D.hs6.filter(function (h) {
       return !f || h.code.indexOf(f) >= 0 || h.name.toLowerCase().indexOf(f) >= 0 || h.sub.toLowerCase().indexOf(f) >= 0;
     });
-    document.getElementById('hsBody').innerHTML = rows.length ? rows.map(function (h, i) {
-      return '<tr><td class="small">' + (i + 1) + '</td>' +
+    openCode = null;
+    var body = document.getElementById('hsBody');
+    body.innerHTML = rows.length ? rows.map(function (h, i) {
+      return '<tr class="is-click" tabindex="0" data-code="' + esc(h.code) + '" title="Показать поставщиков"><td class="small">' + (i + 1) + '</td>' +
         '<td><span class="code">' + esc(h.code) + '</span></td>' +
         '<td class="cell-name">' + esc(h.name) + '</td>' +
         '<td class="cell-sub">' + esc(h.sub) + '</td>' +
@@ -76,6 +148,11 @@
         '<td class="num ' + Util.signClass(h.delta) + '">' + esc(h.delta) + '</td>' +
         '<td>' + barCell(h.share, 2.2) + '</td></tr>';
     }).join('') : '<tr><td colspan="8" class="empty">Ничего не найдено. Попробуйте другой код или слово.</td></tr>';
+    body.querySelectorAll('tr[data-code]').forEach(function (tr) {
+      var item = D.hs6.filter(function (h) { return h.code === tr.getAttribute('data-code'); })[0];
+      tr.addEventListener('click', function () { toggleDetail(tr, item); });
+      tr.addEventListener('keydown', function (e) { if (e.key === 'Enter') toggleDetail(tr, item); });
+    });
   }
 
   /* ---------- Запуск ---------- */
