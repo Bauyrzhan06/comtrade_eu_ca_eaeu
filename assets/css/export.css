@@ -68,3 +68,7 @@
   .selectors { grid-template-columns: 1fr; }
   .brief { padding: 26px 22px; }
 }
+
+/* Отступы вокруг KPI на экране товара/страны */
+#view .sec:first-child, #view .note + .sec { margin-top: 8px; }
+#view .kpi-row { margin: 24px 0 32px; }

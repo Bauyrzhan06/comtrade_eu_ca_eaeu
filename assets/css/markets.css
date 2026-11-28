@@ -11,12 +11,26 @@
 .hero-search input::placeholder { color: #8a8f8b; }
 .hero-search input:focus-visible { outline: 3px solid var(--gold); }
 
+/* Страница рынков шире остальных: больше места таблицам */
+main.container { max-width: 1520px; padding: 0 24px; }
+.view .table { font-size: 14px; }
+.view .table td { padding: 10px 12px; }
+.view .table td.name { min-width: 110px; }
+.view .table td.bar-cell, .view .table th.bar-cell { width: 12%; min-width: 50px; }
+.view .table th { padding-left: 12px; padding-right: 12px; }
+.view .card__head, .view .card__body { padding-left: 22px; padding-right: 22px; }
+
 /* Раскладка: список рынков слева, данные справа */
-.layout { display: grid; grid-template-columns: 290px minmax(0, 1fr); gap: 24px; margin-top: 24px; align-items: start; }
-.rail { position: sticky; top: 92px; max-height: calc(100vh - 112px); overflow: auto; padding: 20px 14px 24px;
+.layout { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 20px; margin-top: 24px; align-items: start; }
+.rail { position: sticky; top: 92px; max-height: calc(100vh - 112px); overflow: auto; padding: 14px 10px 18px;
   background: var(--white); border-radius: var(--r-lg); box-shadow: var(--shadow-sm); }
-.rail__title { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 18px 10px 6px; }
-.rail__item { display: block; width: 100%; text-align: left; padding: 9px 12px; border: 0; border-radius: 12px; background: transparent; cursor: pointer; }
+.rail__title { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 14px 10px 4px; }
+/* Переключатель региона: ЕС / ЦА / ЕАЭС */
+.rail__regions { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3px; padding: 3px; margin: 10px 0 4px; background: var(--bg); border-radius: 12px; }
+.rail__regions button { padding: 7px 4px; border: 0; border-radius: 9px; background: transparent; font-size: 13px; font-weight: 600; color: var(--muted); cursor: pointer; }
+.rail__regions button:hover { color: var(--text); }
+.rail__regions button[aria-pressed="true"] { background: var(--green); color: #fff; }
+.rail__item { display: block; width: 100%; text-align: left; padding: 7px 10px; font-size: 14.5px; border: 0; border-radius: 12px; background: transparent; cursor: pointer; }
 .rail__item:hover { background: var(--chip); }
 .rail__item[aria-current="true"] { background: var(--green-soft); color: var(--green); font-weight: 700; box-shadow: inset 3px 0 0 var(--green); }
 .rail__bar { display: block; height: 3px; background: var(--green); margin-top: 5px; border-radius: 2px; opacity: .55; }

@@ -14,9 +14,9 @@
   var YEARS = [2024, 2025];
   var COMMON = window.COMMON, INDEX = window.INDEX || [];
   var H = COMMON.H, IND = COMMON.IND, SUB = COMMON.SUB, H4 = COMMON.H4;
-  var GROUPS = [['eu', 'Европейский союз'], ['ca', 'Центральная Азия'], ['eaeu', 'ЕАЭС']];
+  var GROUPS = [['eu', 'Европейский союз', 'ЕС'], ['ca', 'Центральная Азия', 'ЦА'], ['eaeu', 'ЕАЭС', 'ЕАЭС']];
 
-  var state = { view: 'overview', cc: null, year: 2025, partner: 0, hs: null, filter: '' };
+  var state = { view: 'overview', cc: null, year: 2025, partner: 0, hs: null, filter: '', region: 'eu' };
   var loaded = {}, htMaps = {};
   var view = document.getElementById('view');
   var rail = document.getElementById('rail');
@@ -110,12 +110,22 @@
     groups.appendChild(el('button', { type: 'button', class: 'rail__item', text: 'Все рынки',
       'aria-current': String(state.view === 'overview'), onclick: goOverview }));
 
-    var y = yi(state.year);
-    var mx = Math.max.apply(null, INDEX.map(function (x) { return x.v[y] || 0; }).concat([1]));
+    // Переключатель региона: показываем страны только выбранной группы
+    var cur = state.cc && info(state.cc);
+    if (cur && state.view === 'market') state.region = cur.g;
+    var seg = el('div', { class: 'rail__regions', role: 'group', 'aria-label': 'Регион' });
     GROUPS.forEach(function (gr) {
+      seg.appendChild(el('button', { type: 'button', text: gr[2], title: gr[1], 'aria-pressed': String(state.region === gr[0]),
+        onclick: function () { state.region = gr[0]; renderRail(); } }));
+    });
+    groups.appendChild(seg);
+
+    var y = yi(state.year);
+    GROUPS.filter(function (gr) { return gr[0] === state.region; }).forEach(function (gr) {
       var items = INDEX.filter(function (x) { return x.g === gr[0]; });
       if (!items.length) return;
-      groups.appendChild(el('div', { class: 'rail__title', text: gr[1] }));
+      var mx = Math.max.apply(null, items.map(function (x) { return x.v[y] || 0; }).concat([1]));
+      groups.appendChild(el('div', { class: 'rail__title', text: gr[1] + ' · ' + items.length }));
       items.sort(function (a, b) { return a.n.localeCompare(b.n, 'ru'); }).forEach(function (x) {
         var current = state.view === 'market' && state.cc === x.c;
         groups.appendChild(el('button', { type: 'button', class: 'rail__item', 'aria-current': String(current),
