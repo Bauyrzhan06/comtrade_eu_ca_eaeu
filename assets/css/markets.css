@@ -19,6 +19,7 @@ main.container { max-width: 1520px; padding: 0 24px; }
 .view .table td.bar-cell, .view .table th.bar-cell { width: 12%; min-width: 50px; }
 .view .table th { padding-left: 12px; padding-right: 12px; }
 .view .card__head, .view .card__body { padding-left: 22px; padding-right: 22px; }
+.view .card__body--flush { padding: 0; }   /* таблица во всю ширину карточки, без зазоров у скруглений */
 
 /* Раскладка: список рынков слева, данные справа */
 .layout { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 20px; margin-top: 24px; align-items: start; }
