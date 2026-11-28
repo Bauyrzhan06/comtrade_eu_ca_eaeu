@@ -60,6 +60,7 @@
   }
   function openMarket(cc) {
     state.cc = cc; state.partner = 0; state.filter = '';
+    var x = info(cc); if (x) state.region = x.g;   // регион открытой страны; дальше можно переключать
     rail.classList.add('closed');
     setView('market');
   }
@@ -111,8 +112,6 @@
       'aria-current': String(state.view === 'overview'), onclick: goOverview }));
 
     // Переключатель региона: показываем страны только выбранной группы
-    var cur = state.cc && info(state.cc);
-    if (cur && state.view === 'market') state.region = cur.g;
     var seg = el('div', { class: 'rail__regions', role: 'group', 'aria-label': 'Регион' });
     GROUPS.forEach(function (gr) {
       seg.appendChild(el('button', { type: 'button', text: gr[2], title: gr[1], 'aria-pressed': String(state.region === gr[0]),
