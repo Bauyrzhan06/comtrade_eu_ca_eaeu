@@ -39,6 +39,7 @@
         '<nav aria-label="Разделы">' +
           NAV.map(function (n) { return '<a href="' + n[1] + '">' + n[2] + '</a>'; }).join('') +
         '</nav>' +
+        '<div class="site-footer__copy">© 2026 АО «НИХ «Байтерек». Все права защищены</div>' +
       '</div></footer>';
   }
 

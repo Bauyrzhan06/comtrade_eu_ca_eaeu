@@ -63,3 +63,12 @@
   .tile, .step { padding: 24px; }
   .band { margin-top: 60px; padding: 46px 20px; border-radius: 28px; }
 }
+
+/* Фон главной: фото здания холдинга с тёмно-зелёным затемнением для читаемости текста */
+.hero--center {
+  background:
+    linear-gradient(180deg, rgba(0, 40, 20, .38) 0%, rgba(0, 51, 24, .62) 100%),
+    url("../img/hero-building.jpg") center 35% / cover no-repeat,
+    #064d27;
+}
+.hero--center::before { display: none; }
