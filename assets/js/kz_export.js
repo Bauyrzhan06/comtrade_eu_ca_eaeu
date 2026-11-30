@@ -57,11 +57,13 @@
   function industryOf(h) { var n = D().N[h] || []; return n[2] ? n[2].charAt(0) + n[2].slice(1).toLowerCase() : ''; }
 
   /* ---------- Загрузка ---------- */
+  // версия данных = ?v= этого скрипта, чтобы после обновления браузер не брал старые data/*.js из кэша
+  var DATA_V = (document.currentScript && (document.currentScript.src.split('v=')[1] || '')) || '';
   function loadScript(src) {
     return new Promise(function (resolve, reject) {
       if (loaded[src]) return resolve();
       var s = document.createElement('script');
-      s.src = src;
+      s.src = DATA_V ? src + '?v=' + DATA_V : src;
       s.onload = function () { loaded[src] = 1; resolve(); };
       s.onerror = function () { reject(new Error('Не удалось загрузить ' + src + '. Проверьте, что рядом с сайтом лежит папка data/kzx.')); };
       document.head.appendChild(s);

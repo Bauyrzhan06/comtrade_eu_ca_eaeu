@@ -66,11 +66,13 @@
      Данные: data/common.js (справочник HS6) и data/c_398.js (импорт Казахстана),
      S[индекс товара_1] = [[партнёр, $, кг] …] — 10 крупнейших поставщиков 2025 года. */
   var KZ = '398', loaded = {}, openCode = null;
+  // версия данных = ?v= этого скрипта, чтобы после обновления браузер не брал старые data/*.js из кэша
+  var DATA_V = (document.currentScript && (document.currentScript.src.split('v=')[1] || '')) || '';
   function loadScript(src) {
     return new Promise(function (resolve, reject) {
       if (loaded[src]) return resolve();
       var s = document.createElement('script');
-      s.src = src;
+      s.src = DATA_V ? src + '?v=' + DATA_V : src;
       s.onload = function () { loaded[src] = 1; resolve(); };
       s.onerror = function () { reject(new Error('Не удалось загрузить ' + src)); };
       document.head.appendChild(s);

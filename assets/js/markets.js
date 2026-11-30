@@ -42,11 +42,13 @@
   function perTon(usd, kg) { return usd > 0 && kg > 0 ? U.nf0.format(usd / (kg / 1000)) : '—'; }
   function regionName(g) { var r = GROUPS.filter(function (x) { return x[0] === g; })[0]; return r ? r[1] : ''; }
 
+  // версия данных = ?v= этого скрипта, чтобы после обновления браузер не брал старые data/*.js из кэша
+  var DATA_V = (document.currentScript && (document.currentScript.src.split('v=')[1] || '')) || '';
   function loadScript(src) {
     return new Promise(function (resolve, reject) {
       if (loaded[src]) return resolve();
       var s = document.createElement('script');
-      s.src = src;
+      s.src = DATA_V ? src + '?v=' + DATA_V : src;
       s.onload = function () { loaded[src] = 1; resolve(); };
       s.onerror = function () { reject(new Error('Не удалось загрузить ' + src + '. Проверьте, что рядом с сайтом лежит папка data.')); };
       document.head.appendChild(s);
