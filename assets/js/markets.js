@@ -481,7 +481,7 @@
         (W[2 + y] ? tons(W[2 + y]) + ' т · ' : '') + (dW === null ? (W[0] || W[1] ? '' : 'нет экспорта') : (dW >= 0 ? '+' : '') + U.nf1.format(dW * 100) + '% 2025 к 2024'),
         dW === null ? '' : (dW >= 0 ? 'pos' : 'neg')),
       kpi('Поставки КЗ на рынки ЕС, ЦА, ЕАЭС', sup.usd ? U.mln(sup.usd) + ' млн $' : '—', sup.kg ? tons(sup.kg) + ' т' : ''),
-      kpi('Цена экспорта КЗ, $ за тонну', fmtPrice(pW || pKZ), (pKZ ? 'на рынки ЕС, ЦА, ЕАЭС: ' + fmtPrice(pKZ) + ' $/т' : '') + (pAll ? (pKZ ? ' · ' : '') + 'цена импорта: ' + fmtPrice(pAll) + ' $/т' : ''), 'gold'),
+      kpi('Цена экспорта КЗ, $ за тонну', fmtPrice(pW || pKZ), '', 'gold'),
       kpi('Доля Казахстана в импорте трёх регионов', R.all.base ? U.pct(R.all.kz / R.all.base) : '—', R.all.base ? 'из ' + U.mln(R.all.base) + ' млн $' : '')
     ]));
 
@@ -641,26 +641,49 @@
       supBox.appendChild(el('p', { class: 'empty', style: 'padding:0', text: 'Выберите рынок в таблице выше, чтобы увидеть его поставщиков этого товара.' }));
       return;
     }
-    supBox.appendChild(el('p', { class: 'small', style: 'margin-bottom:12px', text: 'Рынок: ' + cur.n + '. Десять крупнейших поставщиков в ' + state.year + '.' }));
+    supBox.appendChild(el('p', { class: 'small', style: 'margin-bottom:12px', text: 'Рынок: ' + cur.n + '. Десять крупнейших поставщиков в ' + state.year + ' году и Казахстан. Данные страны-импортёра (UN Comtrade). Цена импорта — стоимость ввоза ÷ тонны.' }));
     ensureCountry(cur.c).then(function (D) {
-      var list = D.S[hidx + '_' + y] || [];
+      // S[h] = [[партнёр, $24, $25, кг24, кг25, место24, место25]]; SN[h] = [поставщиков 2024, 2025]
+      var all = D.S[hidx] || [], nSup = (D.SN[hidx] || [0, 0])[y];
+      var list = all.filter(function (r) { return r[5 + y] > 0 && r[5 + y] <= 10; }).sort(function (a, b) { return a[5 + y] - b[5 + y]; });
       if (!list.length) { supBox.appendChild(el('p', { class: 'empty', style: 'padding:0', text: 'В ' + state.year + ' году этот рынок не ввозил товар.' })); return; }
-      var tot = (htMap(cur.c)[hidx] || [0, 0])[y], mxs = Math.max(1, list[0][1]);
+      var kzId = -1;
+      for (var i = 0; i < D.P.length; i++) if (D.P[i][0] === 'Казахстан') { kzId = i; break; }
+      var kz = all.filter(function (r) { return r[0] === kzId; })[0];
+      var tot = (htMap(cur.c)[hidx] || [0, 0])[y], mxs = Math.max(1, list[0][1 + y]);
       var t = el('table', { class: 'table' });
-      t.appendChild(el('thead', null, [el('tr', null, [th('Страна'), th('', 'bar-cell'), th('млн $', 'num'), th('Тонн', 'num'), th('$ за тонну', 'num'), th('Доля', 'num')])]));
+      t.appendChild(el('thead', null, [el('tr', null, [th('Место', 'num'), th('Страна'), th('', 'bar-cell'), th('2024, млн $', 'num'), th('2025, млн $', 'num'), th('Δ, $', 'num'),
+        th('2024, тонн', 'num'), th('2025, тонн', 'num'), th('Δ, тонн', 'num'), th('Цена импорта ' + state.year + ', $/т', 'num'), th('Доля ' + state.year, 'num')])]));
       var b = el('tbody');
-      list.forEach(function (r) {
-        var tr = el('tr');
+      function row(r, cls) {
+        var tr = el('tr', { class: cls || null });
+        tr.appendChild(td(r[5 + y] ? String(r[5 + y]) : '—', 'num'));
         tr.appendChild(td(D.P[r[0]][0], 'name'));
-        tr.appendChild(td(el('i', { class: 'mini', style: 'width:' + Math.max(1, r[1] / mxs * 100) + '%' }), 'bar-cell'));
-        tr.appendChild(td(U.mln(r[1]), 'num'));
-        tr.appendChild(td(tons(r[2]), 'num'));
-        tr.appendChild(td(perTon(r[1], r[2]), 'num'));
-        tr.appendChild(td(U.pct(tot ? r[1] / tot : 0), 'num'));
-        b.appendChild(tr);
-      });
+        tr.appendChild(td(el('i', { class: 'mini', style: 'width:' + Math.max(1, r[1 + y] / mxs * 100) + '%' }), 'bar-cell'));
+        tr.appendChild(td(r[1] ? U.mln(r[1]) : '—', 'num'));
+        tr.appendChild(td(r[2] ? U.mln(r[2]) : '—', 'num'));
+        tr.appendChild(td(U.deltaEl(r[1], r[2]), 'num'));
+        tr.appendChild(td(r[3] ? tons(r[3]) : '—', 'num'));
+        tr.appendChild(td(r[4] ? tons(r[4]) : '—', 'num'));
+        tr.appendChild(td(r[3] && r[4] ? U.deltaEl(r[3], r[4]) : '—', 'num'));
+        tr.appendChild(td(perTon(r[1 + y], r[3 + y]), 'num'));
+        tr.appendChild(td(U.pct(tot ? r[1 + y] / tot : 0), 'num'));
+        return tr;
+      }
+      list.forEach(function (r) { b.appendChild(row(r, r[0] === kzId ? 'is-kz' : null)); });
+      if (kz && kz[5 + y] > 10) {
+        var gap = el('tr', { class: 'is-gap' }); gap.appendChild(el('td', { colspan: '11', text: '…' })); b.appendChild(gap);
+        b.appendChild(row(kz, 'is-kz'));
+      }
       t.appendChild(b);
       supBox.appendChild(el('div', { class: 'card__body--flush' }, [t]));
+      // итог по Казахстану
+      var ks = kzMap[cur.c], txt;
+      if (cur.c === KZ_CODE) txt = null;
+      else if (kz && kz[5 + y] > 0) txt = 'Казахстан в ' + state.year + ' году — на ' + kz[5 + y] + '-м месте из ' + nSup + ' поставщиков: ' + U.money(kz[1 + y]) + ', ' + tons(kz[3 + y]) + ' т, доля ' + U.pct(tot ? kz[1 + y] / tot : 0) + ' (по данным страны-импортёра).';
+      else txt = 'Казахстан в ' + state.year + ' году не поставлял этот товар на рынок ' + cur.n + ' по данным страны-импортёра (всего поставщиков: ' + nSup + ').';
+      if (txt && ks && (ks[y] > 0)) txt += ' По статистике РК экспорт Казахстана в эту страну — ' + U.money(ks[y]) + ', ' + tons(ks[2 + y]) + ' т.';
+      if (txt) supBox.appendChild(el('p', { class: 'note kz-note', text: txt }));
       if (scrollToSuppliers) { scrollToSuppliers = false; supCard.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }
     }).catch(function (e) { supBox.appendChild(el('p', { class: 'empty', text: e.message })); });
   }

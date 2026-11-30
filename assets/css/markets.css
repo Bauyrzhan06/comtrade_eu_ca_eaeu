@@ -90,3 +90,7 @@ main.container { max-width: 1520px; padding: 0 24px; }
 .verdict__label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--gold); margin-bottom: 6px; }
 .rail__nokz { display: flex; align-items: center; gap: 8px; padding: 6px 10px 2px; font-size: 13px; color: var(--muted); cursor: pointer; user-select: none; }
 .rail__nokz input { accent-color: var(--green); width: 15px; height: 15px; margin: 0; cursor: pointer; }
+
+.view .table tr.is-kz td { background: #fff6dc; font-weight: 600; }
+.view .table tr.is-gap td { text-align: center; color: var(--muted, #888); padding: 4px; }
+.kz-note { margin-top: 14px; padding: 10px 14px; background: #fff6dc; border-radius: 10px; }

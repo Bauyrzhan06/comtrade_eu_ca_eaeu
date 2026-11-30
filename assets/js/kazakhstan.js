@@ -100,7 +100,9 @@
       if (openCode !== item.code || !document.getElementById('hsDetail')) return;
       var H = window.COMMON.H, hidx = -1;
       for (var i = 0; i < H.length; i++) if (H[i][0] === item.code) { hidx = i; break; }
-      var list = (hidx >= 0 && K.S[hidx + '_1']) || [];
+      // S[h] = [[партнёр, $24, $25, кг24, кг25, место24, место25]] -> топ-10 за 2025 в виде [партнёр, $, кг]
+      var list = ((hidx >= 0 && K.S[hidx]) || []).filter(function (r) { return r[6] > 0 && r[6] <= 10; })
+        .sort(function (a, b) { return a[6] - b[6]; }).map(function (r) { return [r[0], r[2], r[4]]; });
       var all = (K.T['0_1'] || []).filter(function (r) { return r[0] === hidx; })[0];
       var total = all ? all[2] : item.v25 * 1e6;
       var totalKg = all ? all[4] : 0;
