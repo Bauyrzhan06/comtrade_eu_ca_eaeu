@@ -410,7 +410,7 @@
     return m;
   }
   // цена за тонну считается только по строкам, где указан вес
-  function acc0() { return { usd: 0, pu: 0, kg: 0, n: 0, usd0: 0, usd1: 0, kz: 0, base: 0 }; }
+  function acc0() { return { usd: 0, pu: 0, kg: 0, n: 0, usd0: 0, usd1: 0, kg0: 0, kg1: 0, kz: 0, base: 0 }; }
   function priced(a, usd, kg) { a.usd += usd; if (kg > 0) { a.pu += usd; a.kg += kg; } if (usd > 0) a.n++; return a; }
   function priceOf(a) { return a.kg > 0 ? a.pu / (a.kg / 1000) : 0; }
   function fmtPrice(v) { return v > 0 ? U.nf0.format(v) : '—'; }
@@ -424,7 +424,7 @@
       [x.g, 'all'].forEach(function (g) {
         var a = out[g];
         priced(a, m[y], m[2 + y]);
-        a.usd0 += m[0]; a.usd1 += m[1];
+        a.usd0 += m[0]; a.usd1 += m[1]; a.kg0 += m[2]; a.kg1 += m[3];
         if (x.c !== KZ_CODE) { a.base += m[y]; a.kz += Math.min(m[y], (kzMap[x.c] || [0, 0])[y]); }
       });
     });
@@ -434,8 +434,8 @@
   function regionTotalsCard(hidx, y, kzMap) {
     var R = regionAgg(hidx, y, kzMap);
     var t = el('table', { class: 'table' });
-    t.appendChild(el('thead', null, [el('tr', null, [th('Регион'), th('Рынков', 'num'), th('2024, млн $', 'num'), th('2025, млн $', 'num'), th('Δ', 'num'),
-      th('Тонн ' + state.year, 'num'), th('$ за тонну', 'num'), th('Доля КЗ', 'num')])]));
+    t.appendChild(el('thead', null, [el('tr', null, [th('Регион'), th('Рынков', 'num'), th('2024, млн $', 'num'), th('2025, млн $', 'num'), th('Δ, $', 'num'),
+      th('2024, тонн', 'num'), th('2025, тонн', 'num'), th('Δ, тонн', 'num'), th('$ за тонну ' + state.year, 'num'), th('Доля Казахстана ' + state.year, 'num')])]));
     var b = el('tbody');
     GROUPS.concat([['all', 'Все три региона']]).forEach(function (g) {
       var a = R[g[0]], tr = el('tr', { class: g[0] === 'all' ? 'is-total' : (g[0] === state.region ? 'is-sel' : null) });
@@ -444,13 +444,15 @@
       tr.appendChild(td(a.usd0 ? U.mln(a.usd0) : '—', 'num'));
       tr.appendChild(td(a.usd1 ? U.mln(a.usd1) : '—', 'num'));
       tr.appendChild(td(U.deltaEl(a.usd0, a.usd1), 'num'));
-      tr.appendChild(td(tons(a.kg), 'num'));
+      tr.appendChild(td(a.kg0 ? tons(a.kg0) : '—', 'num'));
+      tr.appendChild(td(a.kg1 ? tons(a.kg1) : '—', 'num'));
+      tr.appendChild(td(a.kg0 && a.kg1 ? U.deltaEl(a.kg0, a.kg1) : '—', 'num'));
       tr.appendChild(td(fmtPrice(priceOf(a)), 'num'));
       tr.appendChild(td(a.base ? U.pct(a.kz / a.base) : '—', 'num'));
       b.appendChild(tr);
     });
     t.appendChild(b);
-    return card('Итого по регионам' + (state.noKZ ? ' · без Казахстана' : ''), 'Импорт этого товара всеми рынками ЕС, ЦА и ЕАЭС, ' + state.year + '. «Доля КЗ» — экспорт Казахстана на эти рынки (статистика РК) к их импорту (UN Comtrade); сам Казахстан как рынок не учитывается.', t, true);
+    return card('Итого по регионам' + (state.noKZ ? ' · без Казахстана' : ''), 'Импорт этого товара всеми рынками ЕС, ЦА и ЕАЭС, ' + state.year + '. «Доля Казахстана» — экспорт Казахстана на эти рынки (статистика РК) к их импорту (UN Comtrade); сам Казахстан как рынок не учитывается.', t, true);
   }
 
   function kpi(label, value, note, tone) {
@@ -480,14 +482,14 @@
         dW === null ? '' : (dW >= 0 ? 'pos' : 'neg')),
       kpi('Поставки КЗ на рынки ЕС, ЦА, ЕАЭС', sup.usd ? U.mln(sup.usd) + ' млн $' : '—', sup.kg ? tons(sup.kg) + ' т' : ''),
       kpi('Цена экспорта КЗ, $ за тонну', fmtPrice(pW || pKZ), (pKZ ? 'на рынки ЕС, ЦА, ЕАЭС: ' + fmtPrice(pKZ) + ' $/т' : '') + (pAll ? (pKZ ? ' · ' : '') + 'цена импорта: ' + fmtPrice(pAll) + ' $/т' : ''), 'gold'),
-      kpi('Доля КЗ в импорте трёх регионов', R.all.base ? U.pct(R.all.kz / R.all.base) : '—', R.all.base ? 'из ' + U.mln(R.all.base) + ' млн $' : '')
+      kpi('Доля Казахстана в импорте трёх регионов', R.all.base ? U.pct(R.all.kz / R.all.base) : '—', R.all.base ? 'из ' + U.mln(R.all.base) + ' млн $' : '')
     ]));
 
     var shown = rows.filter(function (r) { return r.usd >= 50000; });   // поставки меньше 0,05 млн $ в таблице не показываем
     if (shown.length) {
       var t = el('table', { class: 'table' });
       t.appendChild(el('thead', null, [el('tr', null, [th('Куда поставляет КЗ'), th('Регион'), th('млн $', 'num'), th('Тонн', 'num'),
-        th('Цена КЗ, $/т', 'num'), th('Цена рынка, $/т', 'num'), th('Доля КЗ', 'num')])]));
+        th('Цена КЗ, $/т', 'num'), th('Цена рынка, $/т', 'num'), th('Доля Казахстана', 'num')])]));
       var b = el('tbody');
       shown.forEach(function (r) {
         var tr = el('tr');
