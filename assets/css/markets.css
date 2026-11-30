@@ -77,3 +77,14 @@ main.container { max-width: 1520px; padding: 0 24px; }
   .rail.closed .rail__groups { display: none; }
   .rail__groups { margin-top: 10px; }
 }
+
+/* Экран товара: итоговая строка и блок «Вывод» по Казахстану */
+.view .table tr.is-total td { font-weight: 700; background: var(--bg); }
+.kz-table { margin: 20px -22px 0; border-top: 1px solid var(--line); }
+.verdict { margin-top: 22px; padding: 24px 28px; border-radius: var(--r-lg); background: var(--green-dark); color: #fff; }
+.verdict__title { font-size: 18px; font-weight: 700; margin-bottom: 10px; }
+.verdict__body p { color: rgba(255, 255, 255, .86); line-height: 1.7; font-size: 14.5px; }
+.verdict__body p + p { margin-top: 8px; }
+.verdict__rec { margin-top: 16px; padding: 14px 18px; background: rgba(204, 162, 94, .16); border-left: 3px solid var(--gold); border-radius: 0 12px 12px 0; }
+.verdict__rec p { color: rgba(255, 255, 255, .92); line-height: 1.7; font-size: 14px; }
+.verdict__label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--gold); margin-bottom: 6px; }
