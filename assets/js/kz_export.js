@@ -1,6 +1,9 @@
 /* ============================================================
    kz_export.js — страница «Экспорт Казахстана» (kz_export.html)
-   Данные (создаёт 4_build_kz_export.py, UN Comtrade, HS6, 2024–2025):
+   Данные (создаёт 4_build_kz_export.py, HS6, 2024–2025):
+     поставки Казахстана — национальная статистика РК (СВОД 2020–2025);
+     импорт стран и конкуренты — UN Comtrade (данные стран-импортёров);
+     A[i][8] = [КЗ 2024, КЗ 2025] по данным самой страны-импортёра — для сравнения.
      data/kzx/index.js      список стран            → window.KZX_INDEX
      data/kzx/c_<код>.js    данные одной страны     → window.KZX[код]
        A — товары HS6, которые КЗ поставляет в страну:
@@ -36,7 +39,13 @@
 
   /* ---------- Форматирование ---------- */
   function mln(v) { return U.mln(v) + ' млн $'; }
-  function share(part, total) { return total > 0 ? Math.round(part / total * 1000) / 10 : 0; }
+  function share(part, total) { return total > 0 ? Math.min(100, Math.round(part / total * 1000) / 10) : 0; }
+  function impOf(r, k) { return r[8] ? r[8][k] : 0; }   // КЗ по данным страны-импортёра
+  function srcNote(d) {
+    return '<p class="note" style="margin-bottom:20px">Поставки Казахстана — по <b>национальной статистике РК</b> (экспорт КЗ, СВОД 2020–2025). ' +
+      'Импорт страны и конкуренты — UN Comtrade, данные самой страны. Цифры двух источников могут расходиться: у стран разный учёт страны назначения, цен и сроков ' +
+      '(например, нефть КЗ в статистике РК часто записана на страну покупателя, а не на страну, куда её ввезли).</p>';
+  }
   function pctTxt(x) { return U.nf1.format(x) + '%'; }
   function delta(a, b) {
     if (!(a > 0)) return b > 0 ? 'новый' : '—';
@@ -199,13 +208,15 @@
   function renderCountry() {
     var d = D(), y = yr(), k = yi(y);
     var tot = d.tot[k], kz = d.kz[k], dl = delta(d.kz[0], d.kz[1]);
-    var topA = d.A.slice().sort(function (a, b) { return b[1 + k] - a[1 + k]; }).slice(0, 15);
+    var topA = d.A.slice().sort(function (a, b) { return Math.max(b[1 + k], impOf(b, k)) - Math.max(a[1 + k], impOf(a, k)); }).slice(0, 15);
     var topB = d.B.slice().sort(function (a, b) { return b[1 + k] - a[1 + k]; }).slice(0, 15);
 
-    $('view').innerHTML = mirrorNote(d) +
+    var kzi = d.kzImp ? d.kzImp[k] : 0;
+    $('view').innerHTML = mirrorNote(d) + srcNote(d) +
       '<div class="kpi-row">' +
         kpi('Импорт страны (' + y + ')', U.money(tot)) +
-        kpi('Поставки КЗ → ' + esc(d.n) + ' (' + y + ')', U.money(kz), y === 2025 ? dl + ' к 2024' : '', y === 2025 ? signCls(dl) : '') +
+        kpi('Поставки КЗ → ' + esc(d.n) + ' (' + y + ')', U.money(kz),
+          (y === 2025 ? dl + ' к 2024 · ' : '') + 'по данным ' + (d.gen || d.n) + ': ' + U.money(kzi), y === 2025 ? signCls(dl) : '') +
         kpi('Доля КЗ в импорте страны', pctTxt(share(kz, tot)), d.kzPos ? 'место КЗ среди ' + d.nPartners + ' поставщиков: ' + d.kzPos + ' (2025)' : '') +
         kpi('Товаров HS6 от КЗ', String(d.A.length), 'потенциал входа: ' + d.B.length + ' кодов') +
       '</div>' +
@@ -214,8 +225,9 @@
         ['КЗ 2024, млн $', function (r) { return U.mln(r[1]); }, 1],
         ['КЗ 2025, млн $', function (r) { return '<strong>' + U.mln(r[2]) + '</strong>'; }, 1],
         ['Δ', function (r) { var s = delta(r[1], r[2]); return '<span class="' + signCls(s) + '">' + s + '</span>'; }, 1],
-        ['Доля КЗ ' + y, function (r, k) { return pctTxt(share(r[1 + k], r[3 + k])); }, 1]], y)
-        : '<p class="empty">Казахстан не поставляет товары в эту страну по данным UN Comtrade.</p>') +
+        ['Доля КЗ ' + y, function (r, k) { return pctTxt(share(r[1 + k], r[3 + k])); }, 1],
+        ['По данным страны ' + y + ', млн $', function (r, k) { return '<span class="small">' + U.mln(impOf(r, k)) + '</span>'; }, 1]], y)
+        : '<p class="empty">Казахстан не поставляет товары в эту страну ни по статистике РК, ни по данным самой страны.</p>') +
       secTitle('Потенциал входа', 'Крупнейшие товары в импорте ' + esc(d.gen || d.n) + ', которые Казахстан туда не поставляет, но экспортирует в другие страны') +
       goodsTable(topB, [['HS6'], ['Товар'],
         ['Импорт страны ' + y + ', млн $', function (r, k) { return '<strong>' + U.mln(r[1 + k]) + '</strong>'; }, 1],
@@ -258,6 +270,7 @@
     var h = r[0], k = yi(y);
     var kz = { name: 'Казахстан', v24: r[1], v25: r[2], isKZ: true };
     var total = r[3 + k], kzV = r[1 + k], kzSh = share(kzV, total), dl = delta(r[1], r[2]);
+    var kzI = impOf(r, k), diff = Math.abs(kzV - kzI) > 0.2 * Math.max(kzV, kzI) && Math.max(kzV, kzI) > 1e5;
     var rivals = rivalsOf(r[7], k);
     var all = rivals.concat([kz]).sort(function (a, b) { return k ? b.v25 - a.v25 : b.v24 - a.v24; });
     // если КЗ ниже топ-8 конкурентов — показываем его настоящее место
@@ -266,11 +279,11 @@
     var low = kzSh < 5;
     var std = stdText(d.c);
 
-    $('view').innerHTML = mirrorNote(d) +
+    $('view').innerHTML = mirrorNote(d) + srcNote(d) +
       goodHeader(d, h, '<span class="badge badge--green">КЗ поставляет</span>') +
       '<div class="kpi-row">' +
         kpi('Импорт товара страной (' + y + ')', mln(total), y === 2025 ? delta(r[3], r[4]) + ' к 2024' : '', y === 2025 ? signCls(delta(r[3], r[4])) : '') +
-        kpi('Поставки КЗ (' + y + ')', mln(kzV), y === 2025 ? dl + ' к 2024' : '', y === 2025 ? signCls(dl) : '') +
+        kpi('Поставки КЗ (' + y + ', статистика РК)', mln(kzV), (y === 2025 ? dl + ' к 2024 · ' : '') + 'по данным страны: ' + mln(kzI), y === 2025 ? signCls(dl) : '') +
         kpi('Доля КЗ в импорте товара', pctTxt(kzSh)) +
         kpi('Место КЗ среди поставщиков', r[6] ? r[6] + ' из ' + r[5] : '—', 'по 2025 году') +
       '</div>' +
@@ -288,8 +301,11 @@
           '<p>Импорт ' + esc(d.gen || d.n) + ' по товару «' + esc(cut(nameOf(h), 120)) + '» (HS ' + h + ') в ' + y + ' году — <strong>' + mln(total) + '</strong>' +
             (top3 ? '. Крупнейшие поставщики, кроме Казахстана: <strong>' + esc(top3) + '</strong>.' : '.') + '</p>' +
           '<p>Казахстан поставил <strong>' + mln(kzV) + '</strong> — это <strong>' + pctTxt(kzSh) + '</strong> импорта товара' +
-            (r[6] ? '; в 2025 году КЗ на <strong>' + r[6] + '-м месте</strong> среди ' + r[5] + ' поставщиков' : '') + '. Изменение 2025 к 2024: <strong>' + dl + '</strong>.</p>' +
-          '<p>Импорт товара без поставок КЗ (ёмкость для роста) в 2025 году: <strong>' + mln(r[4] - r[2]) + '</strong>.</p>' +
+            (r[6] ? '; в 2025 году КЗ на <strong>' + r[6] + '-м месте</strong> среди ' + r[5] + ' поставщиков' : '') + '. Изменение 2025 к 2024: <strong>' + dl + '</strong> (статистика РК).</p>' +
+          (diff ? '<p>По данным самой страны-импортёра поставки из Казахстана в ' + y + ' году — <strong>' + mln(kzI) + '</strong>. ' +
+            (kzV > 0 ? 'Расхождение источников объясняется разным учётом страны назначения, цен и сроков поставки.' :
+              'В статистике РК поставок в эту страну нет: вероятно, товар учтён в РК под другой страной назначения (страной покупателя или транзита).') + '</p>' : '') +
+          '<p>Импорт товара без поставок КЗ (ёмкость для роста) в 2025 году: <strong>' + mln(Math.max(0, r[4] - Math.max(r[2], impOf(r, 1)))) + '</strong>.</p>' +
         '</div>' +
         '<div class="brief__rec"><div class="brief__rec-label">Возможные шаги (общие рекомендации)</div><div class="brief__rec-text">' +
           (low ? '(1) Подтвердить соответствие ' + std + ' · (2) Развивать логистику (Транскаспийский маршрут) · (3) Искать местных дистрибьюторов и СП · (4) Участвовать в отраслевых выставках страны-импортёра'
