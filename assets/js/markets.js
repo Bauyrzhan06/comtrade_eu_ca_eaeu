@@ -16,7 +16,7 @@
   var H = COMMON.H, IND = COMMON.IND, SUB = COMMON.SUB, H4 = COMMON.H4;
   var GROUPS = [['eu', 'Европейский союз', 'ЕС'], ['ca', 'Центральная Азия', 'ЦА'], ['eaeu', 'ЕАЭС', 'ЕАЭС']];
 
-  var state = { view: 'overview', cc: null, year: 2025, partner: 0, hs: null, filter: '', region: 'eu' };
+  var state = { view: 'overview', cc: null, year: 2025, partner: 0, hs: null, filter: '', region: 'eu', noKZ: false };
   var loaded = {}, htMaps = {}, scrollToSuppliers = false;
   var view = document.getElementById('view');
   var rail = document.getElementById('rail');
@@ -25,6 +25,8 @@
   /* ---------- Вспомогательное ---------- */
   function yi(y) { return y === 2024 ? 0 : 1; }
   function info(cc) { return INDEX.filter(function (x) { return x.c === cc; })[0]; }
+  // рынки с учётом переключателя «Без Казахстана»
+  function markets() { return state.noKZ ? INDEX.filter(function (x) { return x.c !== '398'; }) : INDEX; }
   function cap(s) { return s.charAt(0) + s.slice(1).toLowerCase(); }
   /** Русское название товара (позиция HS4, как в Excel) и английское описание Comtrade */
   function ruName(h) { return H4[h[0].slice(0, 4)] || h[1]; }
@@ -136,9 +138,15 @@
     });
     groups.appendChild(seg);
 
+    // Казахстан входит в ЕАЭС; его можно исключить, чтобы смотреть показатели без него
+    var cb = el('input', { type: 'checkbox', id: 'noKZ' });
+    cb.checked = state.noKZ;
+    cb.addEventListener('change', function () { state.noKZ = cb.checked; render(false); });
+    groups.appendChild(el('label', { class: 'rail__nokz', for: 'noKZ' }, [cb, 'Без Казахстана']));
+
     var y = yi(state.year);
     GROUPS.filter(function (gr) { return gr[0] === state.region; }).forEach(function (gr) {
-      var items = INDEX.filter(function (x) { return x.g === gr[0]; });
+      var items = markets().filter(function (x) { return x.g === gr[0]; });
       if (!items.length) return;
       var mx = Math.max.apply(null, items.map(function (x) { return x.v[y] || 0; }).concat([1]));
       groups.appendChild(el('div', { class: 'rail__title', text: gr[1] + ' · ' + items.length }));
@@ -157,7 +165,7 @@
   /* ---------- Экран 1: все рынки ---------- */
   function renderOverview() {
     var y = yi(state.year);
-    var rows = INDEX.slice().sort(function (a, b) { return (b.v[y] || 0) - (a.v[y] || 0); });
+    var rows = markets().slice().sort(function (a, b) { return (b.v[y] || 0) - (a.v[y] || 0); });
     var mx = Math.max.apply(null, rows.map(function (x) { return x.v[y] || 0; }).concat([1]));
     var total = rows.reduce(function (s, x) { return s + (x.v[y] || 0); }, 0);
 
@@ -185,7 +193,7 @@
       el('h2', { class: 'view-title', text: 'Какие рынки есть' }),
       el('p', { class: 'lead', text: 'Выберите страну слева или найдите товар в строке поиска сверху. Здесь — размер импорта каждого рынка в ' +
         state.year + ' году; по клику откроются поставщики, структура и товары HS6.' }),
-      el('div', { class: 'toolbar' }, [yearSeg(), el('span', { class: 'small', text: 'Рынков: ' + rows.length + ' · общий импорт: ' + U.money(total) })])
+      el('div', { class: 'toolbar' }, [yearSeg(), el('span', { class: 'small', text: 'Рынков: ' + rows.length + (state.noKZ ? ' (без Казахстана)' : '') + ' · общий импорт: ' + U.money(total) })])
     ]);
     view.replaceChildren(head, el('section', { class: 'card' }, [el('div', { class: 'card__body card__body--flush' }, [table])]));
   }
@@ -411,7 +419,7 @@
   function regionAgg(hidx, y, kzMap) {
     var out = { all: acc0() };
     GROUPS.forEach(function (g) { out[g[0]] = acc0(); });
-    INDEX.forEach(function (x) {
+    markets().forEach(function (x) {
       var m = htMap(x.c)[hidx]; if (!m) return;
       [x.g, 'all'].forEach(function (g) {
         var a = out[g];
@@ -442,7 +450,7 @@
       b.appendChild(tr);
     });
     t.appendChild(b);
-    return card('Итого по регионам', 'Импорт этого товара всеми рынками ЕС, ЦА и ЕАЭС, ' + state.year + '. «Доля КЗ» — экспорт Казахстана на эти рынки (статистика РК) к их импорту (UN Comtrade); сам Казахстан как рынок не учитывается.', t, true);
+    return card('Итого по регионам' + (state.noKZ ? ' · без Казахстана' : ''), 'Импорт этого товара всеми рынками ЕС, ЦА и ЕАЭС, ' + state.year + '. «Доля КЗ» — экспорт Казахстана на эти рынки (статистика РК) к их импорту (UN Comtrade); сам Казахстан как рынок не учитывается.', t, true);
   }
 
   function kpi(label, value, note, tone) {
@@ -522,7 +530,7 @@
 
     // потенциал: рынки выбранного региона, где КЗ почти нет (доля < 1%)
     var gaps = [];
-    INDEX.forEach(function (x) {
+    markets().forEach(function (x) {
       if (x.g !== state.region || x.c === KZ_CODE) return;
       var m = htMap(x.c)[hidx]; if (!m || !m[y]) return;
       if ((kzMap[x.c] || [0, 0])[y] / m[y] < 0.01) gaps.push({ x: x, usd: m[y], kg: m[2 + y] });
@@ -572,7 +580,7 @@
     var hidx = H.indexOf(h), rows = [];
     var kzMap = kzSupply(h[0]);
     frag.appendChild(regionTotalsCard(hidx, y, kzMap));
-    INDEX.forEach(function (x) {
+    markets().forEach(function (x) {
       if (x.g !== state.region) return;
       var m = htMap(x.c)[hidx];
       if (m && (m[0] > 0 || m[1] > 0)) rows.push({ x: x, v: m });
