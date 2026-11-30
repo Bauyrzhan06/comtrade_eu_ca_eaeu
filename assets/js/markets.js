@@ -435,7 +435,7 @@
     var R = regionAgg(hidx, y, kzMap);
     var t = el('table', { class: 'table' });
     t.appendChild(el('thead', null, [el('tr', null, [th('Регион'), th('Рынков', 'num'), th('2024, млн $', 'num'), th('2025, млн $', 'num'), th('Δ, $', 'num'),
-      th('2024, тонн', 'num'), th('2025, тонн', 'num'), th('Δ, тонн', 'num'), th('$ за тонну ' + state.year, 'num'), th('Доля Казахстана ' + state.year, 'num')])]));
+      th('2024, тонн', 'num'), th('2025, тонн', 'num'), th('Δ, тонн', 'num'), th('Цена импорта ' + state.year + ', $/т', 'num'), th('Доля Казахстана ' + state.year, 'num')])]));
     var b = el('tbody');
     GROUPS.concat([['all', 'Все три региона']]).forEach(function (g) {
       var a = R[g[0]], tr = el('tr', { class: g[0] === 'all' ? 'is-total' : (g[0] === state.region ? 'is-sel' : null) });
@@ -595,8 +595,8 @@
       body = el('p', { class: 'empty', text: 'Этот код не встречается в импорте рынков региона «' + regionName(state.region) + '». Переключите регион слева.' });
     } else {
       var t = el('table', { class: 'table' });
-      t.appendChild(el('thead', null, [el('tr', null, [th('Рынок'), th('', 'bar-cell'), th('2024, млн $', 'num'), th('2025, млн $', 'num'), th('Δ', 'num'),
-        th('Тонн ' + state.year, 'num'), th('$ за тонну', 'num')])]));
+      t.appendChild(el('thead', null, [el('tr', null, [th('Рынок'), th('', 'bar-cell'), th('2024, млн $', 'num'), th('2025, млн $', 'num'), th('Δ, $', 'num'),
+        th('2024, тонн', 'num'), th('2025, тонн', 'num'), th('Δ, тонн', 'num'), th('Цена импорта ' + state.year + ', $/т', 'num')])]));
       var b = el('tbody');
       rows.forEach(function (r) {
         // без перехода наверх: остаёмся на месте и показываем поставщиков ниже
@@ -608,14 +608,16 @@
         tr.appendChild(td(r.v[0] ? U.mln(r.v[0]) : '—', 'num'));
         tr.appendChild(td(r.v[1] ? U.mln(r.v[1]) : '—', 'num'));
         tr.appendChild(td(U.deltaEl(r.v[0], r.v[1]), 'num'));
-        tr.appendChild(td(tons(r.v[2 + y]), 'num'));
+        tr.appendChild(td(r.v[2] ? tons(r.v[2]) : '—', 'num'));
+        tr.appendChild(td(r.v[3] ? tons(r.v[3]) : '—', 'num'));
+        tr.appendChild(td(r.v[2] && r.v[3] ? U.deltaEl(r.v[2], r.v[3]) : '—', 'num'));
         tr.appendChild(td(perTon(r.v[y], r.v[2 + y]), 'num'));
         b.appendChild(tr);
       });
       t.appendChild(b);
       body = t;
     }
-    var marketsCard = card('Какие рынки ввозят этот товар · ' + regionName(state.region), 'Импорт по каждому рынку региона, ' + state.year + '. Нажмите на строку, чтобы увидеть поставщиков.', body, !!rows.length);
+    var marketsCard = card('Какие рынки ввозят этот товар · ' + regionName(state.region), 'Импорт по каждому рынку региона. Цена импорта — средняя цена, по которой рынок ввозит товар (стоимость ввоза ÷ тонны, ' + state.year + '). Нажмите на строку, чтобы увидеть поставщиков.', body, !!rows.length);
     if (rows.length) {
       marketsCard.querySelector('.card__head').appendChild(csvButton('Скачать CSV', function () {
         U.downloadCsv('hs' + h[0] + '_markets.csv', ['Рынок', '2024, $', '2025, $', '2024, кг', '2025, кг'],
