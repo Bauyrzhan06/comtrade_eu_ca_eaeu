@@ -16,7 +16,11 @@
   var H = COMMON.H, IND = COMMON.IND, SUB = COMMON.SUB, H4 = COMMON.H4;
   var GROUPS = [['eu', 'Европейский союз', 'ЕС'], ['ca', 'Центральная Азия', 'ЦА'], ['eaeu', 'ЕАЭС', 'ЕАЭС']];
 
-  var state = { view: 'overview', cc: null, year: 2025, partner: 0, hs: null, filter: '', region: 'eu', noKZ: false };
+  var state = { view: 'overview', cc: null, year: 2025, partner: 0, hs: null, filter: '', region: 'eu', off: {} };
+  // страны, которые можно убрать из расчётов (галочки под кнопками регионов)
+  var OPT_OUT = [['398', 'Без Казахстана', 'Казахстана'], ['417', 'Без Кыргызстана', 'Кыргызстана']];
+  function offNames() { return OPT_OUT.filter(function (o) { return state.off[o[0]]; }).map(function (o) { return o[2]; }); }
+  function offTxt(pre, post) { var n = offNames(); return n.length ? pre + 'без ' + n.join(' и ') + (post || '') : ''; }
   var loaded = {}, htMaps = {}, scrollToSuppliers = false;
   var view = document.getElementById('view');
   var rail = document.getElementById('rail');
@@ -26,7 +30,7 @@
   function yi(y) { return y === 2024 ? 0 : 1; }
   function info(cc) { return INDEX.filter(function (x) { return x.c === cc; })[0]; }
   // рынки с учётом переключателя «Без Казахстана»
-  function markets() { return state.noKZ ? INDEX.filter(function (x) { return x.c !== '398'; }) : INDEX; }
+  function markets() { return offNames().length ? INDEX.filter(function (x) { return !state.off[x.c]; }) : INDEX; }
   function cap(s) { return s.charAt(0) + s.slice(1).toLowerCase(); }
   /** Русское название товара (позиция HS4, как в Excel) и английское описание Comtrade */
   function ruName(h) { return H4[h[0].slice(0, 4)] || h[1]; }
@@ -141,10 +145,12 @@
     groups.appendChild(seg);
 
     // Казахстан входит в ЕАЭС; его можно исключить, чтобы смотреть показатели без него
-    var cb = el('input', { type: 'checkbox', id: 'noKZ' });
-    cb.checked = state.noKZ;
-    cb.addEventListener('change', function () { state.noKZ = cb.checked; render(false); });
-    groups.appendChild(el('label', { class: 'rail__nokz', for: 'noKZ' }, [cb, 'Без Казахстана']));
+    OPT_OUT.forEach(function (o) {
+      var cb = el('input', { type: 'checkbox', id: 'off' + o[0] });
+      cb.checked = !!state.off[o[0]];
+      cb.addEventListener('change', function () { state.off[o[0]] = cb.checked; render(false); });
+      groups.appendChild(el('label', { class: 'rail__nokz', for: 'off' + o[0] }, [cb, o[1]]));
+    });
 
     var y = yi(state.year);
     GROUPS.filter(function (gr) { return gr[0] === state.region; }).forEach(function (gr) {
@@ -195,7 +201,7 @@
       el('h2', { class: 'view-title', text: 'Какие рынки есть' }),
       el('p', { class: 'lead', text: 'Выберите страну слева или найдите товар в строке поиска сверху. Здесь — размер импорта каждого рынка в ' +
         state.year + ' году; по клику откроются поставщики, структура и товары HS6.' }),
-      el('div', { class: 'toolbar' }, [yearSeg(), el('span', { class: 'small', text: 'Рынков: ' + rows.length + (state.noKZ ? ' (без Казахстана)' : '') + ' · общий импорт: ' + U.money(total) })])
+      el('div', { class: 'toolbar' }, [yearSeg(), el('span', { class: 'small', text: 'Рынков: ' + rows.length + offTxt(' (', ')') + ' · общий импорт: ' + U.money(total) })])
     ]);
     view.replaceChildren(head, el('section', { class: 'card' }, [el('div', { class: 'card__body card__body--flush' }, [table])]));
   }
@@ -454,7 +460,7 @@
       b.appendChild(tr);
     });
     t.appendChild(b);
-    return card('Итого по регионам' + (state.noKZ ? ' · без Казахстана' : ''), 'Импорт этого товара всеми рынками ЕС, ЦА и ЕАЭС, ' + state.year + '. «Доля Казахстана» — экспорт Казахстана на эти рынки (статистика РК) к их импорту (UN Comtrade); сам Казахстан как рынок не учитывается.', t, true);
+    return card('Итого по регионам' + offTxt(' · '), 'Импорт этого товара всеми рынками ЕС, ЦА и ЕАЭС, ' + state.year + '. «Доля Казахстана» — экспорт Казахстана на эти рынки (статистика РК) к их импорту (UN Comtrade); сам Казахстан как рынок не учитывается.', t, true);
   }
 
   function kpi(label, value, note, tone) {
@@ -638,7 +644,7 @@
     view.replaceChildren(frag);
 
     var cur = state.cc && info(state.cc);
-    if (cur && cur.g !== state.region) cur = null;   // рынок из другого региона — не показываем
+    if (cur && (cur.g !== state.region || state.off[cur.c])) cur = null;   // рынок из другого региона — не показываем
     if (!cur) {
       supBox.appendChild(el('p', { class: 'empty', style: 'padding:0', text: 'Выберите рынок в таблице выше, чтобы увидеть его поставщиков этого товара.' }));
       return;
