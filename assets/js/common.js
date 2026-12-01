@@ -49,6 +49,75 @@
     return nf0.format(usd) + ' $';
   }
 
+  /* ---------- График «Как менялся рейтинг партнёров» ----------
+     rankChart(series, years, opts) -> DOM
+       series: [[название, [место по годам], [$ по годам]], …] — уже отсортированы по последнему году
+       место 0 — нет данных (разрыв линии); места ниже шкалы рисуются пунктиром внизу */
+  var RANK_COLORS = ['#00803d', '#cca25e', '#2563eb', '#7c3aed', '#0891b2', '#d97706', '#db2777', '#65a30d'];
+  function rankSvg(series, years, show) {
+    var M = show + 2, rowH = 34, top = 24, left = 44, right = 210, W = 980;
+    var plotW = W - left - right, H = top + (M + 1) * rowH + 34;
+    var x = function (i) { return left + (years.length > 1 ? i * plotW / (years.length - 1) : plotW / 2); };
+    var yOf = function (r) { return top + (Math.min(r, M + 1) - 1) * rowH; };
+    var g = [];
+    // сетка: номера мест слева, годы снизу
+    for (var r = 1; r <= M; r++) {
+      g.push('<line x1="' + left + '" x2="' + (left + plotW) + '" y1="' + yOf(r) + '" y2="' + yOf(r) + '" class="rk-grid"/>');
+      g.push('<text x="' + (left - 14) + '" y="' + (yOf(r) + 4) + '" class="rk-axis" text-anchor="end">' + r + '</text>');
+    }
+    g.push('<text x="' + (left - 14) + '" y="' + (yOf(M + 1) + 4) + '" class="rk-axis" text-anchor="end">…</text>');
+    years.forEach(function (yy, i) {
+      g.push('<text x="' + x(i) + '" y="' + (H - 8) + '" class="rk-year" text-anchor="middle">' + yy + '</text>');
+    });
+    series.slice(0, show).reverse().forEach(function (sr, jj) {
+      var j = Math.min(show, series.length) - 1 - jj, col = RANK_COLORS[j % RANK_COLORS.length], pts = [];
+      sr[1].forEach(function (rk, i) { pts.push(rk > 0 ? { x: x(i), y: yOf(rk), rk: rk, out: rk > M, v: sr[2] ? sr[2][i] : 0, yy: years[i] } : null); });
+      var s = ['<g class="rk-s" style="--c:' + col + '">'];
+      for (var i = 1; i < pts.length; i++) {
+        var a = pts[i - 1], b = pts[i];
+        if (a && b) s.push('<line x1="' + a.x + '" y1="' + a.y + '" x2="' + b.x + '" y2="' + b.y + '" class="rk-line' + (a.out || b.out ? ' is-out' : '') + '"/>');
+      }
+      pts.forEach(function (p) {
+        if (!p) return;
+        s.push('<circle cx="' + p.x + '" cy="' + p.y + '" r="' + (p.out ? 4 : 6) + '" class="rk-dot' + (p.out ? ' is-out' : '') + '"><title>' +
+          esc(sr[0]) + ', ' + p.yy + ': ' + p.rk + '-е место' + (p.v ? ', ' + money(p.v) : '') + '</title></circle>');
+        if (p.out) s.push('<text x="' + p.x + '" y="' + (p.y + 18) + '" class="rk-out" text-anchor="middle">' + p.rk + '-е</text>');
+      });
+      var last = pts[pts.length - 1];
+      if (last && !last.out) s.push('<text x="' + (last.x + 14) + '" y="' + (last.y + 4) + '" class="rk-label">' + last.rk + '. ' + esc(sr[0]) + '</text>');
+      s.push('</g>');
+      g.push(s.join(''));
+    });
+    return '<svg class="rk" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Места партнёров по годам">' + g.join('') + '</svg>';
+  }
+  function rankChart(series, years, opts) {
+    opts = opts || {};
+    var show = Math.min(opts.top || 5, series.length), box = el('div', { class: 'rk-box' });
+    var seg = el('div', { class: 'rk-seg', role: 'group', 'aria-label': 'Сколько партнёров' });
+    var chart = el('div', { class: 'rk-chart' });
+    function draw() {
+      chart.innerHTML = rankSvg(series, years, show);
+      [].forEach.call(seg.children, function (b) { b.setAttribute('aria-pressed', String(+b.dataset.n === show)); });
+    }
+    [5, 8].forEach(function (n) {
+      if (n > 5 && series.length <= 5) return;
+      seg.appendChild(el('button', { type: 'button', 'data-n': String(n), text: 'Топ-' + n, onclick: function () { show = Math.min(n, series.length); draw(); } }));
+    });
+    if (seg.children.length > 1) box.appendChild(seg);
+    box.appendChild(chart);
+    // таблица мест
+    var t = '<table class="table rk-table"><thead><tr><th>Партнёр</th>' + years.map(function (yy) { return '<th class="num">' + yy + '</th>'; }).join('') + '</tr></thead><tbody>' +
+      series.map(function (sr, j) {
+        return '<tr><td class="name"><i class="rk-swatch" style="background:' + RANK_COLORS[j % RANK_COLORS.length] + '"></i>' + esc(sr[0]) + '</td>' +
+          sr[1].map(function (rk) { return '<td class="num">' + (rk ? rk : '—') + '</td>'; }).join('') + '</tr>';
+      }).join('') + '</tbody></table>';
+    var det = el('details', { class: 'rk-details' }, [el('summary', { text: 'Таблица мест по годам' })]);
+    var wrap = el('div', { class: 'card__body--flush' }); wrap.innerHTML = t; det.appendChild(wrap);
+    box.appendChild(det);
+    draw();
+    return box;
+  }
+
   /** Изменение a → b (например, 2024 → 2025) */
   /** Изменение b к a: «+12,3%», «рост в 2,5 раза» (от +100%), «прекратились», «новый» */
   function deltaText(a, b) {
@@ -98,7 +167,7 @@
   }
 
   window.Util = {
-    el: el, esc: esc, mln: mln, pct: pct, money: money, deltaEl: deltaEl, deltaText: deltaText,
+    el: el, esc: esc, mln: mln, pct: pct, money: money, deltaEl: deltaEl, deltaText: deltaText, rankChart: rankChart,
     signClass: signClass, downloadCsv: downloadCsv, clickable: clickable,
     nf0: nf0, nf1: nf1, nf2: nf2
   };

@@ -554,13 +554,13 @@
     box.appendChild(el('div', { class: 'kz-sub', text: 'Причины роста и снижения экспорта Казахстана, 2025 к 2024' }));
     var mx = Math.max.apply(null, up.concat(dn).map(function (r) { return Math.abs(r[2] - r[1]); }).concat([1]));
     function col(title, total, rows, cls) {
-      var c = el('div', { class: 'drv__col' }, [el('div', { class: 'drv__head' }, [el('span', { text: title }),
-        el('b', { class: cls, text: (total >= 0 ? '+' : '−') + U.money(Math.abs(total)) })])]);
-      if (rows.length) c.appendChild(el('div', { class: 'small', text: 'Лидер: ' + rows[0][0] }));
-      rows.forEach(function (r) {
+      var c = el('div', { class: 'drv__col drv__col--' + cls }, [el('div', { class: 'drv__head' }, [
+        el('div', null, [el('div', { class: 'drv__title', text: title }), rows.length ? el('div', { class: 'drv__leader', text: 'Лидер: ' + rows[0][0] }) : null]),
+        el('div', { class: 'drv__total ' + cls, text: (total >= 0 ? '+' : '−') + U.money(Math.abs(total)) })])]);
+      rows.forEach(function (r, i) {
         var dv = r[2] - r[1];
         c.appendChild(el('div', { class: 'drv__row' }, [
-          el('div', { class: 'drv__line' }, [el('span', { class: 'drv__name', text: r[0] }), el('b', { class: cls, text: (dv >= 0 ? '+' : '−') + U.money(Math.abs(dv)) })]),
+          el('div', { class: 'drv__line' }, [el('span', { class: 'drv__name' }, [el('span', { class: 'drv__num', text: String(i + 1) }), r[0]]), el('b', { class: cls, text: (dv >= 0 ? '+' : '−') + U.money(Math.abs(dv)) })]),
           el('div', { class: 'drv__bar' }, [el('i', { class: cls, style: 'width:' + Math.max(1, Math.abs(dv) / mx * 100) + '%' })]),
           el('div', { class: 'small', text: 'С ' + U.money(r[1]) + ' до ' + U.money(r[2]) + ' (' + (r[1] > 0 && r[2] > 0 ? U.deltaText(r[1], r[2]) : r[1] > 0 ? 'поставки прекратились' : 'ранее поставок не было') + ')' })
         ]));
@@ -570,6 +570,14 @@
     }
     box.appendChild(el('div', { class: 'drv' }, [col('Снижение', C[1], dn, 'neg'), col('Рост', C[0], up, 'pos')]));
     box.appendChild(el('p', { class: 'small', text: 'Вклад стран-покупателей в изменение экспорта: до семи крупнейших с каждой стороны. Итоги «Снижение» и «Рост» — по всем странам. Полосы обеих колонок в одной шкале.' }));
+    return box;
+  }
+  function kzRank(code) {
+    var R = window.KZS && KZS.r && KZS.r[code], box = el('div', { class: 'kz-block' });
+    if (!R || R.length < 2) return box;
+    box.appendChild(el('div', { class: 'kz-sub', text: 'Как менялся рейтинг стран-покупателей, 2020–2025' }));
+    box.appendChild(el('p', { class: 'small', style: 'margin:-4px 0 10px', text: 'Место страны среди покупателей казахстанского экспорта этого товара по годам. Показаны крупнейшие покупатели 2025 года; пунктир — место ниже шкалы, разрыв — в этот год экспорта не было. Наведите на точку, чтобы увидеть сумму.' }));
+    box.appendChild(U.rankChart(R, HIST_Y, { top: 5 }));
     return box;
   }
   var nameCodes = null;
@@ -605,6 +613,7 @@
 
     box.appendChild(kzHistory(code));
     box.appendChild(kzWorld(code));
+    box.appendChild(kzRank(code));
     box.appendChild(kzDrivers(code));
 
     var shown = rows.filter(function (r) { return r.usd >= 50000; });   // поставки меньше 0,05 млн $ в таблице не показываем

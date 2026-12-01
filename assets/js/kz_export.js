@@ -375,7 +375,58 @@
     if (state.good) renderGood(); else renderCountry();
   }
 
+  /* ---------- Общая картина: рейтинг партнёров и «Кто и что покупает» (data/kzo.js, статистика РК) ---------- */
+  var ovYear = '2025';
+  function renderOverview() {
+    loadScript('data/kzo.js').then(function () {
+      var O = window.KZO, box = $('kzOverview'); if (!O || !box) return;
+      box.innerHTML = '<div class="kzo__head"><h2>Общая картина экспорта Казахстана</h2>' +
+        '<p>Весь экспорт Казахстана по национальной статистике РК (СВОД 2020–2025): кто главные покупатели и что именно они покупают.</p></div>';
+      // рейтинг
+      var c1 = U.el('section', { class: 'card' }, [
+        U.el('div', { class: 'card__head' }, [U.el('div', null, [U.el('div', { class: 'card__title', text: 'Как менялся рейтинг партнёров' }),
+          U.el('div', { class: 'card__sub', text: 'Место страны по объёму экспорта Казахстана, 2020–2025. Показаны ведущие покупатели 2025 года; пунктир — место ниже шкалы. Наведите на линию, чтобы выделить страну.' })])]),
+        U.el('div', { class: 'card__body' }, [U.rankChart(O.rank, O.years, { top: 5 })])]);
+      box.appendChild(c1);
+      // кто и что покупает
+      var body = U.el('div', { class: 'card__body card__body--flush' });
+      var seg = U.el('div', { class: 'rk-seg' });
+      ['2024', '2025'].forEach(function (yy) {
+        seg.appendChild(U.el('button', { type: 'button', text: yy, 'aria-pressed': String(yy === ovYear), onclick: function () { ovYear = yy; drawBuy(); } }));
+      });
+      var c2 = U.el('section', { class: 'card' }, [
+        U.el('div', { class: 'card__head' }, [U.el('div', null, [U.el('div', { class: 'card__title', text: 'Кто и что покупает' }),
+          U.el('div', { class: 'card__sub', text: 'Доля товарной группы в экспорте Казахстана в каждую страну, %. Восемь крупнейших покупателей выбранного года; чем насыщеннее цвет — тем больше доля.' })]), seg]),
+        body]);
+      box.appendChild(c2);
+      function drawBuy() {
+        [].forEach.call(seg.children, function (b) { b.setAttribute('aria-pressed', String(b.textContent === ovYear)); });
+        var rows = O.buy[ovYear] || [], G = O.groups, other = G.length - 1;
+        var sums = G.map(function (g, i) { return rows.reduce(function (s, r) { return s + r[2][i]; }, 0); });
+        var order = G.map(function (g, i) { return i; }).filter(function (i) { return i !== other && sums[i] > 0; })
+          .sort(function (a, b) { return sums[b] - sums[a]; });
+        var keep = order.slice(0, 10), rest = order.slice(10).concat([other]);
+        function cell(v, tot) {
+          if (!v) return '<td class="num heat">—</td>';
+          var p = v / tot * 100, a = Math.pow(Math.min(1, p / 100), 0.55) * 0.9;
+          return '<td class="num heat' + (a > 0.5 ? ' is-dark' : '') + '" style="background:rgba(0,128,61,' + a.toFixed(3) + ')" title="' + U.money(v) + '">' +
+            (p < 0.1 ? '&lt;0,1' : U.nf1.format(p)) + '</td>';
+        }
+        var h = '<table class="table heat-table"><thead><tr><th>Товарная группа</th>' + rows.map(function (r) {
+          return '<th class="num">' + esc(r[0]) + '<span class="heat-tot">' + U.money(r[1]) + '</span></th>'; }).join('') + '</tr></thead><tbody>';
+        keep.forEach(function (i) { h += '<tr><td class="name">' + esc(G[i]) + '</td>' + rows.map(function (r) { return cell(r[2][i], r[1]); }).join('') + '</tr>'; });
+        h += '<tr class="heat-other"><td class="name">Прочая продукция</td>' + rows.map(function (r) {
+          return cell(rest.reduce(function (s, i) { return s + r[2][i]; }, 0), r[1]); }).join('') + '</tr>';
+        h += '</tbody></table>';
+        body.innerHTML = '<div class="heat-wrap">' + h + '</div>' +
+          '<p class="small heat-note">Группы составлены по кодам ТН ВЭД: нефть и нефтепродукты — 2707, 2709–2713; уран — 2612, 2844; газ, уголь и топливо — остальная группа 27; руды — 26; драгметаллы — 71; металлы — 72–83; агропродукция — 01–24; химия — 28–40; машины — 84, 85, 90–92; транспорт — 86–89; минеральные материалы — 25, 68–70. Наведите на ячейку, чтобы увидеть сумму.</p>';
+      }
+      drawBuy();
+    }).catch(function () {});
+  }
+
   /* ---------- Запуск ---------- */
+  renderOverview();
   buildCountrySelect();
   $('countrySelect').addEventListener('change', onCountryChange);
   $('goodSelect').addEventListener('change', onGoodChange);

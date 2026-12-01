@@ -72,3 +72,18 @@
 /* Отступы вокруг KPI на экране товара/страны */
 #view .sec:first-child, #view .note + .sec { margin-top: 8px; }
 #view .kpi-row { margin: 24px 0 32px; }
+
+/* Общая картина экспорта Казахстана */
+.kzo { margin-top: 36px; }
+.kzo__head { margin: 0 0 16px; }
+.kzo__head h2 { font-size: 24px; letter-spacing: -.01em; }
+.kzo__head p { color: var(--muted); margin-top: 4px; }
+.kzo .card__head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; }
+.heat-wrap { overflow-x: auto; }
+.heat-table th { vertical-align: bottom; }
+.heat-tot { display: block; font-weight: 500; font-size: 11px; color: var(--muted); text-transform: none; letter-spacing: 0; margin-top: 2px; }
+.heat-table td.heat { font-variant-numeric: tabular-nums; border-left: 2px solid #fff; transition: filter .12s; }
+.heat-table td.heat:hover { filter: brightness(.95); }
+.heat-table td.heat.is-dark { color: #fff; font-weight: 700; }
+.heat-table tr.heat-other td { font-style: italic; }
+.heat-note { padding: 12px 20px 16px; }
