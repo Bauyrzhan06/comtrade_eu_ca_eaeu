@@ -95,3 +95,26 @@ main.container { max-width: 1520px; padding: 0 24px; }
 .view .table tr.is-gap td { text-align: center; color: var(--muted, #888); padding: 4px; }
 .kz-note { margin-top: 14px; padding: 10px 14px; background: #fff6dc; border-radius: 10px; }
 .rail__inc-title { padding: 8px 10px 0; font-size: 12px; color: var(--muted); }
+
+/* Экспорт Казахстана: по годам, по странам, причины роста и снижения */
+.kz-block { margin: 22px 0 6px; }
+.kz-sub { font-weight: 700; font-size: 15px; margin: 22px 0 10px; }
+.kz-hist { display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; align-items: end; }
+.kz-hist__col { text-align: center; padding: 6px 4px; border-radius: 10px; }
+.kz-hist__col.is-sel { background: var(--green-soft); }
+.kz-hist__val { font-weight: 700; font-size: 14px; margin-bottom: 4px; }
+.kz-hist__bar-wrap { height: 120px; display: flex; align-items: flex-end; justify-content: center; }
+.kz-hist__bar { width: 60%; background: var(--green); border-radius: 6px 6px 0 0; }
+.kz-hist__year { font-weight: 600; margin-top: 6px; }
+.kz-hist__meta { font-size: 12px; color: var(--muted); }
+.kz-hist__meta.pos { color: var(--green); } .kz-hist__meta.neg { color: var(--red); }
+.view .table tr.is-site td.name { font-weight: 700; }
+.drv { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+.drv__col { background: var(--bg); border-radius: 12px; padding: 14px 16px; }
+.drv__head { display: flex; justify-content: space-between; align-items: baseline; font-weight: 700; margin-bottom: 4px; }
+.drv__row { margin-top: 12px; }
+.drv__line { display: flex; justify-content: space-between; gap: 8px; }
+.drv__bar { height: 6px; background: #e8e5df; border-radius: 3px; margin: 4px 0; overflow: hidden; }
+.drv__bar i { display: block; height: 100%; border-radius: 3px; }
+.drv__bar i.pos { background: var(--green); } .drv__bar i.neg { background: var(--red); }
+@media (max-width: 760px) { .drv { grid-template-columns: 1fr; } .kz-hist { gap: 4px; } .kz-hist__meta { font-size: 10px; } }

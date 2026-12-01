@@ -50,13 +50,18 @@
   }
 
   /** Изменение a → b (например, 2024 → 2025) */
+  /** Изменение b к a: «+12,3%», «рост в 2,5 раза» (от +100%), «прекратились», «новый» */
+  function deltaText(a, b) {
+    if (!(a > 0)) return b > 0 ? 'новый' : '—';
+    if (!(b > 0)) return 'прекратились';
+    var r = b / a;
+    if (r >= 2) { var k = Math.round(r * 10) / 10, whole = k % 1 === 0; return 'рост в ' + (whole ? nf0.format(k) : nf1.format(k)) + (whole && k >= 5 ? ' раз' : ' раза'); }
+    var d = r - 1;
+    return (d >= 0 ? '+' : '−') + nf1.format(Math.abs(d) * 100) + '%';
+  }
   function deltaEl(a, b) {
-    if (!(a > 0)) return el('span', { class: 'small', text: b > 0 ? 'новый' : '—' });
-    var d = b / a - 1;
-    return el('span', {
-      class: d >= 0 ? 'pos' : 'neg',
-      text: (d >= 0 ? '+' : '−') + nf1.format(Math.abs(d) * 100) + '%'
-    });
+    if (!(a > 0)) return el('span', { class: 'small', text: deltaText(a, b) });
+    return el('span', { class: b >= a ? 'pos' : 'neg', text: deltaText(a, b) });
   }
 
   /** CSS-класс по знаку строки вида '+7,1%' или '−3,7%' */
@@ -93,7 +98,7 @@
   }
 
   window.Util = {
-    el: el, esc: esc, mln: mln, pct: pct, money: money, deltaEl: deltaEl,
+    el: el, esc: esc, mln: mln, pct: pct, money: money, deltaEl: deltaEl, deltaText: deltaText,
     signClass: signClass, downloadCsv: downloadCsv, clickable: clickable,
     nf0: nf0, nf1: nf1, nf2: nf2
   };
