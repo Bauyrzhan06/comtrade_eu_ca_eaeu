@@ -94,3 +94,4 @@ main.container { max-width: 1520px; padding: 0 24px; }
 .view .table tr.is-kz td { background: #fff6dc; font-weight: 600; }
 .view .table tr.is-gap td { text-align: center; color: var(--muted, #888); padding: 4px; }
 .kz-note { margin-top: 14px; padding: 10px 14px; background: #fff6dc; border-radius: 10px; }
+.rail__inc-title { padding: 8px 10px 0; font-size: 12px; color: var(--muted); }
