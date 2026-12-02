@@ -684,6 +684,7 @@
       rec = 'Рынки региона «' + regionName(state.region) + '» этот товар не ввозят — переключите регион слева.';
     }
 
+    lastVerdict = { P: P, rec: rec, sup: sup, pW: pW, pKZ: pKZ, pAll: pAll };
     box.appendChild(el('div', { class: 'verdict' }, [
       el('div', { class: 'verdict__title', text: 'Вывод: потенциал Казахстана' }),
       el('div', { class: 'verdict__body' }, P.map(function (x) { return el('p', { text: x }); })),
@@ -691,6 +692,107 @@
     ]));
 
     return card('Экспорт Казахстана · ' + code, 'Экспорт Казахстана (доллары, тонны, цены) — национальная статистика РК, СВОД 2020–2025. «Цена рынка» и импорт рынков — UN Comtrade, данные стран-импортёров, ' + yr + '.', box);
+  }
+
+  /* ---------- Справка по товару в формате Word (.doc) ----------
+     Собирается в браузере из тех же данных, что на странице: импорт рынков (UN Comtrade)
+     и экспорт Казахстана (статистика РК). Word открывает такой файл как обычный документ. */
+  var lastVerdict = null;
+  function briefDoc(h, hidx, y, kzMap) {
+    var E = U.esc, yr = state.year, code = h[0], name = ruName(h);
+    var R = regionAgg(hidx, y, kzMap), W = (window.KZS && KZS.w[code]) || [0, 0, 0, 0];
+    var Hh = window.KZS && KZS.h && KZS.h[code], D = (window.KZS && KZS.d && KZS.d[code]) || [], C = (window.KZS && KZS.dc && KZS.dc[code]) || [0, 0, 0, 0];
+    var V = lastVerdict || { P: [], rec: '' };
+    function pr(u, k) { return u > 0 && k > 0 ? U.nf0.format(u / (k / 1000)) : '—'; }
+    function tbl(head, rows, total) {
+      return '<table class="t"><tr>' + head.map(function (x, i) { return '<th' + (i ? ' class="n"' : '') + '>' + E(x) + '</th>'; }).join('') + '</tr>' +
+        rows.map(function (r, j) { return '<tr' + (total && j === rows.length - 1 ? ' class="tot"' : '') + '>' + r.map(function (c, i) { return '<td' + (i ? ' class="n"' : '') + '>' + E(c) + '</td>'; }).join('') + '</tr>'; }).join('') + '</table>';
+    }
+    // рынки-импортёры (все регионы, каждая страна один раз)
+    var mk = [];
+    markets().forEach(function (x) { var m = htMap(x.c)[hidx]; if (m && (m[0] || m[1])) mk.push({ x: x, m: m }); });
+    mk.sort(function (a, b) { return b.m[y] - a.m[y]; });
+    var world = D.filter(function (r) { return r[2] > 0; }).sort(function (a, b) { return b[2] - a[2]; });
+    var dW = W[0] && W[1] ? U.deltaText(W[0], W[1]) : '';
+    // главное
+    var key = [];
+    if (R.all.usd) key.push('Импорт товара рынками ЕС, ЦА и ЕАЭС в ' + yr + ' году — ' + U.money(R.all.usd) + (R.all.kg ? ' (' + tons(R.all.kg) + ' т, в среднем ' + fmtPrice(priceOf(R.all)) + ' $ за тонну)' : '') +
+      '; изменение 2025 к 2024 — ' + U.deltaText(R.all.usd0, R.all.usd1) + '.');
+    else key.push('Рынки ЕС, ЦА и ЕАЭС в ' + yr + ' году этот товар не ввозили.');
+    if (mk.length && mk[0].m[y]) key.push('Крупнейший рынок-импортёр — ' + mk[0].x.n + ': ' + U.money(mk[0].m[y]) + (R.all.usd ? ' (' + U.pct(mk[0].m[y] / R.all.usd) + ' импорта трёх регионов)' : '') + '.');
+    if (W[y]) key.push('Экспорт Казахстана в мир в ' + yr + ' году — ' + U.money(W[y]) + (W[2 + y] ? ', ' + tons(W[2 + y]) + ' т' : '') + (V.pW ? ', средняя цена ' + fmtPrice(V.pW) + ' $ за тонну' : '') + (dW ? '; 2025 к 2024 — ' + dW : '') + '.');
+    else key.push('В ' + yr + ' году Казахстан этот товар не экспортировал (статистика РК).');
+    if (R.all.base) key.push('Доля Казахстана в импорте рынков ЕС, ЦА и ЕАЭС — ' + U.pct(R.all.kz / R.all.base) + '.');
+    if (world.length && W[1]) key.push('Главный покупатель казахстанского товара в 2025 году — ' + world[0][0] + ' (' + U.pct(world[0][2] / W[1]) + ' экспорта); всего стран-покупателей — ' + C[3] + '.');
+
+    var html = [];
+    html.push('<p class="org">АО «НИХ «Байтерек» · Аналитика торговли ЕС · ЦА · ЕАЭС</p>');
+    html.push('<h1>Справка по товару ' + E(code) + '</h1>');
+    html.push('<p class="sub"><b>' + E(name) + '</b><br>' + E(h[1]) + '<br>' + E(SUB[h[3]] + ' · ' + cap(IND[h[2]])) + '</p>');
+    html.push('<p class="meta">Год анализа: ' + yr + ' · сформировано ' + new Date().toLocaleDateString('ru-RU') + offTxt(' · ') + '</p>');
+    html.push('<h2>1. Главное</h2><ul>' + key.map(function (k) { return '<li>' + E(k) + '</li>'; }).join('') + '</ul>');
+
+    html.push('<h2>2. Импорт по регионам, ' + yr + '</h2>');
+    html.push(tbl(['Регион', 'Ввозили / стран', '2024, млн $', '2025, млн $', 'Изменение', '2025, т', 'Цена импорта, $/т', 'Доля Казахстана'],
+      GROUPS.concat([['all', 'Все три региона']]).map(function (g) {
+        var a = R[g[0]];
+        return [g[1], a.n + ' из ' + a.members, a.usd0 ? U.mln(a.usd0) : '—', a.usd1 ? U.mln(a.usd1) : '—', U.deltaText(a.usd0, a.usd1),
+          a.kg1 ? tons(a.kg1) : '—', fmtPrice(priceOf(a)), a.base ? U.pct(a.kz / a.base) : '—'];
+      }), true));
+    if (DUAL.some(function (d) { var x = info(d[0]); return x && regionsOf(x).length > 1; }))
+      html.push('<p class="note">Казахстан и Кыргызстан входят и в ЦА, и в ЕАЭС; в строке «Все три региона» каждая страна учтена один раз.</p>');
+
+    if (mk.length) {
+      html.push('<h2>3. Крупнейшие рынки-импортёры</h2>');
+      html.push(tbl(['Рынок', 'Регион', '2024, млн $', '2025, млн $', 'Изменение', yr + ', т', 'Цена импорта, $/т', 'Доля Казахстана'],
+        mk.slice(0, 10).map(function (r) {
+          var kz = (kzMap[r.x.c] || [0, 0])[y];
+          return [r.x.n, regionsOf(r.x).map(shortRegion).join(' / '), r.m[0] ? U.mln(r.m[0]) : '—', r.m[1] ? U.mln(r.m[1]) : '—', U.deltaText(r.m[0], r.m[1]),
+            r.m[2 + y] ? tons(r.m[2 + y]) : '—', pr(r.m[y], r.m[2 + y]), r.x.c === KZ_CODE ? '—' : r.m[y] ? U.pct(Math.min(1, kz / r.m[y])) : '—'];
+        })));
+    }
+
+    html.push('<h2>4. Экспорт Казахстана по годам</h2>');
+    if (Hh) html.push(tbl(['Год', 'Экспорт, млн $', 'Тонн', 'Цена, $/т', 'К прошлому году'],
+      HIST_Y.map(function (yy, i) { return [String(yy), Hh[0][i] ? U.mln(Hh[0][i]) : '—', Hh[1][i] ? tons(Hh[1][i]) : '—', pr(Hh[0][i], Hh[1][i]), i ? U.deltaText(Hh[0][i - 1], Hh[0][i]) : '']; })));
+    else html.push('<p>В 2020–2025 годах Казахстан не экспортировал этот товар.</p>');
+
+    if (world.length) {
+      html.push('<h2>5. Куда экспортирует Казахстан, 2025</h2>');
+      html.push(tbl(['Страна', '2024, млн $', '2025, млн $', 'Доля', 'Изменение', '2025, т', 'Цена, $/т'],
+        world.slice(0, 10).map(function (r) { return [r[0], r[1] ? U.mln(r[1]) : '—', U.mln(r[2]), U.pct(W[1] ? r[2] / W[1] : 0), U.deltaText(r[1], r[2]), r[4] ? tons(r[4]) : '—', pr(r[2], r[4])]; })));
+      var up = D.filter(function (r) { return r[2] > r[1]; }).sort(function (a, b) { return (b[2] - b[1]) - (a[2] - a[1]); }).slice(0, 5);
+      var dn = D.filter(function (r) { return r[2] < r[1]; }).sort(function (a, b) { return (a[2] - a[1]) - (b[2] - b[1]); }).slice(0, 5);
+      function chg(r) { var d = r[2] - r[1]; return r[0] + ': ' + (d >= 0 ? '+' : '−') + U.money(Math.abs(d)) + ' (с ' + U.money(r[1]) + ' до ' + U.money(r[2]) + ')'; }
+      html.push('<h2>6. Что изменилось в 2025 году</h2>');
+      html.push('<p><b>Рост: ' + (C[0] >= 0 ? '+' : '−') + E(U.money(Math.abs(C[0]))) + '</b></p><ul>' + (up.length ? up.map(function (r) { return '<li>' + E(chg(r)) + '</li>'; }).join('') : '<li>—</li>') + '</ul>');
+      html.push('<p><b>Снижение: −' + E(U.money(Math.abs(C[1]))) + '</b></p><ul>' + (dn.length ? dn.map(function (r) { return '<li>' + E(chg(r)) + '</li>'; }).join('') : '<li>—</li>') + '</ul>');
+    }
+
+    html.push('<h2>' + (world.length ? '7' : '5') + '. Вывод: потенциал Казахстана</h2>');
+    html.push(V.P.map(function (x) { return '<p>' + E(x) + '</p>'; }).join(''));
+    if (V.rec) html.push('<p class="rec"><b>Где искать рост.</b> ' + E(V.rec) + '</p>');
+
+    html.push('<h2>Источники</h2><p class="note">Импорт рынков ЕС, Центральной Азии и ЕАЭС — UN Comtrade, данные стран-импортёров, HS6, 2024–2025 ' +
+      '(для части стран — зеркальные данные партнёров). Экспорт Казахстана — национальная статистика РК (СВОД 2020–2025). ' +
+      'Данные двух источников могут расходиться: у стран разный учёт страны назначения, цен и сроков. Цена за тонну — стоимость, делённая на вес нетто.</p>');
+
+    var css = '@page{size:21cm 29.7cm;margin:2cm 1.8cm 2cm 2cm}body{font-family:Calibri,Arial,sans-serif;font-size:11pt;color:#1f2a24;line-height:1.35}' +
+      '.org{color:#00803d;font-size:9pt;font-weight:bold;text-transform:uppercase;letter-spacing:1pt;margin:0}' +
+      'h1{font-size:20pt;color:#003318;margin:6pt 0 4pt}h2{font-size:13pt;color:#00803d;margin:16pt 0 6pt;border-bottom:1pt solid #cfe3d6;padding-bottom:2pt}' +
+      '.sub{margin:0 0 4pt}.meta{color:#6b706c;font-size:9pt;margin:0 0 8pt}ul{margin:0 0 6pt}li{margin-bottom:3pt}' +
+      'table.t{border-collapse:collapse;width:100%;font-size:9pt;margin:2pt 0 6pt}table.t th{background:#00803d;color:#fff;padding:4pt 5pt;text-align:left;border:1pt solid #00803d}' +
+      'table.t td{padding:3pt 5pt;border:1pt solid #d8d4cd}table.t .n{text-align:right}table.t tr.tot td{font-weight:bold;background:#e7f2eb}' +
+      '.note{color:#6b706c;font-size:9pt}.rec{background:#fff6dc;padding:6pt;border:1pt solid #ecd9a0}';
+    return '<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40">' +
+      '<head><meta charset="utf-8"><title>Справка ' + E(code) + '</title><!--[if gte mso 9]><xml><w:WordDocument><w:View>Print</w:View><w:Zoom>100</w:Zoom></w:WordDocument></xml><![endif]-->' +
+      '<style>' + css + '</style></head><body>' + html.join('') + '</body></html>';
+  }
+  function downloadBrief(h, hidx, y, kzMap) {
+    var doc = briefDoc(h, hidx, y, kzMap);
+    var a = el('a', { href: URL.createObjectURL(new Blob(['﻿', doc], { type: 'application/msword' })), download: 'Справка_' + h[0] + '_' + state.year + '.doc' });
+    document.body.appendChild(a); a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 500);
   }
 
   function renderProduct() {
@@ -705,7 +807,13 @@
   function drawProduct(h) {
     var y = yi(state.year), frag = document.createDocumentFragment();
     frag.appendChild(crumb([{ text: 'Все рынки', fn: goOverview }, { text: 'товар ' + h[0] }]));
-    frag.appendChild(el('h2', { class: 'view-title', text: h[0] + ' · ' + ruName(h) }));
+    var hidx0 = H.indexOf(h);
+    frag.appendChild(el('div', { class: 'view-head' }, [
+      el('h2', { class: 'view-title', text: h[0] + ' · ' + ruName(h) }),
+      el('button', { type: 'button', class: 'btn btn--brief', title: 'Короткая справка по товару в формате Word: рынки, цены, экспорт Казахстана и вывод',
+        onclick: function () { downloadBrief(h, hidx0, yi(state.year), kzSupply(h[0])); } }, [
+        el('span', { class: 'btn--brief__ico', 'aria-hidden': 'true', text: 'W' }), 'Загрузить справку'])
+    ]));
     frag.appendChild(el('p', { class: 'lead', text: h[1] }));
     frag.appendChild(el('p', { class: 'small', text: SUB[h[3]] + ' · ' + cap(IND[h[2]]) }));
     frag.appendChild(el('div', { class: 'toolbar' }, [yearSeg(),

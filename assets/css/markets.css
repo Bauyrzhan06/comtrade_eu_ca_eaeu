@@ -127,3 +127,9 @@ main.container { max-width: 1520px; padding: 0 24px; }
 .drv__bar i.pos { background: linear-gradient(90deg, #17a259, var(--green)); } .drv__bar i.neg { background: linear-gradient(90deg, #e57368, var(--red)); }
 .drv__row > .small { margin-left: 32px; }
 @media (max-width: 760px) { .drv { grid-template-columns: 1fr; } .kz-hist { gap: 4px; } .kz-hist__meta { font-size: 10px; } }
+
+/* Кнопка «Загрузить справку» рядом с названием товара */
+.view-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+.btn--brief { display: inline-flex; align-items: center; gap: 10px; padding: 10px 18px 10px 10px; border: 0; border-radius: 12px; background: var(--green); color: #fff; font: inherit; font-weight: 700; font-size: 14px; cursor: pointer; box-shadow: 0 2px 8px rgba(0, 128, 61, .25); transition: background .15s, transform .15s; }
+.btn--brief:hover { background: #006b33; transform: translateY(-1px); }
+.btn--brief__ico { display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 7px; background: #fff; color: #2b579a; font-weight: 800; font-size: 14px; }
