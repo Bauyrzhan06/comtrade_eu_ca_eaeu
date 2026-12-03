@@ -1,0 +1,34 @@
+/* howto.css — страница «Как пользоваться» */
+.howto { display: grid; grid-template-columns: 220px 1fr; gap: 28px; margin-top: 28px; align-items: start; }
+.howto__toc { position: sticky; top: 90px; background: var(--white); border-radius: var(--r-lg); padding: 18px; box-shadow: var(--shadow-sm);
+  display: flex; flex-direction: column; gap: 2px; font-size: 14px; }
+.howto__toc b { margin-bottom: 6px; }
+.howto__toc a { padding: 6px 10px; border-radius: 8px; color: var(--muted); }
+.howto__toc a:hover { background: var(--green-soft); color: var(--green); }
+.howto__body { display: flex; flex-direction: column; gap: 18px; }
+.hw { background: var(--white); border-radius: var(--r-lg); padding: 26px 30px; box-shadow: var(--shadow-sm); scroll-margin-top: 90px; }
+.hw h2 { display: flex; align-items: center; gap: 12px; font-size: 21px; margin-bottom: 12px; }
+.hw h2 span { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: var(--green); color: #fff; font-size: 15px; flex: none; }
+.hw p, .hw li, .hw dd { color: var(--muted); line-height: 1.65; }
+.hw p + p, .hw p + ul, .hw ul + p { margin-top: 8px; }
+.hw ol, .hw ul { padding-left: 22px; display: flex; flex-direction: column; gap: 6px; }
+.hw b { color: var(--text, #1a1a1a); }
+.hw a { color: var(--green); font-weight: 600; }
+.hw code { background: var(--chip); border-radius: 6px; padding: 1px 6px; font-size: 14px; }
+.hw-tip { margin-top: 12px; background: var(--green-soft); border-radius: 12px; padding: 12px 16px; }
+.hw-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+.hw-card { display: block; border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px; transition: border-color .2s; }
+.hw a.hw-card { font-weight: 400; }
+.hw-card:hover { border-color: var(--green); }
+.hw-card b { display: block; margin-bottom: 4px; }
+.hw-card p { font-size: 14px; }
+.hw-card.is-soon { border-style: dashed; background: #fbfaf7; }
+.hw-card.is-soon:hover { border-color: var(--line); }
+.hw-terms { display: grid; grid-template-columns: 200px 1fr; gap: 10px 18px; }
+.hw-terms dt { font-weight: 700; }
+@media (max-width: 860px) {
+  .howto { grid-template-columns: 1fr; }
+  .howto__toc { position: static; }
+  .hw-grid, .hw-terms { grid-template-columns: 1fr; }
+  .hw { padding: 20px; }
+}

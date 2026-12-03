@@ -4,15 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Холдинг «Байтерек» · Аналитика торговли ЕС, Центральной Азии и ЕАЭС</title>
-<meta name="description" content="Интерактивная аналитика торговли по странам, поставщикам и товарам HS6. Данные UN Comtrade, 2024–2025.">
+<meta name="description" content="Интерактивная аналитика торговли по странам, поставщикам и товарам ТН ВЭД (6 знаков). Данные UN Comtrade, 2024–2025.">
 <link rel="icon" href="assets/img/favicon.png" type="image/png">
 <script>/* старые ссылки вида index.html#market вели на дашборд рынков — переносим туда */
 if (/^#(overview|market|product)$/.test(location.hash)) location.replace('markets.html' + location.hash);</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
-<link rel="stylesheet" href="assets/css/base.css?v=20261202a">
-<link rel="stylesheet" href="assets/css/landing.css?v=20261202a">
+<link rel="stylesheet" href="assets/css/base.css?v=20261203a">
+<link rel="stylesheet" href="assets/css/landing.css?v=20261203a">
 </head>
 <body>
 
@@ -21,33 +21,42 @@ if (/^#(overview|market|product)$/.test(location.hash)) location.replace('market
 <main class="container page">
 
   <section class="hero hero--center" aria-labelledby="h1">
-    <span class="hero__badge">UN Comtrade · данные 2024–2025</span>
     <h1 id="h1">Торговля <em>ЕС, Центральной Азии</em> и ЕАЭС</h1>
-    <p class="hero__sub">Кто и что продаёт на рынки, куда растут поставки и какие товары в тренде: от страны до кода HS6 в несколько кликов.</p>
+    <p class="hero__sub">Кто и что продаёт на рынки, куда растут поставки и какие товары в тренде: от страны до кода ТН ВЭД (6 знаков) в несколько кликов.</p>
+    <span class="hero__badge">UN Comtrade · данные 2024–2025</span>
   </section>
 
   <div class="panel" role="list" aria-label="Коротко о данных">
     <div class="stat" role="listitem"><b>35</b><span>рынков в анализе</span></div>
     <div class="stat" role="listitem"><b>3</b><span>региона: ЕС, ЦА, ЕАЭС</span></div>
-    <div class="stat" role="listitem"><b>HS6</b><span>детализация по товарам</span></div>
+    <div class="stat" role="listitem"><b>ТН ВЭД</b><span>до 6 знаков по товарам</span></div>
     <div class="stat" role="listitem"><b>2024–25</b><span>сравнение по годам</span></div>
   </div>
 
   <section class="block" aria-labelledby="h-sections">
     <div class="block__head">
       <h2 id="h-sections">Что можно изучить</h2>
-      <p>Три раздела, которые отвечают на разные вопросы о торговле.</p>
+      <p>Четыре раздела, которые отвечают на разные вопросы о торговле.</p>
     </div>
     <div class="cards">
       <a class="tile" href="markets.html">
         <div class="tile__ico" aria-hidden="true">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.8 3 2.8 15 0 18M12 3c-2.8 3-2.8 15 0 18"/></svg>
         </div>
-        <h3>Рынки импорта</h3>
-        <p>Размер импорта по странам ЕС, Центральной Азии и ЕАЭС, крупнейшие поставщики и структура по отраслям.</p>
-        <div class="tags"><span class="tag">Поставщики</span><span class="tag">Отрасли</span><span class="tag">Поиск по HS</span></div>
+        <h3>Импорт ЕС</h3>
+        <p>Что ввозят страны ЕС, Центральной Азии и ЕАЭС, кто главные поставщики и какое место у Казахстана.</p>
+        <div class="tags"><span class="tag">Поставщики</span><span class="tag">Поиск по ТН ВЭД</span></div>
         <span class="tile__more">Открыть <i>→</i></span>
       </a>
+      <div class="tile tile--soon" aria-disabled="true">
+        <div class="tile__ico" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 12h8M13 8l4 4-4 4"/></svg>
+        </div>
+        <h3>Экспорт ЕС</h3>
+        <p>Что продают на внешние рынки страны ЕС и куда идут их поставки.</p>
+        <div class="tags"><span class="tag">Рынки сбыта</span><span class="tag">Товары</span></div>
+        <span class="tile__more tile__more--soon">Скоро: данные загружаются</span>
+      </div>
       <a class="tile" href="kazakhstan.html">
         <div class="tile__ico" aria-hidden="true">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v12M6 11l6 6 6-6M4 20h16"/></svg>
@@ -70,20 +79,15 @@ if (/^#(overview|market|product)$/.test(location.hash)) location.replace('market
   </section>
 
   <section class="block" aria-labelledby="h-how">
-    <div class="block__head">
-      <h2 id="h-how">Как пользоваться</h2>
-      <p>От общей картины до конкретного товара.</p>
-    </div>
-    <div class="steps">
-      <div class="step"><h3>Выберите рынок</h3><p>Откройте страну в списке слева или найдите товар по коду HS и названию.</p></div>
-      <div class="step"><h3>Сравните поставщиков</h3><p>Смотрите доли стран, рост 2025 к 2024 и структуру импорта по отраслям.</p></div>
-      <div class="step"><h3>Скачайте данные</h3><p>Выгрузите таблицу в CSV и используйте её в отчётах и презентациях.</p></div>
-    </div>
+    <a class="howto-link" href="howto.html">
+      <span><b id="h-how">Как пользоваться сайтом</b><span>Пошаговая инструкция: поиск товара, регионы, поставщики, справка в Word и выгрузка CSV.</span></span>
+      <i>→</i>
+    </a>
   </section>
 
 </main>
 
 <div id="app-footer"></div>
-<script src="assets/js/components.js?v=20261202a"></script>
+<script src="assets/js/components.js?v=20261203a"></script>
 </body>
 </html>
