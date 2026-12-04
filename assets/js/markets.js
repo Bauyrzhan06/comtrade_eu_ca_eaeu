@@ -14,9 +14,9 @@
   var YEARS = [2025, 2024];   // порядок кнопок: 2025 слева
   var COMMON = window.COMMON, INDEX = window.INDEX || [];
   var H = COMMON.H, IND = COMMON.IND, SUB = COMMON.SUB, H4 = COMMON.H4;
-  var GROUPS = [['eu', 'Европейский союз', 'ЕС'], ['ca', 'Центральная Азия', 'ЦА'], ['eaeu', 'ЕАЭС', 'ЕАЭС']];
+  var GROUPS = [['ca', 'Центральная Азия', 'ЦА'], ['eu', 'Европейский союз', 'ЕС'], ['eaeu', 'ЕАЭС', 'ЕАЭС']];   // порядок: ЦА, ЕС, ЕАЭС
 
-  var state = { view: 'overview', cc: null, year: 2025, partner: 0, hs: null, filter: '', region: 'eu', inc: {} };
+  var state = { view: 'overview', cc: null, year: 2025, partner: 0, hs: null, filter: '', region: 'ca', inc: {} };
   /* Казахстан и Кыргызстан входят и в Центральную Азию, и в ЕАЭС. В каждом из этих регионов
      их можно включить или исключить галочкой (state.inc["регион|код"] === false — исключён).
      В строке «Все три региона» и в списке «Все рынки» каждая страна учитывается один раз. */
@@ -822,7 +822,7 @@
     frag.appendChild(el('p', { class: 'lead', text: h[1] }));
     frag.appendChild(el('p', { class: 'small', text: SUB[h[3]] + ' · ' + cap(IND[h[2]]) }));
     frag.appendChild(el('div', { class: 'toolbar' }, [yearSeg(),
-      el('span', { class: 'small', text: 'Регион: ' + regionName(state.region) + ' — переключите ЕС / ЦА / ЕАЭС слева' })]));
+      el('span', { class: 'small', text: 'Регион: ' + regionName(state.region) + ' — переключите ЦА / ЕС / ЕАЭС слева' })]));
 
     var hidx = H.indexOf(h), rows = [];
     var kzMap = kzSupply(h[0]);
