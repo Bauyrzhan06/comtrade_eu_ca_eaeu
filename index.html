@@ -11,8 +11,8 @@ if (/^#(overview|market|product)$/.test(location.hash)) location.replace('market
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
-<link rel="stylesheet" href="assets/css/base.css?v=20261204a">
-<link rel="stylesheet" href="assets/css/landing.css?v=20261204a">
+<link rel="stylesheet" href="assets/css/base.css?v=20261204e">
+<link rel="stylesheet" href="assets/css/landing.css?v=20261204e">
 </head>
 <body>
 
@@ -23,7 +23,10 @@ if (/^#(overview|market|product)$/.test(location.hash)) location.replace('market
   <section class="hero hero--center" aria-labelledby="h1">
     <h1 id="h1">Торговля <em>ЕС, Центральной Азии</em> и ЕАЭС</h1>
     <p class="hero__sub">Кто и что продаёт на рынки, куда растут поставки и какие товары в тренде: от страны до кода ТН ВЭД (6 знаков) в несколько кликов.</p>
-    <span class="hero__badge">UN Comtrade · данные 2023–2025</span>
+    <div class="hero__badges">
+      <span class="hero__badge">UN Comtrade · данные 2023–2025</span>
+      <span class="hero__badge">БНС РК · данные 2020–2025</span>
+    </div>
   </section>
 
   <div class="panel" role="list" aria-label="Коротко о данных">
@@ -36,7 +39,7 @@ if (/^#(overview|market|product)$/.test(location.hash)) location.replace('market
   <section class="block" aria-labelledby="h-sections">
     <div class="block__head">
       <h2 id="h-sections">Что можно изучить</h2>
-      <p>Четыре раздела, которые отвечают на разные вопросы о торговле.</p>
+      <a class="howto-btn" href="howto.html">Как пользоваться сайтом <i>→</i></a>
     </div>
     <div class="cards">
       <a class="tile" href="markets.html">
@@ -78,16 +81,10 @@ if (/^#(overview|market|product)$/.test(location.hash)) location.replace('market
     </div>
   </section>
 
-  <section class="block" aria-labelledby="h-how">
-    <a class="howto-link" href="howto.html">
-      <span><b id="h-how">Как пользоваться сайтом</b><span>Пошаговая инструкция: поиск товара, регионы, поставщики, справка в Word и выгрузка CSV.</span></span>
-      <i>→</i>
-    </a>
-  </section>
 
 </main>
 
 <div id="app-footer"></div>
-<script src="assets/js/components.js?v=20261204a"></script>
+<script src="assets/js/components.js?v=20261204e"></script>
 </body>
 </html>

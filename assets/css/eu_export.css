@@ -5,7 +5,7 @@
 .eux .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; align-items: start; }
 .eux .grid-2 .card { margin-bottom: 0; }
 .eux .sec-gap { height: 20px; }
-.eux td.rk { width: 36px; color: var(--muted); font-size: 13px; }
+.eux td.pos { width: 40px; text-align: center; color: var(--muted); font-size: 13px; }
 .eux tr.is-kz td { background: #fbf5ea; }
 .eux tr.is-kz td.name { font-weight: 700; }
 .eux tr.is-total td { font-weight: 700; background: #f7f6f2; }
@@ -18,3 +18,11 @@
 @media (max-width: 980px) { .eux .grid-2 { grid-template-columns: 1fr; } .eux .grid-2 .card { margin-bottom: 20px; } }
 .eux .pname { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-size: 14px; line-height: 1.4; }
 .eux .pname small { display: none; }
+/* Подробности товара: круговые диаграммы */
+.eu-pies { display: grid; grid-template-columns: 1fr; gap: 20px; margin-bottom: 16px; }
+.eu-pies.is-two { grid-template-columns: 1fr 1fr; }
+.eu-pie { background: #fff; border-radius: 14px; padding: 16px 18px; }
+.eu-pie__title { font-weight: 700; font-size: 14px; margin-bottom: 10px; }
+.eu-det-table { background: #fff; border-radius: 14px; }
+.eux .hs-detail > td { white-space: normal; }
+@media (max-width: 980px) { .eu-pies.is-two { grid-template-columns: 1fr; } }
