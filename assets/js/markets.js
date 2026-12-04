@@ -11,7 +11,7 @@
   'use strict';
 
   var U = Util, el = U.el;
-  var YEARS = [2024, 2025];
+  var YEARS = [2025, 2024];   // порядок кнопок: 2025 слева
   var COMMON = window.COMMON, INDEX = window.INDEX || [];
   var H = COMMON.H, IND = COMMON.IND, SUB = COMMON.SUB, H4 = COMMON.H4;
   var GROUPS = [['eu', 'Европейский союз', 'ЕС'], ['ca', 'Центральная Азия', 'ЦА'], ['eaeu', 'ЕАЭС', 'ЕАЭС']];
