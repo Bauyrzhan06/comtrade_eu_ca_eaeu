@@ -1,0 +1,21 @@
+/* positions.css — страница «Анализ товарных позиций» */
+.pos .view-title { margin: 4px 0 16px; }
+.pos-tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 24px; }
+.pos-tile { display: block; background: var(--white); border-radius: var(--r-lg); box-shadow: var(--shadow-sm); padding: 18px 20px; color: inherit; text-decoration: none; border-top: 4px solid var(--green); transition: transform .15s; }
+.pos-tile:hover { transform: translateY(-2px); }
+.pos-tile--B { border-top-color: #2563eb; }
+.pos-tile--V { border-top-color: #cca25e; }
+.pos-tile__head { display: flex; align-items: center; gap: 10px; font-size: 15px; }
+.pos-tile__num { font-size: 30px; font-weight: 800; margin: 10px 0 2px; color: var(--ink, #1a1a1a); }
+.pos-tile__note { color: var(--muted); font-size: 13px; }
+.pos-letter { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 8px; background: var(--green); color: #fff; font-weight: 800; font-size: 14px; margin-right: 10px; flex-shrink: 0; }
+.pos-tile__head .pos-letter { margin-right: 0; }
+.pos-tile--B .pos-letter, .pos-cat--B .pos-letter { background: #2563eb; }
+.pos-tile--V .pos-letter, .pos-cat--V .pos-letter { background: #cca25e; }
+.pos-cat { scroll-margin-top: 90px; }
+.pos-cat .card__title { display: flex; align-items: center; }
+.pos-cat .card__sub { max-width: 80ch; }
+.pos td.pot { background: #f3f9f5; }
+.pos td.lead { white-space: nowrap; }
+.pos a.code { font-weight: 600; }
+@media (max-width: 860px) { .pos-tiles { grid-template-columns: 1fr; } }

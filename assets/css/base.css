@@ -243,3 +243,10 @@ html,body{overflow-x:hidden}
 .rk-details { margin-top: 8px; }
 .rk-details summary { cursor: pointer; font-size: 13px; color: var(--green); font-weight: 600; padding: 6px 0; }
 .rk-swatch { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 8px; vertical-align: middle; }
+
+/* Подвал всегда прижат к низу окна, даже если на странице мало содержимого */
+body { min-height: 100vh; display: flex; flex-direction: column; }
+body > main { flex: 1 0 auto; width: 100%; }
+body > .site-footer { flex-shrink: 0; }
+/* Семь пунктов меню помещаются в одну строку */
+.nav a { padding: 10px 13px; white-space: nowrap; }

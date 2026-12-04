@@ -3,7 +3,7 @@
    На странице нужны два пустых блока:
      <div id="app-header" data-active="markets"></div>
      <div id="app-footer"></div>
-   data-active: index | markets | kazakhstan | kz_export | eu_export | howto
+   data-active: index | markets | kazakhstan | kz_export | eu_export | positions | howto
    Чтобы добавить пункт меню — допишите его в массив NAV.
    ============================================================ */
 (function () {
@@ -15,6 +15,7 @@
     ['kazakhstan', 'kazakhstan.html', 'Импорт КЗ'],
     ['eu_export',  'eu_export.html',  'Экспорт ЕС'],
     ['kz_export',  'kz_export.html',  'Экспорт КЗ'],
+    ['positions',  'positions.html',  'Анализ товарных позиций'],
     ['howto',      'howto.html',      'Инструкция']
   ];
 
@@ -37,7 +38,7 @@
   function footer() {
     return '' +
       '<footer class="site-footer"><div class="container site-footer__inner">' +
-        '<span>Источник данных: <b>UN Comtrade</b> · период 2023–2025</span>' +
+        '<span>Источники данных: <b>UN Comtrade</b> · 2023–2025, <b>БНС РК</b> · 2020–2025</span>' +
         '<nav aria-label="Разделы">' +
           NAV.map(function (n) { return '<a href="' + n[1] + '">' + n[2] + '</a>'; }).join('') +
         '</nav>' +
