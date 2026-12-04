@@ -1,0 +1,20 @@
+/* eu_export.css — страница «Экспорт ЕС» */
+.eux { margin-top: 24px; }
+.eux .toolbar { margin-top: 0; }
+.eux .kpi-row { margin: 0 0 20px; }
+.eux .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; align-items: start; }
+.eux .grid-2 .card { margin-bottom: 0; }
+.eux .sec-gap { height: 20px; }
+.eux td.rk { width: 36px; color: var(--muted); font-size: 13px; }
+.eux tr.is-kz td { background: #fbf5ea; }
+.eux tr.is-kz td.name { font-weight: 700; }
+.eux tr.is-total td { font-weight: 700; background: #f7f6f2; }
+.eux .tag-eu { display: inline-block; margin-left: 6px; padding: 1px 6px; border-radius: 6px; background: var(--chip); color: var(--muted); font-size: 11px; font-weight: 600; vertical-align: 1px; }
+.eux .pname { max-width: 46ch; }
+.eux .pname small { display: block; color: var(--muted); font-size: 12px; line-height: 1.35; }
+.eux .filter { padding: 9px 12px; border: 1px solid var(--line); border-radius: 10px; min-width: 220px; }
+.eux .card__head .tools { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.eux .note { margin: 0 0 20px; }
+@media (max-width: 980px) { .eux .grid-2 { grid-template-columns: 1fr; } .eux .grid-2 .card { margin-bottom: 20px; } }
+.eux .pname { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-size: 14px; line-height: 1.4; }
+.eux .pname small { display: none; }

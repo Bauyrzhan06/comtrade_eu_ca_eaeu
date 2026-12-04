@@ -4,15 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Холдинг «Байтерек» · Аналитика торговли ЕС, Центральной Азии и ЕАЭС</title>
-<meta name="description" content="Интерактивная аналитика торговли по странам, поставщикам и товарам ТН ВЭД (6 знаков). Данные UN Comtrade, 2024–2025.">
+<meta name="description" content="Интерактивная аналитика торговли по странам, поставщикам и товарам ТН ВЭД (6 знаков). Данные UN Comtrade, 2023–2025.">
 <link rel="icon" href="assets/img/favicon.png" type="image/png">
 <script>/* старые ссылки вида index.html#market вели на дашборд рынков — переносим туда */
 if (/^#(overview|market|product)$/.test(location.hash)) location.replace('markets.html' + location.hash);</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
-<link rel="stylesheet" href="assets/css/base.css?v=20261203a">
-<link rel="stylesheet" href="assets/css/landing.css?v=20261203a">
+<link rel="stylesheet" href="assets/css/base.css?v=20261204a">
+<link rel="stylesheet" href="assets/css/landing.css?v=20261204a">
 </head>
 <body>
 
@@ -23,14 +23,14 @@ if (/^#(overview|market|product)$/.test(location.hash)) location.replace('market
   <section class="hero hero--center" aria-labelledby="h1">
     <h1 id="h1">Торговля <em>ЕС, Центральной Азии</em> и ЕАЭС</h1>
     <p class="hero__sub">Кто и что продаёт на рынки, куда растут поставки и какие товары в тренде: от страны до кода ТН ВЭД (6 знаков) в несколько кликов.</p>
-    <span class="hero__badge">UN Comtrade · данные 2024–2025</span>
+    <span class="hero__badge">UN Comtrade · данные 2023–2025</span>
   </section>
 
   <div class="panel" role="list" aria-label="Коротко о данных">
     <div class="stat" role="listitem"><b>35</b><span>рынков в анализе</span></div>
     <div class="stat" role="listitem"><b>3</b><span>региона: ЕС, ЦА, ЕАЭС</span></div>
     <div class="stat" role="listitem"><b>ТН ВЭД</b><span>до 6 знаков по товарам</span></div>
-    <div class="stat" role="listitem"><b>2024–25</b><span>сравнение по годам</span></div>
+    <div class="stat" role="listitem"><b>2023–25</b><span>сравнение по годам</span></div>
   </div>
 
   <section class="block" aria-labelledby="h-sections">
@@ -48,15 +48,15 @@ if (/^#(overview|market|product)$/.test(location.hash)) location.replace('market
         <div class="tags"><span class="tag">Поставщики</span><span class="tag">Поиск по ТН ВЭД</span></div>
         <span class="tile__more">Открыть <i>→</i></span>
       </a>
-      <div class="tile tile--soon" aria-disabled="true">
+      <a class="tile" href="eu_export.html">
         <div class="tile__ico" aria-hidden="true">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 12h8M13 8l4 4-4 4"/></svg>
         </div>
         <h3>Экспорт ЕС</h3>
-        <p>Что продают на внешние рынки страны ЕС и куда идут их поставки.</p>
-        <div class="tags"><span class="tag">Рынки сбыта</span><span class="tag">Товары</span></div>
-        <span class="tile__more tile__more--soon">Скоро: данные загружаются</span>
-      </div>
+        <p>Что и куда продают 27 стран ЕС, сколько поставляют в Казахстан, Центральную Азию и ЕАЭС.</p>
+        <div class="tags"><span class="tag">Рынки сбыта</span><span class="tag">Поставки в КЗ</span></div>
+        <span class="tile__more">Открыть <i>→</i></span>
+      </a>
       <a class="tile" href="kazakhstan.html">
         <div class="tile__ico" aria-hidden="true">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v12M6 11l6 6 6-6M4 20h16"/></svg>
@@ -88,6 +88,6 @@ if (/^#(overview|market|product)$/.test(location.hash)) location.replace('market
 </main>
 
 <div id="app-footer"></div>
-<script src="assets/js/components.js?v=20261203a"></script>
+<script src="assets/js/components.js?v=20261204a"></script>
 </body>
 </html>

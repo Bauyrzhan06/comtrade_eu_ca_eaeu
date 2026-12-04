@@ -199,7 +199,7 @@
 
     var table = el('table', { class: 'table' });
     table.appendChild(el('thead', null, [el('tr', null, [
-      th('Рынок'), th('', 'bar-cell'), th('2024, млн $', 'num'), th('2025, млн $', 'num'), th('Δ', 'num'), th('Крупнейший поставщик'), th('Доля', 'num')
+      th('Рынок'), th('', 'bar-cell'), th('2023, млн $', 'num'), th('2024, млн $', 'num'), th('2025, млн $', 'num'), th('Δ 2025 к 2024', 'num'), th('Δ 2025 к 2023', 'num'), th('Крупнейший поставщик'), th('Доля', 'num')
     ])]));
     var tbody = el('tbody');
     rows.forEach(function (x) {
@@ -207,9 +207,11 @@
       tr.appendChild(td(el('b', { text: x.n }), 'name'));
       tr.lastChild.appendChild(x.m ? el('span', { class: 'small', text: ' · зеркальные данные' }) : document.createTextNode(''));
       tr.appendChild(td(el('i', { class: 'mini', style: 'width:' + Math.max(1, (x.v[y] || 0) / mx * 100) + '%' }), 'bar-cell'));
+      tr.appendChild(td(x.v[2] ? U.mln(x.v[2]) : '—', 'num'));
       tr.appendChild(td(x.v[0] ? U.mln(x.v[0]) : '—', 'num'));
       tr.appendChild(td(x.v[1] ? U.mln(x.v[1]) : '—', 'num'));
       tr.appendChild(td(U.deltaEl(x.v[0], x.v[1]), 'num'));
+      tr.appendChild(td(x.v[2] ? U.deltaEl(x.v[2], x.v[1]) : '—', 'num'));
       var tp = x.tp && x.tp[y];
       tr.appendChild(td(tp ? tp[0] : '—'));
       tr.appendChild(td(tp ? U.pct(tp[1]) : '—', 'num'));
@@ -250,6 +252,7 @@
     if (y > 0 && prevTotal > 0) {
       sentence += ', на ' + U.nf1.format(Math.abs(total / prevTotal - 1) * 100) + '% ' + (total >= prevTotal ? 'больше' : 'меньше') + ', чем в 2024';
     }
+    if (P[p][7] > 0) sentence += ' (в 2023 году — ' + U.money(P[p][7]) + ')';
     sentence += '.';
     if (p === 0) {
       var cnt = 0, big = null;
@@ -289,7 +292,7 @@
     ps = ps.slice(0, 10);
     var mxp = Math.max(1, ps.length ? P[ps[0]][1 + y] : 1);
     var t1 = el('table', { class: 'table' });
-    t1.appendChild(el('thead', null, [el('tr', null, [th('Страна'), th('', 'bar-cell'), th('2024, млн $', 'num'), th('2025, млн $', 'num'), th('Δ', 'num'), th('Доля', 'num')])]));
+    t1.appendChild(el('thead', null, [el('tr', null, [th('Страна'), th('', 'bar-cell'), th('2023, млн $', 'num'), th('2024, млн $', 'num'), th('2025, млн $', 'num'), th('Δ 2025 к 2024', 'num'), th('Доля', 'num')])]));
     var b1 = el('tbody');
     ps.forEach(function (k) {
       var tr = U.clickable(el('tr', { class: k === p ? 'is-sel' : null }), function () { state.partner = k; state.filter = ''; render(true); });
@@ -298,6 +301,7 @@
         el('i', { class: 'mini', style: 'width:' + Math.max(1, P[k][1 + y] / mxp * 100) + '%' }),
         y > 0 ? el('i', { class: 'mini prev', style: 'width:' + Math.max(1, P[k][1] / mxp * 100) + '%' }) : null
       ]), 'bar-cell'));
+      tr.appendChild(td(P[k][7] ? U.mln(P[k][7]) : '—', 'num'));
       tr.appendChild(td(P[k][1] ? U.mln(P[k][1]) : '—', 'num'));
       tr.appendChild(td(P[k][2] ? U.mln(P[k][2]) : '—', 'num'));
       tr.appendChild(td(U.deltaEl(P[k][1], P[k][2]), 'num'));
@@ -423,7 +427,7 @@
   function htMap(cc) {
     if (htMaps[cc]) return htMaps[cc];
     var m = {};
-    (window.HT[cc] || []).forEach(function (r) { m[r[0]] = [r[1], r[2], r[3] || 0, r[4] || 0]; });   // $24, $25, кг24, кг25
+    (window.HT[cc] || []).forEach(function (r) { m[r[0]] = [r[1], r[2], r[3] || 0, r[4] || 0, r[5] || 0, r[6] || 0]; });   // $24, $25, кг24, кг25, $23, кг23
     return (htMaps[cc] = m);
   }
 
@@ -438,7 +442,7 @@
     return m;
   }
   // цена за тонну считается только по строкам, где указан вес
-  function acc0() { return { usd: 0, pu: 0, kg: 0, n: 0, usd0: 0, usd1: 0, kg0: 0, kg1: 0, kz: 0, base: 0, members: 0 }; }
+  function acc0() { return { usd: 0, pu: 0, kg: 0, n: 0, usd0: 0, usd1: 0, usd23: 0, kg0: 0, kg1: 0, kz: 0, base: 0, members: 0 }; }
   function priced(a, usd, kg) { a.usd += usd; if (kg > 0) { a.pu += usd; a.kg += kg; } if (usd > 0) a.n++; return a; }
   function priceOf(a) { return a.kg > 0 ? a.pu / (a.kg / 1000) : 0; }
   function fmtPrice(v) { return v > 0 ? U.nf0.format(v) : '—'; }
@@ -454,7 +458,7 @@
       gs.forEach(function (g) {
         var a = out[g];
         priced(a, m[y], m[2 + y]);
-        a.usd0 += m[0]; a.usd1 += m[1]; a.kg0 += m[2]; a.kg1 += m[3];
+        a.usd0 += m[0]; a.usd1 += m[1]; a.usd23 += m[4] || 0; a.kg0 += m[2]; a.kg1 += m[3];
         if (x.c !== KZ_CODE) { a.base += m[y]; a.kz += Math.min(m[y], (kzMap[x.c] || [0, 0])[y]); }
       });
     });
@@ -464,13 +468,14 @@
   function regionTotalsCard(hidx, y, kzMap) {
     var R = regionAgg(hidx, y, kzMap);
     var t = el('table', { class: 'table' });
-    t.appendChild(el('thead', null, [el('tr', null, [th('Регион'), th('Ввозили ' + state.year + ' / стран', 'num'), th('2024, млн $', 'num'), th('2025, млн $', 'num'), th('Δ, $', 'num'),
+    t.appendChild(el('thead', null, [el('tr', null, [th('Регион'), th('Ввозили ' + state.year + ' / стран', 'num'), th('2023, млн $', 'num'), th('2024, млн $', 'num'), th('2025, млн $', 'num'), th('Δ, $', 'num'),
       th('2024, тонн', 'num'), th('2025, тонн', 'num'), th('Δ, тонн', 'num'), th('Цена импорта ' + state.year + ', $/т', 'num'), th('Доля Казахстана ' + state.year, 'num')])]));
     var b = el('tbody');
     GROUPS.concat([['all', 'Все три региона']]).forEach(function (g) {
       var a = R[g[0]], tr = el('tr', { class: g[0] === 'all' ? 'is-total' : (g[0] === state.region ? 'is-sel' : null) });
       tr.appendChild(td(g[1], 'name'));
       tr.appendChild(td(a.n + ' из ' + a.members, 'num'));
+      tr.appendChild(td(a.usd23 ? U.mln(a.usd23) : '—', 'num'));
       tr.appendChild(td(a.usd0 ? U.mln(a.usd0) : '—', 'num'));
       tr.appendChild(td(a.usd1 ? U.mln(a.usd1) : '—', 'num'));
       tr.appendChild(td(U.deltaEl(a.usd0, a.usd1), 'num'));
@@ -825,7 +830,7 @@
     markets().forEach(function (x) {
       if (!inReg(x, state.region)) return;
       var m = htMap(x.c)[hidx];
-      if (m && (m[0] > 0 || m[1] > 0)) rows.push({ x: x, v: m });
+      if (m && (m[0] > 0 || m[1] > 0 || m[4] > 0)) rows.push({ x: x, v: m });
     });
     rows.sort(function (a, b) { return b.v[y] - a.v[y]; });
     var mx = Math.max(1, rows.length ? rows[0].v[y] : 1);
@@ -835,7 +840,7 @@
       body = el('p', { class: 'empty', text: 'Этот код не встречается в импорте рынков региона «' + regionName(state.region) + '». Переключите регион слева.' });
     } else {
       var t = el('table', { class: 'table' });
-      t.appendChild(el('thead', null, [el('tr', null, [th('Рынок'), th('', 'bar-cell'), th('2024, млн $', 'num'), th('2025, млн $', 'num'), th('Δ, $', 'num'),
+      t.appendChild(el('thead', null, [el('tr', null, [th('Рынок'), th('', 'bar-cell'), th('2023, млн $', 'num'), th('2024, млн $', 'num'), th('2025, млн $', 'num'), th('Δ, $', 'num'),
         th('2024, тонн', 'num'), th('2025, тонн', 'num'), th('Δ, тонн', 'num'), th('Цена импорта ' + state.year + ', $/т', 'num')])]));
       var b = el('tbody');
       rows.forEach(function (r) {
@@ -845,6 +850,7 @@
         });
         tr.appendChild(td(r.x.n + (r.x.m ? ' · зеркально' : ''), 'name'));
         tr.appendChild(td(el('i', { class: 'mini', style: 'width:' + Math.max(1, r.v[y] / mx * 100) + '%' }), 'bar-cell'));
+        tr.appendChild(td(r.v[4] ? U.mln(r.v[4]) : '—', 'num'));
         tr.appendChild(td(r.v[0] ? U.mln(r.v[0]) : '—', 'num'));
         tr.appendChild(td(r.v[1] ? U.mln(r.v[1]) : '—', 'num'));
         tr.appendChild(td(U.deltaEl(r.v[0], r.v[1]), 'num'));
@@ -860,8 +866,8 @@
     var marketsCard = card('Какие рынки ввозят этот товар · ' + regionName(state.region), 'Импорт по каждому рынку региона. Цена импорта — средняя цена, по которой рынок ввозит товар (стоимость ввоза ÷ тонны, ' + state.year + '). Нажмите на строку, чтобы увидеть поставщиков.', body, !!rows.length);
     if (rows.length) {
       marketsCard.querySelector('.card__head').appendChild(csvButton('Скачать CSV', function () {
-        U.downloadCsv('hs' + h[0] + '_markets.csv', ['Рынок', '2024, $', '2025, $', '2024, кг', '2025, кг'],
-          rows.map(function (r) { return [r.x.n, r.v[0], r.v[1], r.v[2], r.v[3]]; }));
+        U.downloadCsv('hs' + h[0] + '_markets.csv', ['Рынок', '2023, $', '2024, $', '2025, $', '2023, кг', '2024, кг', '2025, кг'],
+          rows.map(function (r) { return [r.x.n, r.v[4], r.v[0], r.v[1], r.v[5], r.v[2], r.v[3]]; }));
       }));
     }
     frag.appendChild(marketsCard);
@@ -967,6 +973,10 @@
   if (!INDEX.length) {
     view.replaceChildren(el('p', { class: 'empty', text: 'Нет данных. Сначала запустите 3_build_site.py.' }));
   } else {
+    // ссылка вида markets.html?hs=100199 (например, со страницы «Экспорт ЕС») открывает товар сразу
+    var hsq = (location.search.match(/[?&]hs=(\d{6})/) || [])[1], hi = -1;
+    if (hsq) for (var k = 0; k < H.length; k++) if (H[k][0] === hsq) { hi = k; break; }
+    if (hi >= 0) { state.hs = hi; history.replaceState(null, '', location.pathname + '#product'); }
     fromHash();
   }
 })();
