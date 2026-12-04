@@ -133,3 +133,21 @@ main.container { max-width: 1520px; padding: 0 24px; }
 .btn--brief { display: inline-flex; align-items: center; gap: 10px; padding: 10px 18px 10px 10px; border: 0; border-radius: 12px; background: var(--green); color: #fff; font: inherit; font-weight: 700; font-size: 14px; cursor: pointer; box-shadow: 0 2px 8px rgba(0, 128, 61, .25); transition: background .15s, transform .15s; }
 .btn--brief:hover { background: #006b33; transform: translateY(-1px); }
 .btn--brief__ico { display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 7px; background: #fff; color: #2b579a; font-weight: 800; font-size: 14px; }
+
+/* Экран «Все рынки»: блоки регионов ЦА / ЕС / ЕАЭС, каждый со своим фоном */
+.view .table tr.grp-head td { font-weight: 700; color: #fff; border-bottom: 0; padding-top: 12px; padding-bottom: 12px; }
+.view .table tr.grp-head td .delta, .view .table tr.grp-head td [class*="pos"], .view .table tr.grp-head td [class*="neg"] { color: #fff; }
+.view .table tr.grp-head td.name { white-space: nowrap; }
+.view .table tr.grp-head .grp-n { font-weight: 500; opacity: .85; }
+.view .table tr.grp-head.grp-ca td   { background: #8a6a2f; }
+.view .table tr.grp-head.grp-eu td   { background: #00803d; }
+.view .table tr.grp-head.grp-eaeu td { background: #3d5a80; }
+.view .table tr.grp-row.grp-ca td   { background: #fbf5ea; }
+.view .table tr.grp-row.grp-eu td   { background: #eff7f2; }
+.view .table tr.grp-row.grp-eaeu td { background: #eef2f8; }
+.view .table tr.grp-row:hover td { filter: brightness(.97); }
+.view .table tr.grp-row.grp-ca td.name   { box-shadow: inset 4px 0 0 #cca25e; }
+.view .table tr.grp-row.grp-eu td.name   { box-shadow: inset 4px 0 0 #00803d; }
+.view .table tr.grp-row.grp-eaeu td.name { box-shadow: inset 4px 0 0 #3d5a80; }
+.view .table tr.grp-row.grp-ca .mini   { background: #cca25e; }
+.view .table tr.grp-row.grp-eaeu .mini { background: #3d5a80; }

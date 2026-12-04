@@ -47,6 +47,10 @@
   // рынки, которые учтены хотя бы в одном регионе (каждая страна один раз)
   function markets() { return INDEX.filter(function (x) { return regionsOf(x).length > 0; }); }
   function cap(s) { return s.charAt(0) + s.slice(1).toLowerCase(); }
+  function plural(n, one, few, many) {
+    var m10 = n % 10, m100 = n % 100;
+    return m10 === 1 && m100 !== 11 ? one : (m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14) ? few : many);
+  }
   /** Русское название товара (позиция HS4, как в Excel) и английское описание Comtrade */
   function ruName(h) { return H4[h[0].slice(0, 4)] || h[1]; }
   function nameCell(h) {
@@ -201,9 +205,29 @@
     table.appendChild(el('thead', null, [el('tr', null, [
       th('Рынок'), th('', 'bar-cell'), th('2023, млн $', 'num'), th('2024, млн $', 'num'), th('2025, млн $', 'num'), th('Δ 2025 к 2024', 'num'), th('Δ 2025 к 2023', 'num'), th('Крупнейший поставщик'), th('Доля', 'num')
     ])]));
+    // Таблица по регионам: ЦА, ЕС, ЕАЭС — каждый блоком со своей строкой-заголовком и фоном.
+    // Казахстан и Кыргызстан показываются и в ЦА, и в ЕАЭС (если не сняты галочкой слева).
     var tbody = el('tbody');
-    rows.forEach(function (x) {
-      var tr = U.clickable(el('tr'), function () { openMarket(x.c); });
+    GROUPS.forEach(function (gr) {
+      var gRows = rows.filter(function (x) { return inReg(x, gr[0]); });
+      if (!gRows.length) return;
+      var gmx = Math.max.apply(null, gRows.map(function (x) { return x.v[y] || 0; }).concat([1]));
+      var s = [0, 1, 2].map(function (k) { return gRows.reduce(function (a, x) { return a + (x.v[k] || 0); }, 0); });
+      var hr = el('tr', { class: 'grp-head grp-' + gr[0] });
+      hr.appendChild(td(el('span', null, [el('b', { text: gr[1] }), el('span', { class: 'grp-n', text: ' · ' + gRows.length + ' ' + plural(gRows.length, 'страна', 'страны', 'стран') })]), 'name'));
+      hr.lastChild.colSpan = 2;   // название региона занимает и колонку с полосой — в одну строку
+      hr.appendChild(td(s[2] ? U.mln(s[2]) : '—', 'num'));
+      hr.appendChild(td(s[0] ? U.mln(s[0]) : '—', 'num'));
+      hr.appendChild(td(s[1] ? U.mln(s[1]) : '—', 'num'));
+      hr.appendChild(td(U.deltaEl(s[0], s[1]), 'num'));
+      hr.appendChild(td(s[2] ? U.deltaEl(s[2], s[1]) : '—', 'num'));
+      hr.appendChild(td(''));
+      hr.appendChild(td('', 'num'));
+      tbody.appendChild(hr);
+      gRows.forEach(function (x) { tbody.appendChild(marketRow(x, gr[0], gmx)); });
+    });
+    function marketRow(x, g, mx) {
+      var tr = U.clickable(el('tr', { class: 'grp-row grp-' + g }), function () { openMarket(x.c); });
       tr.appendChild(td(el('b', { text: x.n }), 'name'));
       tr.lastChild.appendChild(x.m ? el('span', { class: 'small', text: ' · зеркальные данные' }) : document.createTextNode(''));
       tr.appendChild(td(el('i', { class: 'mini', style: 'width:' + Math.max(1, (x.v[y] || 0) / mx * 100) + '%' }), 'bar-cell'));
@@ -215,8 +239,8 @@
       var tp = x.tp && x.tp[y];
       tr.appendChild(td(tp ? tp[0] : '—'));
       tr.appendChild(td(tp ? U.pct(tp[1]) : '—', 'num'));
-      tbody.appendChild(tr);
-    });
+      return tr;
+    }
     table.appendChild(tbody);
 
     var head = el('div', null, [
