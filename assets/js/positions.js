@@ -83,6 +83,66 @@
         function (r) { return [r[1], r[2], r[3], r[4], (r[5] * 100).toFixed(1)]; }]
   };
 
+  /* ---------- Поставщики товара на рынок (по клику на строку) ----------
+     Данные: data/c_<код рынка>.js (тот же файл, что и в «Рынках»):
+     S[индекс товара] = [[партнёр, $24, $25, кг24, кг25, место24, место25]] — 10 крупнейших поставщиков и Казахстан */
+  var PAL = ['#00803d', '#003318', '#2563eb', '#7c3aed', '#0891b2', '#d97706', '#65a30d', '#b4915a'];
+  var GOLD = '#cca25e', REST = '#e3e0db';
+  var mkt = {}, openKey = null;
+  function ensureMarket(c) {
+    if (!mkt[c]) mkt[c] = loadScript('data/c_' + c + '.js').then(function () { return window.DATA[c]; });
+    return mkt[c];
+  }
+  function toggleDetail(tr, r, D) {
+    var key = D.c + r[0], old = document.getElementById('posDetail');
+    if (old) old.remove();
+    root.querySelectorAll('tr.is-sel').forEach(function (x) { x.classList.remove('is-sel'); });
+    if (openKey === key) { openKey = null; return; }
+    openKey = key;
+    tr.classList.add('is-sel');
+    var cell = el('td', { colspan: String(tr.children.length) }, [el('p', { class: 'small', text: 'Загрузка поставщиков…' })]);
+    tr.after(el('tr', { id: 'posDetail', class: 'hs-detail' }, [cell]));
+    ensureMarket(D.c).then(function (M) {
+      if (openKey !== key || !document.getElementById('posDetail')) return;
+      var h = H[r[0]], hidx = h ? h.i : -1, total = r[2];
+      var all = (hidx >= 0 && M.S[hidx]) || [];
+      var list = all.filter(function (s) { return s[2] > 0; }).sort(function (a, b) { return b[2] - a[2]; });
+      if (!list.length || !total) { cell.replaceChildren(el('p', { class: 'small', text: 'Нет данных о поставщиках за 2025 год.' })); return; }
+      var isKz = function (s) { return M.P[s[0]][0] === 'Казахстан'; };
+      var kz = list.filter(isKz)[0], rivals = list.filter(function (s) { return !isKz(s); });
+      var sh = function (v) { return Math.round(v / total * 1000) / 10; };
+      var items = rivals.slice(0, kz ? 7 : 8).map(function (s, i) { return { name: M.P[s[0]][0], value: sh(s[2]), color: PAL[i] }; });
+      if (kz) items.push({ name: 'Казахстан', value: sh(kz[2]), color: GOLD, highlight: true });
+      var used = items.reduce(function (a, b) { return a + b.value; }, 0);
+      if (used < 99.9) items.push({ name: 'Прочие', value: Math.round((100 - used) * 10) / 10, color: REST });
+
+      var shown = rivals.slice(0, 10);
+      if (kz) shown = shown.concat([kz]).sort(function (a, b) { return b[2] - a[2]; });
+      var mx = sh(shown[0][2]) || 1;
+      var t = el('table', { class: 'table' });
+      t.appendChild(el('thead', null, [el('tr', null, [th('Место', 'num'), th('Страна'), th('2024, млн $', 'num'), th('2025, млн $', 'num'), th('Δ', 'num'), th('Доля 2025')])]));
+      var b = el('tbody');
+      shown.forEach(function (s) {
+        var p = sh(s[2]), k = isKz(s);
+        var bar = el('div', { class: 'bar' }, [el('div', { class: 'bar__track' }, [el('div', { class: 'bar__fill', style: 'width:' + Math.max(1, Math.min(p / mx * 100, 100)) + '%' })]),
+          el('span', { class: 'bar__val', text: U.nf1.format(p) + '%' })]);
+        b.appendChild(el('tr', { class: k ? 'kz-row' : null }, [td(s[6] ? String(s[6]) : '—', 'num'), td(k ? el('b', { text: 'Казахстан' }) : M.P[s[0]][0]),
+          td(mln(s[1]), 'num'), td(el('b', { text: mln(s[2]) }), 'num'), td(U.deltaEl(s[1], s[2]), 'num'), td(bar)]));
+      });
+      t.appendChild(b);
+      var canvas = el('canvas', { id: 'chartPos' }), legend = el('ul', { class: 'legend', id: 'legendPos' });
+      cell.replaceChildren(
+        el('div', { class: 'hs-detail__head' }, [el('b', { text: 'Кто поставляет HS ' + r[0] + ' на рынок ' + D.gen + ', 2025' }),
+          el('span', { class: 'small', text: 'Импорт товара: ' + mln(total) + ' млн $ · данные страны-импортёра (UN Comtrade)' + (kz ? ' · Казахстан — золотым' : '') })]),
+        el('div', { class: 'hs-detail__grid' }, [
+          el('div', null, [el('div', { class: 'chart-split' }, [el('div', { class: 'chart-wrap' }, [canvas]), legend]),
+            el('a', { class: 'btn btn--outline btn--sm', style: 'margin-top:16px', href: 'markets.html?hs=' + r[0], text: 'Открыть товар в «Рынках» →' })]),
+          el('div', { class: 'card__body--flush' }, [t])
+        ]));
+      Charts.doughnut('chartPos', 'legendPos', items, { cutout: '62%' });
+    }).catch(function (e) { cell.replaceChildren(el('p', { class: 'small', text: e.message })); });
+  }
+
   function matches(code, q) {
     if (!q) return true;
     if (code.indexOf(q) === 0) return true;
@@ -99,17 +159,20 @@
       var list = q ? all.filter(function (r) { return matches(r[0], q); }) : all;
       var rows = list.slice(0, TOP);
       var t = el('table', { class: 'table' });
-      t.appendChild(el('thead', null, [el('tr', null, [th('#'), th('Код'), th('Товар')].concat(cols.map(function (x) { return th(x[0], x[1]); })))]));
+      t.appendChild(el('thead', null, [el('tr', null, [th('#'), th('Код HS6'), th('Товар'), th('Подотрасль')].concat(cols.map(function (x) { return th(x[0], x[1]); })))]));
       var b = el('tbody');
       rows.forEach(function (r, i) {
-        var tr = el('tr');
-        tr.appendChild(td(String(i + 1), 'pos'));
-        tr.appendChild(td(el('a', { class: 'code', href: 'markets.html?hs=' + r[0], title: 'Открыть товар в разделе «Рынки»', text: r[0] })));
-        tr.appendChild(td(pname(r[0])));
+        var tr = el('tr', { class: 'is-click', tabindex: '0', title: 'Показать поставщиков' });
+        tr.appendChild(td(String(i + 1), 'small'));
+        tr.appendChild(td(el('span', { class: 'code', text: r[0] })));
+        tr.appendChild(td(pname(r[0]), 'cell-name'));
+        tr.appendChild(td(subName(r[0]), 'cell-sub'));
         cols.forEach(function (x) { tr.appendChild(td(x[2](r), x[1])); });
+        tr.addEventListener('click', function () { toggleDetail(tr, r, D); });
+        tr.addEventListener('keydown', function (e) { if (e.key === 'Enter') toggleDetail(tr, r, D); });
         b.appendChild(tr);
       });
-      if (!rows.length) b.appendChild(el('tr', null, [el('td', { colspan: String(3 + cols.length), class: 'empty', text: all.length ? 'Ничего не найдено.' : 'В этой категории нет товаров.' })]));
+      if (!rows.length) b.appendChild(el('tr', null, [el('td', { colspan: String(4 + cols.length), class: 'empty', text: all.length ? 'Ничего не найдено.' : 'В этой категории нет товаров.' })]));
       t.appendChild(b);
       body.replaceChildren(t);
       count.textContent = c.text + ' Показано ' + rows.length + ' из ' + list.length + (q ? ' найденных' : '') + '; полный список — в CSV.';
@@ -177,7 +240,7 @@
   }
 
   Promise.all([loadScript('data/pos/index.js'), loadScript('data/common.js').then(function () {
-    (window.COMMON.H || []).forEach(function (h) { H[h[0]] = h; });
+    (window.COMMON.H || []).forEach(function (h, i) { h.i = i; H[h[0]] = h; });
     H4 = window.COMMON.H4 || {}; SUB = window.COMMON.SUB || [];
   })]).then(function () {
     var want = new URLSearchParams(location.search).get('c');

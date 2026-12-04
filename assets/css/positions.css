@@ -19,3 +19,9 @@
 .pos td.lead { white-space: nowrap; }
 .pos a.code { font-weight: 600; }
 @media (max-width: 860px) { .pos-tiles { grid-template-columns: 1fr; } }
+/* таблицы в стиле «Импорта КЗ»: заголовки и названия переносятся, чтобы таблица помещалась в ширину */
+.pos-cat .table thead th { white-space: normal; vertical-align: bottom; line-height: 1.3; }
+.pos .pos-cat .cell-name { min-width: 200px; white-space: normal; }
+.pos .pos-cat .cell-name .pname { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; white-space: normal; max-width: 320px; font-size: 13.5px; line-height: 1.4; }
+.pos .pos-cat .cell-sub { white-space: normal; min-width: 110px; max-width: 170px; }
+.pos-cat .hs-detail .table thead th { white-space: nowrap; }

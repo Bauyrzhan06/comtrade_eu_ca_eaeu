@@ -194,16 +194,61 @@
       '<th class="num">2024, млн $</th><th class="num">2025, млн $</th><th class="num">Δ</th><th>Доля ' + y + '</th></tr></thead><tbody>' + body + '</tbody></table></div></div>';
   }
 
-  /** Список товаров (на экране страны), строки кликабельны */
-  function goodsTable(list, cols, y) {
+  function subOf(h) { var n = D().N[h] || []; return n[3] || industryOf(h); }
+  function barCell(sh, max) {
+    return '<div class="bar"><div class="bar__track"><div class="bar__fill" style="width:' + Math.max(1, Math.min(sh / (max || 1) * 100, 100)) + '%"></div></div>' +
+      '<span class="bar__val">' + pctTxt(sh) + '</span></div>';
+  }
+
+  /** Список товаров (на экране страны) в стиле «Импорта КЗ»: #, код, товар, подотрасль, цифры.
+      Нажатие на строку раскрывает под ней круговую диаграмму поставщиков. kind: 'A' | 'B' */
+  function goodsTable(list, cols, y, kind) {
     var k = yi(y);
-    var head = cols.map(function (c) { return '<th' + (c[2] ? ' class="num"' : '') + '>' + c[0] + '</th>'; }).join('');
-    var body = list.map(function (r) {
-      return '<tr class="is-click" tabindex="0" data-hs="' + r[0] + '"><td><b>' + r[0] + '</b></td><td>' + esc(cut(nameOf(r[0]), 90)) +
-        '<div class="small">' + esc(industryOf(r[0])) + '</div></td>' +
-        cols.slice(2).map(function (c) { return '<td class="num">' + c[1](r, k) + '</td>'; }).join('') + '</tr>';
+    var head = '<th>#</th><th>Код HS6</th><th>Товар</th><th>Подотрасль</th>' +
+      cols.map(function (c) { return '<th' + (c[2] ? ' class="num"' : '') + '>' + c[0] + '</th>'; }).join('');
+    var body = list.map(function (r, i) {
+      return '<tr class="is-click" tabindex="0" data-hs="' + r[0] + '" data-kind="' + kind + '" title="Показать поставщиков"><td class="small">' + (i + 1) + '</td>' +
+        '<td><span class="code">' + r[0] + '</span></td>' +
+        '<td class="cell-name">' + esc(cut(nameOf(r[0]), 110)) + '</td>' +
+        '<td class="cell-sub">' + esc(subOf(r[0])) + '</td>' +
+        cols.map(function (c) { return '<td' + (c[2] ? ' class="num"' : '') + '>' + c[1](r, k) + '</td>'; }).join('') + '</tr>';
     }).join('');
-    return '<div class="card"><div class="card__body card__body--flush"><table class="table"><thead><tr>' + head + '</tr></thead><tbody>' + body + '</tbody></table></div></div>';
+    return '<div class="card"><div class="card__body card__body--flush"><table class="table table--goods"><thead><tr>' + head + '</tr></thead><tbody>' + body + '</tbody></table></div></div>';
+  }
+
+  /** Раскрывающаяся строка: круговая диаграмма и таблица поставщиков товара + переход к полному анализу */
+  var openHs = null;
+  function toggleDetail(tr) {
+    var d = D(), y = yr(), k = yi(y), h = tr.getAttribute('data-hs'), kind = tr.getAttribute('data-kind');
+    var key = kind + h, old = document.getElementById('hsDetail');
+    if (old) old.remove();
+    $('view').querySelectorAll('tr.is-sel').forEach(function (r) { r.classList.remove('is-sel'); });
+    if (openHs === key) { openHs = null; return; }
+    openHs = key;
+    tr.classList.add('is-sel');
+    var r = findRow(kind === 'A' ? d.A : d.B, h);
+    var rivals = rivalsOf(kind === 'A' ? r[7] : r[6], k);
+    var total = kind === 'A' ? r[3 + k] : r[1 + k];
+    // доли поставщиков — по данным страны-импортёра, поэтому и Казахстан берём из её данных (если они есть)
+    var imp = kind === 'A' && r[8] && (r[8][0] > 0 || r[8][1] > 0);
+    var kz = kind === 'A' ? { name: 'Казахстан', v24: imp ? r[8][0] : r[1], v25: imp ? r[8][1] : r[2], isKZ: true } : null;
+    var all = kz ? rivals.concat([kz]).sort(function (a, b) { return k ? b.v25 - a.v25 : b.v24 - a.v24; }) : rivals;
+    if (kz && k && r[6] > all.indexOf(kz) + 1) kz.rank = r[6];
+    var row = document.createElement('tr');
+    row.id = 'hsDetail';
+    row.className = 'hs-detail';
+    row.innerHTML = '<td colspan="' + tr.children.length + '">' +
+      '<div class="hs-detail__head"><b>Кто поставляет HS ' + h + ' на рынок ' + esc(d.gen || d.n) + ', ' + y + '</b>' +
+        '<span class="small">Импорт товара: ' + mln(total) + ' · данные страны-импортёра (UN Comtrade)' +
+          (kz ? (imp ? '' : ', Казахстан — по статистике РК') + ' · Казахстан — золотым' : ' · Казахстан сюда не поставляет') + '</span></div>' +
+      '<div class="hs-detail__grid">' +
+        '<div><div class="chart-split"><div class="chart-wrap"><canvas id="chartHs"></canvas></div><ul class="legend" id="legendHs"></ul></div>' +
+          '<button type="button" class="btn btn--outline btn--sm" id="hsOpen" style="margin-top:16px">Подробный анализ и справка →</button></div>' +
+        supplierTable(all, total, y) +
+      '</div></td>';
+    tr.after(row);
+    Charts.doughnut('chartHs', 'legendHs', doughnutItems(rivals, total, k, PAL, kz), { cutout: '62%' });
+    $('hsOpen').addEventListener('click', function () { selectGood(h); });
   }
 
   /* ---------- Экран страны (до выбора товара) ---------- */
@@ -214,6 +259,7 @@
     var topB = d.B.slice().sort(function (a, b) { return b[1 + k] - a[1 + k]; }).slice(0, 15);
 
     var kzi = d.kzImp ? d.kzImp[k] : 0;
+    var maxA = topA.reduce(function (m, r) { return Math.max(m, share(r[1 + k], r[3 + k])); }, 0) || 1;
     $('view').innerHTML = mirrorNote(d) + srcNote(d) +
       '<div class="kpi-row">' +
         kpi('Импорт страны (' + y + ')', U.money(tot)) +
@@ -222,22 +268,23 @@
         kpi('Доля Казахстана в импорте страны', pctTxt(share(kz, tot)), d.kzPos ? 'место КЗ среди ' + d.nPartners + ' поставщиков: ' + d.kzPos + ' (2025)' : '') +
         kpi('Товаров HS6 от КЗ', String(d.A.length), 'потенциал входа: ' + d.B.length + ' кодов') +
       '</div>' +
-      secTitle('Что Казахстан поставляет: КЗ → ' + esc(d.n), 'Топ-15 кодов HS6 по поставкам КЗ, ' + y + ' · нажмите на строку, чтобы открыть анализ. Полный список — в поле «Товар HS6» выше.') +
-      (topA.length ? goodsTable(topA, [['HS6'], ['Товар'],
+      secTitle('Что Казахстан поставляет: КЗ → ' + esc(d.n), 'Топ-15 кодов HS6 по поставкам КЗ, ' + y + ' · нажмите на строку, чтобы увидеть поставщиков и перейти к анализу. Полный список — в поле «Товар HS6» выше.') +
+      (topA.length ? goodsTable(topA, [
         ['КЗ 2024, млн $', function (r) { return U.mln(r[1]); }, 1],
         ['КЗ 2025, млн $', function (r) { return '<strong>' + U.mln(r[2]) + '</strong>'; }, 1],
         ['Δ', function (r) { var s = delta(r[1], r[2]); return '<span class="' + signCls(s) + '">' + s + '</span>'; }, 1],
-        ['Доля Казахстана ' + y, function (r, k) { return pctTxt(share(r[1 + k], r[3 + k])); }, 1],
-        ['По данным страны ' + y + ', млн $', function (r, k) { return '<span class="small">' + U.mln(impOf(r, k)) + '</span>'; }, 1]], y)
+        ['По данным страны ' + y + ', млн $', function (r, k) { return '<span class="small">' + U.mln(impOf(r, k)) + '</span>'; }, 1],
+        ['Доля КЗ ' + y, function (r, k) { return barCell(share(r[1 + k], r[3 + k]), maxA); }]], y, 'A')
         : '<p class="empty">Казахстан не поставляет товары в эту страну ни по статистике РК, ни по данным самой страны.</p>') +
-      secTitle('Потенциал входа', 'Крупнейшие товары в импорте ' + esc(d.gen || d.n) + ', которые Казахстан туда не поставляет, но экспортирует в другие страны') +
-      goodsTable(topB, [['HS6'], ['Товар'],
+      secTitle('Потенциал входа', 'Крупнейшие товары в импорте ' + esc(d.gen || d.n) + ', которые Казахстан туда не поставляет, но экспортирует в другие страны · нажмите на строку, чтобы увидеть поставщиков') +
+      goodsTable(topB, [
         ['Импорт страны ' + y + ', млн $', function (r, k) { return '<strong>' + U.mln(r[1 + k]) + '</strong>'; }, 1],
         ['Экспорт КЗ в мир ' + y + ', млн $', function (r, k) { return U.mln(r[3 + k]); }, 1],
-        ['Поставщиков', function (r) { return String(r[5]); }, 1]], y);
+        ['Поставщиков', function (r) { return String(r[5]); }, 1]], y, 'B');
 
+    openHs = null;
     $('view').querySelectorAll('tr[data-hs]').forEach(function (tr) {
-      var go = function () { selectGood(tr.getAttribute('data-hs')); };
+      var go = function () { toggleDetail(tr); };
       tr.addEventListener('click', go);
       tr.addEventListener('keydown', function (e) { if (e.key === 'Enter') go(); });
     });
