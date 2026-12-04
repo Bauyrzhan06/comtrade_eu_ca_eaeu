@@ -13,7 +13,16 @@
   var H = {}, H4 = {}, SUB = [];
   var TOP = 20;
   var GROUPS = [['ca', 'Центральная Азия'], ['eu', 'Европейский союз'], ['eaeu', 'ЕАЭС']];
-  var state = { c: null, f: { A: '', B: '', V: '' } };
+  var state = { c: null, f: { A: '', B: '', V: '' }, t: '' };
+  /* уровень передела (РЭЦ-2): R — сырьё; L, M, H — низкий, средний, высокий передел; O — прочие несырьевые */
+  var LVL_NAME = { R: 'Сырьё (необработанный)', L: 'Низкий передел', M: 'Средний передел', H: 'Высокий передел', O: 'Прочие несырьевые' };
+  var TYPES = [['', 'Все товары'], ['R', 'Необработанные (сырьё)'], ['P', 'Обработанные — все'], ['L', 'Обработанные: низкий передел'], ['M', 'Обработанные: средний передел'], ['H', 'Обработанные: высокий передел']];
+  function lvlOf(code) { return (window.POS_LVL || {})[code] || 'O'; }
+  function typeOk(code) {
+    var t = state.t, l = lvlOf(code);
+    return !t || (t === 'P' ? l !== 'R' : l === t);
+  }
+  function byType(list) { return state.t ? list.filter(function (r) { return typeOk(r[0]); }) : list; }
 
   var CAT = {
     A: { letter: 'А', title: 'Рост действующих поставок', icon: '↗',
@@ -150,7 +159,7 @@
   }
 
   function catCard(D, k) {
-    var c = CAT[k], all = D[k], cols = COLS[k];
+    var c = CAT[k], all = byType(D[k]), cols = COLS[k];
     var input = el('input', { class: 'filter', type: 'search', placeholder: 'Код или название…', value: state.f[k], 'aria-label': 'Поиск в категории ' + c.letter });
     var body = el('div');
     var count = el('div', { class: 'card__sub' });
@@ -180,9 +189,9 @@
     input.addEventListener('input', function () { state.f[k] = input.value; draw(); });
     draw();
     var btn = el('button', { class: 'btn btn--outline btn--sm', type: 'button', text: 'Скачать CSV (все ' + all.length + ')', onclick: function () {
-      var head = ['Категория', 'Код ТН ВЭД', 'Товар (4 знака)', 'Товар (6 знаков, англ.)', 'Подотрасль'].concat(CSV[k][0]);
-      U.downloadCsv('pozicii_' + c.letter + '_' + D.c + '.csv', head, all.map(function (r) {
-        return [c.letter, r[0], ruName(r[0]), enName(r[0]), subName(r[0])].concat(CSV[k][1](r));
+      var head = ['Категория', 'Код ТН ВЭД', 'Товар (4 знака)', 'Товар (6 знаков, англ.)', 'Подотрасль', 'Уровень передела'].concat(CSV[k][0]);
+      U.downloadCsv('pozicii_' + c.letter + '_' + D.c + (state.t ? '_' + state.t : '') + '.csv', head, all.map(function (r) {
+        return [c.letter, r[0], ruName(r[0]), enName(r[0]), subName(r[0]), LVL_NAME[lvlOf(r[0])]].concat(CSV[k][1](r));
       }));
     } });
     return el('section', { class: 'card pos-cat pos-cat--' + k, id: 'cat-' + k }, [
@@ -194,14 +203,17 @@
     ]);
   }
 
+  function posWord(n) { var a = n % 10, b = n % 100; return a === 1 && b !== 11 ? 'товарная позиция' : a >= 2 && a <= 4 && (b < 12 || b > 14) ? 'товарные позиции' : 'товарных позиций'; }
   function tiles(D, I) {
-    var sums = I ? I.sum : [0, 0, 0], cnt = [D.A.length, D.B.length, D.V.length];
+    var A = byType(D.A), B = byType(D.B), V = byType(D.V);
+    var sum = function (l, i) { return l.reduce(function (a, r) { return a + r[i]; }, 0); };
+    var sums = [sum(A, 9), sum(B, 8), sum(V, 2)], cnt = [A.length, B.length, V.length];
     var notes = ['потенциал роста', 'потенциал', 'импорт рынка'];
     return el('div', { class: 'pos-tiles' }, ['A', 'B', 'V'].map(function (k, i) {
       return el('a', { class: 'pos-tile pos-tile--' + k, href: '#cat-' + k }, [
         el('div', { class: 'pos-tile__head' }, [el('span', { class: 'pos-letter', text: CAT[k].letter }), el('b', { text: CAT[k].title })]),
         el('div', { class: 'pos-tile__num', text: U.nf0.format(cnt[i]) }),
-        el('div', { class: 'pos-tile__note', text: 'товарных позиций · ' + notes[i] + ' ' + U.money(sums[i]) })
+        el('div', { class: 'pos-tile__note', text: posWord(cnt[i]) + ' · ' + notes[i] + ' ' + U.money(sums[i]) })
       ]);
     }));
   }
@@ -209,6 +221,7 @@
   function render() {
     var D = window.POS && window.POS[state.c];
     var I = window.POS_INDEX.filter(function (x) { return x.c === state.c; })[0];
+    openKey = null;
     var sel = el('select', { 'aria-label': 'Рынок', onchange: function () { choose(this.value); } });
     GROUPS.forEach(function (g) {
       var og = el('optgroup', { label: g[1] });
@@ -218,7 +231,9 @@
       if (og.children.length) sel.appendChild(og);
     });
     var frag = document.createDocumentFragment();
-    frag.appendChild(el('div', { class: 'toolbar' }, [el('label', null, ['Рынок', sel])]));
+    var tsel = el('select', { 'aria-label': 'Тип товара', onchange: function () { state.t = this.value; render(); } });
+    TYPES.forEach(function (t) { tsel.appendChild(el('option', { value: t[0], selected: t[0] === state.t, text: t[1] })); });
+    frag.appendChild(el('div', { class: 'toolbar' }, [el('label', null, ['Рынок', sel]), el('label', null, ['Тип товара', tsel])]));
     if (!D) { frag.appendChild(el('p', { class: 'empty', text: 'Загрузка…' })); root.replaceChildren(frag); return; }
     frag.appendChild(el('h2', { class: 'view-title', text: 'Товарные позиции Казахстана на рынке ' + D.gen }));
     if (D.m) frag.appendChild(el('p', { class: 'note', text: D.n + ' не публикует детальные данные об импорте: импорт оценён по экспорту стран-партнёров в ' + D.n.replace(/ия$/, 'ию') + ' (зеркальные данные).' }));
@@ -239,7 +254,7 @@
       .catch(function (e) { root.replaceChildren(el('p', { class: 'empty', text: e.message })); });
   }
 
-  Promise.all([loadScript('data/pos/index.js'), loadScript('data/common.js').then(function () {
+  Promise.all([loadScript('data/pos/index.js'), loadScript('data/pos/lvl.js'), loadScript('data/common.js').then(function () {
     (window.COMMON.H || []).forEach(function (h, i) { h.i = i; H[h[0]] = h; });
     H4 = window.COMMON.H4 || {}; SUB = window.COMMON.SUB || [];
   })]).then(function () {
