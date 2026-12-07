@@ -32,3 +32,8 @@
   .hw-grid, .hw-terms { grid-template-columns: 1fr; }
   .hw { padding: 20px; }
 }
+
+/* Кнопки «Открыть / Скачать PDF» */
+.hw__pdf { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 16px; }
+.hw .hw__pdf a.btn--primary { color: #fff; }
+.hw .hw__pdf a.btn--outline { color: var(--green); }
