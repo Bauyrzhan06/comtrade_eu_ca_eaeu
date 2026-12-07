@@ -1,16 +1,15 @@
 /* ============================================================
    kz_export.js — страница «Экспорт Казахстана» (kz_export.html)
-   Данные (создаёт 4_build_kz_export.py, HS6, 2024–2025):
-     поставки Казахстана — национальная статистика РК (СВОД 2020–2025);
-     импорт стран и конкуренты — UN Comtrade (данные стран-импортёров);
-     A[i][8] = [КЗ 2024, КЗ 2025] по данным самой страны-импортёра — для сравнения.
+   Данные (создаёт 4_build_kz_export.py, HS6, 2020–2025; ряды из 6 чисел, индекс 0 = 2020 … 5 = 2025):
+     поставки Казахстана — национальная статистика РК (БНС, СВОД 2020–2025);
+     импорт стран и конкуренты — UN Comtrade (данные стран-импортёров); годы с данными — d.cy.
      data/kzx/index.js      список стран            → window.KZX_INDEX
      data/kzx/c_<код>.js    данные одной страны     → window.KZX[код]
-       A — товары HS6, которые КЗ поставляет в страну:
-           [hs6, кз24, кз25, импорт24, импорт25, поставщиков25, место КЗ 2025, [[страна, v24, v25] …]]
+       A — товары HS6, которые КЗ поставлял в страну:
+           [hs6, кз[6], импорт[6], поставщиков[6], место КЗ[6], [[страна, v×6] …], кз по данным импортёра[6]]
        B — товары, которые страна ввозит, а КЗ туда не поставляет,
            но экспортирует в мир (потенциал входа):
-           [hs6, импорт24, импорт25, кзМир24, кзМир25, поставщиков25, [[страна, v24, v25] …]]
+           [hs6, импорт[6], кзМир[6], поставщиков[6], [[страна, v×6] …]]
        N — названия: hs6 → [HS4 рус., Comtrade англ., промышленность, подотрасль]
    Суммы в файлах — в долларах США.
    ============================================================ */
@@ -31,8 +30,13 @@
   var state = { country: '', good: '', filter: '' };
   var loaded = {};
   function $(id) { return document.getElementById(id); }
+  var YRS = [2020, 2021, 2022, 2023, 2024, 2025];
   function yr() { return +$('yearSelect').value; }
-  function yi(y) { return y === 2024 ? 0 : 1; }
+  function yi(y) { return y - 2020; }
+  function hasC(d, k) { return (d.cy || []).indexOf(YRS[k]) >= 0; }   // есть ли импорт страны (UN Comtrade) за год
+  /** изменение к предыдущему году: [текст, класс] или null для 2020 */
+  function chg(a, k) { if (!k) return null; var s = delta(a[k - 1], a[k]); return [s + ' к ' + YRS[k - 1], signCls(s)]; }
+  var NOC = 'нет данных UN Comtrade';
   function D() { return window.KZX && window.KZX[state.country]; }
   function info(c) { return INDEX.filter(function (x) { return x.c === c; })[0]; }
   function stdText(c) { return STD_TEXT[EAEU[c] ? 'eaeu' : (info(c) || {}).g || 'eu']; }
@@ -40,11 +44,12 @@
   /* ---------- Форматирование ---------- */
   function mln(v) { return U.mln(v) + ' млн $'; }
   function share(part, total) { return total > 0 ? Math.min(100, Math.round(part / total * 1000) / 10) : 0; }
-  function impOf(r, k) { return r[8] ? r[8][k] : 0; }   // КЗ по данным страны-импортёра
+  function impOf(r, k) { return r[6] ? r[6][k] : 0; }   // КЗ по данным страны-импортёра
   function srcNote(d) {
-    return '<p class="note" style="margin-bottom:20px">Поставки Казахстана — по <b>национальной статистике РК</b> (экспорт КЗ, СВОД 2020–2025). ' +
+    return '<p class="note" style="margin-bottom:20px">Поставки Казахстана — по <b>национальной статистике РК</b> (БНС РК, 2020–2025). ' +
       'Импорт страны и конкуренты — UN Comtrade, данные самой страны. Цифры двух источников могут расходиться: у стран разный учёт страны назначения, цен и сроков ' +
-      '(например, нефть КЗ в статистике РК часто записана на страну покупателя, а не на страну, куда её ввезли).</p>';
+      '(например, нефть КЗ в статистике РК часто записана на страну покупателя, а не на страну, куда её ввезли).' +
+      (d.cy && d.cy.length < YRS.length ? ' Импорт страны в UN Comtrade есть за ' + d.cy.join(', ') + '; за остальные годы показаны только поставки Казахстана.' : '') + '</p>';
   }
   function pctTxt(x) { return U.nf1.format(x) + '%'; }
   function delta(a, b) {
@@ -111,9 +116,9 @@
     };
     var html = '<option value="">' + (a.length || b.length ? '— Выберите товар HS6 —' : '— Ничего не найдено —') + '</option>';
     if (a.length) html += '<optgroup label="КЗ → ' + esc(d.n) + ': поставляет ' + a.length + ' кодов HS6">' +
-      a.map(function (r) { return opt(r[0], r[1 + y], 'КЗ'); }).join('') + '</optgroup>';
+      a.map(function (r) { return opt(r[0], r[1][y], 'КЗ'); }).join('') + '</optgroup>';
     if (b.length) html += '<optgroup label="Потенциал входа: КЗ экспортирует в мир, но не в эту страну (' + b.length + ')">' +
-      b.map(function (r) { return opt(r[0], r[1 + y], 'импорт'); }).join('') + '</optgroup>';
+      b.map(function (r) { return opt(r[0], r[1][y], 'импорт'); }).join('') + '</optgroup>';
     $('goodSelect').innerHTML = html;
     $('goodSelect').disabled = false;
     $('goodFilter').disabled = false;
@@ -177,21 +182,21 @@
     return d.m ? '<p class="note" style="margin-bottom:20px">' + esc(d.n) + ' не публикует детальную статистику в UN Comtrade — импорт показан <b>зеркально</b>, по данным стран-экспортёров (для Казахстана — по его собственной отчётности об экспорте).</p>' : '';
   }
 
-  /** rows: [{name, v24, v25, isKZ}] → таблица поставщиков с долями от total */
+  /** rows: [{name, v: [6 лет], isKZ}] → таблица поставщиков с долями от total (год y и предыдущий) */
   function supplierTable(rows, total, y) {
-    var k = yi(y);
-    var max = rows.reduce(function (m, s) { return Math.max(m, share(k ? s.v25 : s.v24, total)); }, 0) || 1;
+    var k = yi(y), pk = k && hasC(D(), k - 1) ? 1 : 0;   // предыдущий год — только если за него есть данные Comtrade
+    var max = rows.reduce(function (m, s) { return Math.max(m, share(s.v[k], total)); }, 0) || 1;
     var body = rows.map(function (s, i) {
-      var v = k ? s.v25 : s.v24, sh = share(v, total), dl = delta(s.v24, s.v25);
+      var v = s.v[k], sh = share(v, total), dl = pk ? delta(s.v[k - 1], v) : '';
       var name = s.isKZ ? '<strong>Казахстан</strong>' : esc(s.name);
       return '<tr' + (s.isKZ ? ' class="kz-row"' : '') + '><td><span class="rank ' + (s.rank ? '' : (RANK[i] || '')) + '">' + (s.rank || i + 1) + '</span></td>' +
-        '<td>' + name + '</td><td class="num">' + U.mln(s.v24) + '</td><td class="num"><strong>' + U.mln(s.v25) + '</strong></td>' +
-        '<td class="num ' + signCls(dl) + '">' + dl + '</td>' +
+        '<td>' + name + '</td>' + (pk ? '<td class="num">' + U.mln(s.v[k - 1]) + '</td>' : '') + '<td class="num"><strong>' + U.mln(v) + '</strong></td>' +
+        (pk ? '<td class="num ' + signCls(dl) + '">' + dl + '</td>' : '') +
         '<td><div class="bar"><div class="bar__track"><div class="bar__fill" style="width:' + Math.min(sh / max * 100, 100) + '%"></div></div>' +
         '<span class="bar__val">' + pctTxt(sh) + '</span></div></td></tr>';
     }).join('');
     return '<div class="card"><div class="card__body card__body--flush"><table class="table"><thead><tr><th>#</th><th>Страна</th>' +
-      '<th class="num">2024, млн $</th><th class="num">2025, млн $</th><th class="num">Δ</th><th>Доля ' + y + '</th></tr></thead><tbody>' + body + '</tbody></table></div></div>';
+      (pk ? '<th class="num">' + (y - 1) + ', млн $</th>' : '') + '<th class="num">' + y + ', млн $</th>' + (pk ? '<th class="num">Δ</th>' : '') + '<th>Доля ' + y + '</th></tr></thead><tbody>' + body + '</tbody></table></div></div>';
   }
 
   function subOf(h) { var n = D().N[h] || []; return n[3] || industryOf(h); }
@@ -227,16 +232,23 @@
     openHs = key;
     tr.classList.add('is-sel');
     var r = findRow(kind === 'A' ? d.A : d.B, h);
-    var rivals = rivalsOf(kind === 'A' ? r[7] : r[6], k);
-    var total = kind === 'A' ? r[3 + k] : r[1 + k];
-    // доли поставщиков — по данным страны-импортёра, поэтому и Казахстан берём из её данных (если они есть)
-    var imp = kind === 'A' && r[8] && (r[8][0] > 0 || r[8][1] > 0);
-    var kz = kind === 'A' ? { name: 'Казахстан', v24: imp ? r[8][0] : r[1], v25: imp ? r[8][1] : r[2], isKZ: true } : null;
-    var all = kz ? rivals.concat([kz]).sort(function (a, b) { return k ? b.v25 - a.v25 : b.v24 - a.v24; }) : rivals;
-    if (kz && k && r[6] > all.indexOf(kz) + 1) kz.rank = r[6];
     var row = document.createElement('tr');
     row.id = 'hsDetail';
     row.className = 'hs-detail';
+    if (!hasC(d, k)) {
+      row.innerHTML = '<td colspan="' + tr.children.length + '"><p class="empty">Импорта ' + esc(d.gen || d.n) + ' за ' + y + ' год нет в UN Comtrade — поставщиков показать нельзя. Выберите год ' + d.cy.join(', ') + '.</p>' +
+        '<button type="button" class="btn btn--outline btn--sm" id="hsOpen">Подробный анализ и справка →</button></td>';
+      tr.after(row);
+      $('hsOpen').addEventListener('click', function () { selectGood(h); });
+      return;
+    }
+    var rivals = rivalsOf(kind === 'A' ? r[5] : r[4], k);
+    var total = r[kind === 'A' ? 2 : 1][k];
+    // доли поставщиков — по данным страны-импортёра, поэтому и Казахстан берём из её данных (если они есть)
+    var imp = kind === 'A' && r[6] && r[6].some(function (v) { return v > 0; });
+    var kz = kind === 'A' ? { name: 'Казахстан', v: imp ? r[6] : r[1], isKZ: true } : null;
+    var all = kz ? rivals.concat([kz]).sort(function (a, b) { return b.v[k] - a.v[k]; }) : rivals;
+    if (kz && r[4][k] > all.indexOf(kz) + 1) kz.rank = r[4][k];
     row.innerHTML = '<td colspan="' + tr.children.length + '">' +
       '<div class="hs-detail__head"><b>Кто поставляет HS ' + h + ' на рынок ' + esc(d.gen || d.n) + ', ' + y + '</b>' +
         '<span class="small">Импорт товара: ' + mln(total) + ' · данные страны-импортёра (UN Comtrade)' +
@@ -254,33 +266,37 @@
   /* ---------- Экран страны (до выбора товара) ---------- */
   function renderCountry() {
     var d = D(), y = yr(), k = yi(y);
-    var tot = d.tot[k], kz = d.kz[k], dl = delta(d.kz[0], d.kz[1]);
-    var topA = d.A.slice().sort(function (a, b) { return Math.max(b[1 + k], impOf(b, k)) - Math.max(a[1 + k], impOf(a, k)); }).slice(0, 15);
-    var topB = d.B.slice().sort(function (a, b) { return b[1 + k] - a[1 + k]; }).slice(0, 15);
+    var tot = d.tot[k], kz = d.kz[k], dl = chg(d.kz, k), hc = hasC(d, k);
+    var topA = d.A.slice().sort(function (a, b) { return Math.max(b[1][k], impOf(b, k)) - Math.max(a[1][k], impOf(a, k)); })
+      .filter(function (r) { return Math.max(r[1][k], impOf(r, k)) > 0; }).slice(0, 15);
+    var topB = d.B.slice().sort(function (a, b) { return b[1][k] - a[1][k]; }).slice(0, 15);
 
     var kzi = d.kzImp ? d.kzImp[k] : 0;
-    var maxA = topA.reduce(function (m, r) { return Math.max(m, share(r[1 + k], r[3 + k])); }, 0) || 1;
+    var nA = d.A.filter(function (r) { return r[1][k] > 0 || impOf(r, k) > 0; }).length;
+    var maxA = topA.reduce(function (m, r) { return Math.max(m, share(r[1][k], r[2][k])); }, 0) || 1;
+    var colsA = [];
+    if (k) colsA.push(['КЗ ' + (y - 1) + ', млн $', function (r, k) { return U.mln(r[1][k - 1]); }, 1]);
+    colsA.push(['КЗ ' + y + ', млн $', function (r, k) { return '<strong>' + U.mln(r[1][k]) + '</strong>'; }, 1]);
+    if (k) colsA.push(['Δ', function (r, k) { var s = delta(r[1][k - 1], r[1][k]); return '<span class="' + signCls(s) + '">' + s + '</span>'; }, 1]);
+    if (hc) colsA.push(['По данным страны ' + y + ', млн $', function (r, k) { return '<span class="small">' + U.mln(impOf(r, k)) + '</span>'; }, 1],
+      ['Доля КЗ ' + y, function (r, k) { return barCell(share(r[1][k], r[2][k]), maxA); }]);
     $('view').innerHTML = mirrorNote(d) + srcNote(d) +
       '<div class="kpi-row">' +
-        kpi('Импорт страны (' + y + ')', U.money(tot)) +
+        kpi('Импорт страны (' + y + ')', hc ? U.money(tot) : '—', hc ? '' : NOC) +
         kpi('Поставки КЗ → ' + esc(d.n) + ' (' + y + ')', U.money(kz),
-          (y === 2025 ? dl + ' к 2024 · ' : '') + 'по данным ' + (d.gen || d.n) + ': ' + U.money(kzi), y === 2025 ? signCls(dl) : '') +
-        kpi('Доля Казахстана в импорте страны', pctTxt(share(kz, tot)), d.kzPos ? 'место КЗ среди ' + d.nPartners + ' поставщиков: ' + d.kzPos + ' (2025)' : '') +
-        kpi('Товаров HS6 от КЗ', String(d.A.length), 'потенциал входа: ' + d.B.length + ' кодов') +
+          (dl ? dl[0] + ' · ' : '') + (hc ? 'по данным ' + (d.gen || d.n) + ': ' + U.money(kzi) : 'БНС РК'), dl ? dl[1] : '') +
+        kpi('Доля Казахстана в импорте страны', hc ? pctTxt(share(kz, tot)) : '—',
+          !hc ? NOC : d.kzPos[k] ? 'место КЗ среди ' + d.nPartners[k] + ' поставщиков: ' + d.kzPos[k] + ' (' + y + ')' : '') +
+        kpi('Товаров HS6 от КЗ (' + y + ')', String(nA), 'потенциал входа: ' + d.B.length + ' кодов') +
       '</div>' +
       secTitle('Что Казахстан поставляет: КЗ → ' + esc(d.n), 'Топ-15 кодов HS6 по поставкам КЗ, ' + y + ' · нажмите на строку, чтобы увидеть поставщиков и перейти к анализу. Полный список — в поле «Товар HS6» выше.') +
-      (topA.length ? goodsTable(topA, [
-        ['КЗ 2024, млн $', function (r) { return U.mln(r[1]); }, 1],
-        ['КЗ 2025, млн $', function (r) { return '<strong>' + U.mln(r[2]) + '</strong>'; }, 1],
-        ['Δ', function (r) { var s = delta(r[1], r[2]); return '<span class="' + signCls(s) + '">' + s + '</span>'; }, 1],
-        ['По данным страны ' + y + ', млн $', function (r, k) { return '<span class="small">' + U.mln(impOf(r, k)) + '</span>'; }, 1],
-        ['Доля КЗ ' + y, function (r, k) { return barCell(share(r[1 + k], r[3 + k]), maxA); }]], y, 'A')
-        : '<p class="empty">Казахстан не поставляет товары в эту страну ни по статистике РК, ни по данным самой страны.</p>') +
-      secTitle('Потенциал входа', 'Крупнейшие товары в импорте ' + esc(d.gen || d.n) + ', которые Казахстан туда не поставляет, но экспортирует в другие страны · нажмите на строку, чтобы увидеть поставщиков') +
+      (topA.length ? goodsTable(topA, colsA, y, 'A')
+        : '<p class="empty">В ' + y + ' году Казахстан не поставлял товары в эту страну ни по статистике РК, ни по данным самой страны.</p>') +
+      secTitle('Потенциал входа', 'Крупнейшие товары в импорте ' + esc(d.gen || d.n) + ' (2025), которые Казахстан туда не поставляет, но экспортирует в другие страны · нажмите на строку, чтобы увидеть поставщиков') +
       goodsTable(topB, [
-        ['Импорт страны ' + y + ', млн $', function (r, k) { return '<strong>' + U.mln(r[1 + k]) + '</strong>'; }, 1],
-        ['Экспорт КЗ в мир ' + y + ', млн $', function (r, k) { return U.mln(r[3 + k]); }, 1],
-        ['Поставщиков', function (r) { return String(r[5]); }, 1]], y, 'B');
+        ['Импорт страны ' + y + ', млн $', function (r, k) { return hc ? '<strong>' + U.mln(r[1][k]) + '</strong>' : '<span class="small">—</span>'; }, 1],
+        ['Экспорт КЗ в мир ' + y + ', млн $', function (r, k) { return U.mln(r[2][k]); }, 1],
+        ['Поставщиков ' + y, function (r, k) { return hc ? String(r[3][k]) : '—'; }, 1]], y, 'B');
 
     openHs = null;
     $('view').querySelectorAll('tr[data-hs]').forEach(function (tr) {
@@ -301,87 +317,99 @@
 
   function doughnutItems(rows, total, k, colors, kzRow) {
     var top = rows.slice(0, kzRow ? 5 : 6).map(function (s, i) {
-      return { name: s.name, value: share(k ? s.v25 : s.v24, total), color: colors[i] };
+      return { name: s.name, value: share(s.v[k], total), color: colors[i] };
     });
-    if (kzRow) top.push({ name: 'Казахстан', value: share(k ? kzRow.v25 : kzRow.v24, total), color: GOLD, highlight: true });
+    if (kzRow) top.push({ name: 'Казахстан', value: share(kzRow.v[k], total), color: GOLD, highlight: true });
     var used = top.reduce(function (a, b) { return a + b.value; }, 0);
     top.push({ name: 'Прочие', value: Math.max(0, Math.round((100 - used) * 10) / 10), color: REST });
     return top;
   }
 
   function rivalsOf(list, k) {
-    return list.map(function (s) { return { name: s[0], v24: s[1], v25: s[2] }; })
-      .sort(function (a, b) { return k ? b.v25 - a.v25 : b.v24 - a.v24; });
+    return list.map(function (s) { return { name: s[0], v: s.slice(1) }; })
+      .filter(function (s) { return s.v[k] > 0 || (k && hasC(D(), k - 1) && s.v[k - 1] > 0); })
+      .sort(function (a, b) { return b.v[k] - a.v[k]; }).slice(0, 8);
   }
 
   /* Кейс 1: КЗ уже поставляет */
   function renderCase1(d, r, y) {
-    var h = r[0], k = yi(y);
-    var kz = { name: 'Казахстан', v24: r[1], v25: r[2], isKZ: true };
-    var total = r[3 + k], kzV = r[1 + k], kzSh = share(kzV, total), dl = delta(r[1], r[2]);
-    var kzI = impOf(r, k), diff = Math.abs(kzV - kzI) > 0.2 * Math.max(kzV, kzI) && Math.max(kzV, kzI) > 1e5;
-    var rivals = rivalsOf(r[7], k);
-    var all = rivals.concat([kz]).sort(function (a, b) { return k ? b.v25 - a.v25 : b.v24 - a.v24; });
+    var h = r[0], k = yi(y), hc = hasC(d, k);
+    var kz = { name: 'Казахстан', v: r[1], isKZ: true };
+    var total = r[2][k], kzV = r[1][k], kzSh = share(kzV, total), dl = chg(r[1], k), dt = chg(r[2], k);
+    var kzI = impOf(r, k), diff = hc && Math.abs(kzV - kzI) > 0.2 * Math.max(kzV, kzI) && Math.max(kzV, kzI) > 1e5;
+    var rivals = rivalsOf(r[5], k);
+    var all = rivals.concat([kz]).sort(function (a, b) { return b.v[k] - a.v[k]; });
     // если КЗ ниже топ-8 конкурентов — показываем его настоящее место
-    if (k && r[6] > all.indexOf(kz) + 1) kz.rank = r[6];
+    if (r[4][k] > all.indexOf(kz) + 1) kz.rank = r[4][k];
     var top3 = rivals.slice(0, 3).map(function (s) { return s.name; }).join(', ');
     var low = kzSh < 5;
     var std = stdText(d.c);
+    var first = r[1].findIndex(function (v) { return v > 0; });
+    var noc = '<p class="empty">Импорта ' + esc(d.gen || d.n) + ' за ' + y + ' год нет в UN Comtrade (есть за ' + d.cy.join(', ') + '): доли и конкурентов показать нельзя.</p>';
 
     $('view').innerHTML = mirrorNote(d) + srcNote(d) +
       goodHeader(d, h, '<span class="badge badge--green">КЗ поставляет</span>') +
       '<div class="kpi-row">' +
-        kpi('Импорт товара страной (' + y + ')', mln(total), y === 2025 ? delta(r[3], r[4]) + ' к 2024' : '', y === 2025 ? signCls(delta(r[3], r[4])) : '') +
-        kpi('Поставки КЗ (' + y + ', статистика РК)', mln(kzV), (y === 2025 ? dl + ' к 2024 · ' : '') + 'по данным страны: ' + mln(kzI), y === 2025 ? signCls(dl) : '') +
-        kpi('Доля Казахстана в импорте товара', pctTxt(kzSh)) +
-        kpi('Место КЗ среди поставщиков', r[6] ? r[6] + ' из ' + r[5] : '—', 'по 2025 году') +
+        kpi('Импорт товара страной (' + y + ')', hc ? mln(total) : '—', hc ? (dt && hasC(d, k - 1) ? dt[0] : '') : NOC, hc && dt && hasC(d, k - 1) ? dt[1] : '') +
+        kpi('Поставки КЗ (' + y + ', статистика РК)', mln(kzV), (dl ? dl[0] : '') + (hc ? (dl ? ' · ' : '') + 'по данным страны: ' + mln(kzI) : ''), dl ? dl[1] : '') +
+        kpi('Доля Казахстана в импорте товара', hc ? pctTxt(kzSh) : '—', hc ? '' : NOC) +
+        kpi('Место КЗ среди поставщиков', hc && r[4][k] ? r[4][k] + ' из ' + (r[3][k] + 1) : '—', hc ? 'в ' + y + ' году' : NOC) +
       '</div>' +
       '<div class="grid-2">' +
         '<div class="card"><div class="card__head"><div><div class="card__title">Доли поставщиков</div><div class="card__sub">Импорт ' + esc(d.gen || d.n) + ' по HS ' + h + ', ' + y + '</div></div></div>' +
-          '<div class="card__body"><div class="chart-split"><div class="chart-wrap"><canvas id="ch1"></canvas></div><ul class="legend" id="leg1"></ul></div></div></div>' +
-        '<div class="card"><div class="card__head"><div><div class="card__title">Поставки КЗ</div><div class="card__sub">КЗ → ' + esc(d.n) + ', HS ' + h + ', млн $</div></div></div>' +
+          '<div class="card__body">' + (hc ? '<div class="chart-split"><div class="chart-wrap"><canvas id="ch1"></canvas></div><ul class="legend" id="leg1"></ul></div>' : noc) + '</div></div>' +
+        '<div class="card"><div class="card__head"><div><div class="card__title">Поставки КЗ по годам</div><div class="card__sub">КЗ → ' + esc(d.n) + ', HS ' + h + ', млн $ · БНС РК, 2020–2025</div></div></div>' +
           '<div class="card__body"><div class="chart-wrap chart-wrap--bar"><canvas id="ch2"></canvas></div></div></div>' +
       '</div>' +
-      secTitle('Страны-поставщики', 'Топ-' + rivals.length + ' конкурентов и Казахстан · доли от импорта товара в ' + y + ' году') +
-      supplierTable(all, total, y) +
+      secTitle('Страны-поставщики', hc ? 'Топ-' + rivals.length + ' конкурентов и Казахстан · доли от импорта товара в ' + y + ' году' : '') +
+      (hc ? supplierTable(all, total, y) : noc) +
       secTitle('Аналитическая справка') +
-      '<div class="brief"><div class="brief__title">' + esc(d.n) + ' · HS ' + h + '</div>' +
+      '<div class="brief"><div class="brief__title">' + esc(d.n) + ' · HS ' + h + ' · ' + y + '</div>' +
         '<div class="brief__body">' +
-          '<p>Импорт ' + esc(d.gen || d.n) + ' по товару «' + esc(cut(nameOf(h), 120)) + '» (HS ' + h + ') в ' + y + ' году — <strong>' + mln(total) + '</strong>' +
-            (top3 ? '. Крупнейшие поставщики, кроме Казахстана: <strong>' + esc(top3) + '</strong>.' : '.') + '</p>' +
-          '<p>Казахстан поставил <strong>' + mln(kzV) + '</strong> — это <strong>' + pctTxt(kzSh) + '</strong> импорта товара' +
-            (r[6] ? '; в 2025 году КЗ на <strong>' + r[6] + '-м месте</strong> среди ' + r[5] + ' поставщиков' : '') + '. Изменение 2025 к 2024: <strong>' + dl + '</strong> (статистика РК).</p>' +
+          (hc ? '<p>Импорт ' + esc(d.gen || d.n) + ' по товару «' + esc(cut(nameOf(h), 120)) + '» (HS ' + h + ') в ' + y + ' году — <strong>' + mln(total) + '</strong>' +
+            (top3 ? '. Крупнейшие поставщики, кроме Казахстана: <strong>' + esc(top3) + '</strong>.' : '.') + '</p>' : '') +
+          '<p>Казахстан поставил в ' + y + ' году <strong>' + mln(kzV) + '</strong>' + (hc ? ' — это <strong>' + pctTxt(kzSh) + '</strong> импорта товара' +
+            (r[4][k] ? '; КЗ на <strong>' + r[4][k] + '-м месте</strong> среди ' + (r[3][k] + 1) + ' поставщиков' : '') : '') +
+            (dl ? '. Изменение ' + y + ' к ' + (y - 1) + ': <strong>' + delta(r[1][k - 1], kzV) + '</strong> (статистика РК)' : '') + '.' +
+            (first >= 0 ? ' Поставки по статистике РК есть с ' + YRS[first] + ' года.' : '') + '</p>' +
           (diff ? '<p>По данным самой страны-импортёра поставки из Казахстана в ' + y + ' году — <strong>' + mln(kzI) + '</strong>. ' +
             (kzV > 0 ? 'Расхождение источников объясняется разным учётом страны назначения, цен и сроков поставки.' :
               'В статистике РК поставок в эту страну нет: вероятно, товар учтён в РК под другой страной назначения (страной покупателя или транзита).') + '</p>' : '') +
-          '<p>Импорт товара без поставок КЗ (ёмкость для роста) в 2025 году: <strong>' + mln(Math.max(0, r[4] - Math.max(r[2], impOf(r, 1)))) + '</strong>.</p>' +
+          '<p>Импорт товара без поставок КЗ (ёмкость для роста) в 2025 году: <strong>' + mln(Math.max(0, r[2][5] - Math.max(r[1][5], impOf(r, 5)))) + '</strong>.</p>' +
         '</div>' +
         '<div class="brief__rec"><div class="brief__rec-label">Возможные шаги (общие рекомендации)</div><div class="brief__rec-text">' +
           (low ? '(1) Подтвердить соответствие ' + std + ' · (2) Развивать логистику (Транскаспийский маршрут) · (3) Искать местных дистрибьюторов и СП · (4) Участвовать в отраслевых выставках страны-импортёра'
                : '(1) Диверсифицировать покупателей в стране · (2) Увеличить долю продукции с высокой добавленной стоимостью · (3) Заключать долгосрочные контракты · (4) Поддерживать соответствие стандартам качества') +
         '</div></div></div>';
 
-    Charts.doughnut('ch1', 'leg1', doughnutItems(rivals, total, k, PAL, kz));
-    Charts.bar('ch2', ['2024', '2025'], [r[1], r[2]].map(function (v) { return Math.round(v / 1e5) / 10; }), ['rgba(0,128,61,.25)', '#00803d'], ' млн $');
+    if (hc) Charts.doughnut('ch1', 'leg1', doughnutItems(rivals, total, k, PAL, kz));
+    Charts.bar('ch2', YRS.map(String), r[1].map(function (v) { return Math.round(v / 1e5) / 10; }),
+      YRS.map(function (yy) { return yy === y ? '#00803d' : 'rgba(0,128,61,.25)'; }), ' млн $');
   }
 
   /* Кейс 2: потенциал входа */
   function renderCase2(d, r, y) {
-    var h = r[0], k = yi(y);
-    var total = r[1 + k], world = r[3 + k];
-    var rivals = rivalsOf(r[6], k);
+    var h = r[0], k = yi(y), hc = hasC(d, k);
+    var total = r[1][k], world = r[2][k], dt = chg(r[1], k);
+    var rivals = rivalsOf(r[4], k);
     var lead = rivals[0];
     var pot = [0.01, 0.03, 0.05].map(function (p) { return Math.round(total * p / 1e5) / 10; });
     var top4 = rivals.slice(0, 4).map(function (s) { return s.name; }).join(', ');
     var std = stdText(d.c);
+    if (!hc) {
+      $('view').innerHTML = mirrorNote(d) + goodHeader(d, h, '<span class="badge badge--gold">Потенциал входа</span>') +
+        '<div class="kpi-row">' + kpi('Импорт товара страной (' + y + ')', '—', NOC) + kpi('Экспорт КЗ в мир (' + y + ')', mln(world), 'в эту страну не поставляет (2025)') + '</div>' +
+        '<p class="empty">Импорта ' + esc(d.gen || d.n) + ' за ' + y + ' год нет в UN Comtrade — выберите год ' + d.cy.join(', ') + ', чтобы увидеть поставщиков и оценку потенциала.</p>';
+      return;
+    }
 
     $('view').innerHTML = mirrorNote(d) +
       goodHeader(d, h, '<span class="badge badge--gold">Потенциал входа</span>') +
       '<div class="kpi-row">' +
-        kpi('Импорт товара страной (' + y + ')', mln(total), y === 2025 ? delta(r[1], r[2]) + ' к 2024' : '', y === 2025 ? signCls(delta(r[1], r[2])) : '') +
+        kpi('Импорт товара страной (' + y + ')', mln(total), dt && hasC(d, k - 1) ? dt[0] : '', dt && hasC(d, k - 1) ? dt[1] : '') +
         kpi('Экспорт КЗ в мир (' + y + ')', mln(world), 'в эту страну не поставляет') +
-        kpi('Главный поставщик', lead ? esc(lead.name) : '—', lead ? 'доля ' + pctTxt(share(k ? lead.v25 : lead.v24, total)) : '') +
-        kpi('Поставщиков в 2025', String(r[5])) +
+        kpi('Главный поставщик', lead ? esc(lead.name) : '—', lead ? 'доля ' + pctTxt(share(lead.v[k], total)) : '') +
+        kpi('Поставщиков в ' + y, String(r[3][k])) +
       '</div>' +
       '<div class="grid-2">' +
         '<div class="card"><div class="card__head"><div><div class="card__title">Текущие поставщики</div><div class="card__sub">Импорт ' + esc(d.gen || d.n) + ' по HS ' + h + ', ' + y + ' · КЗ отсутствует</div></div></div>' +
@@ -438,7 +466,7 @@
       // кто и что покупает
       var body = U.el('div', { class: 'card__body card__body--flush' });
       var seg = U.el('div', { class: 'rk-seg' });
-      ['2024', '2025'].forEach(function (yy) {
+      Object.keys(O.buy).sort().forEach(function (yy) {
         seg.appendChild(U.el('button', { type: 'button', text: yy, 'aria-pressed': String(yy === ovYear), onclick: function () { ovYear = yy; drawBuy(); } }));
       });
       var c2 = U.el('section', { class: 'card' }, [
@@ -473,6 +501,7 @@
   }
 
   /* ---------- Запуск ---------- */
+  $('yearSelect').innerHTML = YRS.slice().reverse().map(function (y) { return '<option value="' + y + '">' + y + '</option>'; }).join('');
   renderOverview();
   buildCountrySelect();
   $('countrySelect').addEventListener('change', onCountryChange);
