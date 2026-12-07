@@ -12,10 +12,10 @@
   var NAV = [
     ['index',      'index.html',      'Главная'],
     ['markets',    'markets.html',    'Импорт ЕС, ЕАЭС&nbsp;и&nbsp;ЦА'],
-    ['kazakhstan', 'kazakhstan.html', 'Импорт&nbsp;КЗ'],
     ['eu_export',  'eu_export.html',  'Экспорт ЕС, ЕАЭС&nbsp;и&nbsp;ЦА'],
-    ['kz_export',  'kz_export.html',  'Экспорт&nbsp;КЗ'],
-    ['positions',  'positions.html',  'Анализ товарных позиций'],
+    ['kz_export',  'kz_export.html',  'Экспорт Казахстана'],
+    ['kazakhstan', 'kazakhstan.html', 'Импорт Казахстана'],
+    ['positions',  'positions.html',  'Анализ товарных позиций в&nbsp;рамках экспорта'],
     ['howto',      'howto.html',      'Инструкция']
   ];
 
