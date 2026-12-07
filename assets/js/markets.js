@@ -664,11 +664,11 @@
     var Hh0 = window.KZS && KZS.h && KZS.h[code], WP = is23 ? (Hh0 ? Hh0[0][2] || 0 : 0) : kzW(code, 0)[0], WN = is23 ? wy : kzW(code, 1)[0];
     var dW = WP && WN ? (WN / WP - 1) : null, dLbl = is23 ? '% 2023 к 2022' : '% 2025 к 2024';
     box.appendChild(el('div', { class: 'kpi-row', style: 'margin-top:0' }, [
-      kpi('Экспорт КЗ в мир, ' + yr, wy ? U.mln(wy) + ' млн $' : '—',
+      kpi('Экспорт Казахстана в мир, ' + yr, wy ? U.mln(wy) + ' млн $' : '—',
         (wk ? tons(wk) + ' т · ' : '') + (dW === null ? (WP || WN ? '' : 'нет экспорта') : (dW >= 0 ? '+' : '') + U.nf1.format(dW * 100) + dLbl),
         dW === null ? '' : (dW >= 0 ? 'pos' : 'neg')),
-      kpi('Поставки КЗ на рынки ЕС, ЦА, ЕАЭС', sup.usd ? U.mln(sup.usd) + ' млн $' : '—', sup.kg ? tons(sup.kg) + ' т' : ''),
-      kpi('Цена экспорта КЗ, $ за тонну', fmtPrice(pW || pKZ), '', 'gold'),
+      kpi('Поставки Казахстана на рынки ЕС, ЦА, ЕАЭС', sup.usd ? U.mln(sup.usd) + ' млн $' : '—', sup.kg ? tons(sup.kg) + ' т' : ''),
+      kpi('Цена экспорта Казахстана, $ за тонну', fmtPrice(pW || pKZ), '', 'gold'),
       kpi('Доля Казахстана в импорте трёх регионов', R.all.base ? U.pct(R.all.kz / R.all.base) : '—', R.all.base ? 'из ' + U.mln(R.all.base) + ' млн $' : '')
     ]));
 
@@ -678,11 +678,11 @@
     box.appendChild(kzDrivers(code));
 
     var shown = rows.filter(function (r) { return r.usd >= 50000; });   // поставки меньше 0,05 млн $ в таблице не показываем
-    if (shown.length) box.appendChild(el('div', { class: 'kz-sub', text: 'Поставки Казахстана на рынки ЕС, ЦА и ЕАЭС, ' + yr + ': цена КЗ и цена рынка' }));
+    if (shown.length) box.appendChild(el('div', { class: 'kz-sub', text: 'Поставки Казахстана на рынки ЕС, ЦА и ЕАЭС, ' + yr + ': цена Казахстана и цена рынка' }));
     if (shown.length) {
       var t = el('table', { class: 'table' });
-      t.appendChild(el('thead', null, [el('tr', null, [th('Куда поставляет КЗ'), th('Регион'), th('млн $', 'num'), th('Тонн', 'num'),
-        th('Цена КЗ, $/т', 'num'), th('Цена рынка, $/т', 'num'), th('Доля Казахстана', 'num')])]));
+      t.appendChild(el('thead', null, [el('tr', null, [th('Куда поставляет Казахстан'), th('Регион'), th('млн $', 'num'), th('Тонн', 'num'),
+        th('Цена Казахстана, $/т', 'num'), th('Цена рынка, $/т', 'num'), th('Доля Казахстана', 'num')])]));
       var b = el('tbody');
       shown.forEach(function (r) {
         var tr = el('tr');
@@ -712,7 +712,7 @@
       var pCmp = pW || pKZ;
       if (pCmp && pAll) {
         var d = pCmp / pAll - 1;
-        P.push('Средняя цена экспорта КЗ — ' + fmtPrice(pCmp) + ' $ за тонну' + (pKZ && pW ? ' (на рынки ЕС, ЦА и ЕАЭС — ' + fmtPrice(pKZ) + ' $/т)' : '') + ': ' + (Math.abs(d) < 0.05 ? 'на уровне средней цены импорта' :
+        P.push('Средняя цена экспорта Казахстана — ' + fmtPrice(pCmp) + ' $ за тонну' + (pKZ && pW ? ' (на рынки ЕС, ЦА и ЕАЭС — ' + fmtPrice(pKZ) + ' $/т)' : '') + ': ' + (Math.abs(d) < 0.05 ? 'на уровне средней цены импорта' :
           (d < 0 ? 'на ' + U.nf0.format(-d * 100) + '% ниже' : 'на ' + U.nf0.format(d * 100) + '% выше') + ' средней цены импорта') +
           ' трёх регионов (' + fmtPrice(pAll) + ' $/т).' + (d < -0.05 ? ' Казахстан конкурирует ценой.' : d > 0.05 ? ' Казахстан продаёт дороже среднего.' : ''));
       }
@@ -738,7 +738,7 @@
       var gu = gaps.reduce(function (s, g) { return s + g.usd; }, 0), gk = gaps.reduce(function (s, g) { return s + g.kg; }, 0);
       var price = pW || pKZ || (gk ? gu / (gk / 1000) : 0);
       rec += ' Если Казахстан займёт 5% импорта этих рынков, это около ' + U.mln(gu * 0.05) + ' млн $ в год' +
-        (price ? ' — примерно ' + U.nf0.format(gu * 0.05 / price) + ' т по ' + fmtPrice(price) + ' $ за тонну' + (pW || pKZ ? ' (текущая цена экспорта КЗ)' : ' (средняя цена этих рынков)') : '') + '.';
+        (price ? ' — примерно ' + U.nf0.format(gu * 0.05 / price) + ' т по ' + fmtPrice(price) + ' $ за тонну' + (pW || pKZ ? ' (текущая цена экспорта Казахстана)' : ' (средняя цена этих рынков)') : '') + '.';
     } else if (reg.usd) {
       rec = 'В регионе «' + regionName(state.region) + '» Казахстан уже поставляет товар на все рынки, которые его ввозят. Резерв роста — увеличение доли на крупнейших из них.';
     } else {
