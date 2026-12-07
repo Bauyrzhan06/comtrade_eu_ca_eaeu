@@ -145,7 +145,7 @@
           el('span', { class: 'small', text: 'Импорт товара: ' + mln(total) + ' млн $ · данные страны-импортёра (UN Comtrade)' + (kz ? ' · Казахстан — золотым' : '') })]),
         el('div', { class: 'hs-detail__grid' }, [
           el('div', null, [el('div', { class: 'chart-split' }, [el('div', { class: 'chart-wrap' }, [canvas]), legend]),
-            el('a', { class: 'btn btn--outline btn--sm', style: 'margin-top:16px', href: 'markets.html?hs=' + r[0], text: 'Открыть товар в «Рынках» →' })]),
+            el('a', { class: 'btn btn--outline btn--sm', style: 'margin-top:16px', href: 'markets.html?hs=' + r[0], text: 'Открыть товар в разделе «Импорт ЕС, ЕАЭС и ЦА» →' })]),
           el('div', { class: 'card__body--flush' }, [t])
         ]));
       Charts.doughnut('chartPos', 'legendPos', items, { cutout: '62%' });
