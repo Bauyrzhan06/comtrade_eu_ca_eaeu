@@ -12,15 +12,17 @@
 
   var U = Util, el = U.el;
   var YEARS = [2025, 2024, 2023];   // порядок кнопок: 2025 слева
-  var COMMON = window.COMMON, INDEX = window.INDEX || [];
+  // Казахстан как рынок здесь не показывается: картина рынков ЕС, ЦА и ЕАЭС — без Казахстана
+  // (его импорт — на странице «Импорт Казахстана», data/c_398.js остаётся для неё)
+  var COMMON = window.COMMON, INDEX = (window.INDEX || []).filter(function (x) { return x.c !== '398'; });
   var H = COMMON.H, IND = COMMON.IND, SUB = COMMON.SUB, H4 = COMMON.H4;
   var GROUPS = [['ca', 'Центральная Азия', 'ЦА'], ['eu', 'Европейский союз', 'ЕС'], ['eaeu', 'ЕАЭС', 'ЕАЭС']];   // порядок: ЦА, ЕС, ЕАЭС
 
   var state = { view: 'overview', cc: null, year: 2025, partner: 0, hs: null, filter: '', region: 'ca', inc: {} };
-  /* Казахстан и Кыргызстан входят и в Центральную Азию, и в ЕАЭС. В каждом из этих регионов
-     их можно включить или исключить галочкой (state.inc["регион|код"] === false — исключён).
+  /* Кыргызстан входит и в Центральную Азию, и в ЕАЭС. В каждом из этих регионов
+     его можно включить или исключить галочкой (state.inc["регион|код"] === false — исключён).
      В строке «Все три региона» и в списке «Все рынки» каждая страна учитывается один раз. */
-  var DUAL = [['398', 'Казахстан', 'Казахстана'], ['417', 'Кыргызстан', 'Кыргызстана']];
+  var DUAL = [['417', 'Кыргызстан', 'Кыргызстана']];
   var DUAL_G = ['ca', 'eaeu'];
   function dual(c) { return DUAL.filter(function (d) { return d[0] === c; })[0]; }
   function incl(g, c) { return state.inc[g + '|' + c] !== false; }
@@ -189,10 +191,10 @@
     });
     groups.appendChild(seg);
 
-    // Казахстан и Кыргызстан: включить / исключить в выбранном регионе (ЦА или ЕАЭС)
+    // Кыргызстан: включить / исключить в выбранном регионе (ЦА или ЕАЭС)
     if (DUAL_G.indexOf(state.region) >= 0) {
       var other = shortRegion(DUAL_G.filter(function (g) { return g !== state.region; })[0]);
-      groups.appendChild(el('div', { class: 'rail__inc-title', text: 'Учитывать в ' + shortRegion(state.region) + ' (входят и в ' + other + '):' }));
+      groups.appendChild(el('div', { class: 'rail__inc-title', text: 'Учитывать в ' + shortRegion(state.region) + ' (входит и в ' + other + '):' }));
       DUAL.forEach(function (d) {
         var id = 'inc' + state.region + d[0];
         var cb = el('input', { type: 'checkbox', id: id });
@@ -232,7 +234,7 @@
       th('Рынок'), th('', 'bar-cell'), th('2023, млн $', 'num'), th('2024, млн $', 'num'), th('2025, млн $', 'num'), th('Δ 2025 к 2024', 'num'), th('Δ 2025 к 2023', 'num'), th('Крупнейший поставщик'), th('Доля', 'num')
     ])]));
     // Таблица по регионам: ЦА, ЕС, ЕАЭС — каждый блоком со своей строкой-заголовком и фоном.
-    // Казахстан и Кыргызстан показываются и в ЦА, и в ЕАЭС (если не сняты галочкой слева).
+    // Кыргызстан показывается и в ЦА, и в ЕАЭС (если не сняты галочкой слева).
     var tbody = el('tbody');
     GROUPS.forEach(function (gr) {
       var gRows = rows.filter(function (x) { return inReg(x, gr[0]); });
@@ -801,7 +803,7 @@
           (y === Y23 ? a.kg23 : y ? a.kg1 : a.kg0) ? tons(y === Y23 ? a.kg23 : y ? a.kg1 : a.kg0) : '—', fmtPrice(priceOf(a)), a.base ? U.pct(a.kz / a.base) : '—'];
       }), true));
     if (DUAL.some(function (d) { var x = info(d[0]); return x && regionsOf(x).length > 1; }))
-      html.push('<p class="note">Казахстан и Кыргызстан входят и в ЦА, и в ЕАЭС; в строке «Все три региона» каждая страна учтена один раз.</p>');
+      html.push('<p class="note">Кыргызстан входит и в ЦА, и в ЕАЭС; в строке «Все три региона» каждая страна учтена один раз.</p>');
 
     if (mk.length) {
       html.push('<h2>3. Крупнейшие рынки-импортёры</h2>');
