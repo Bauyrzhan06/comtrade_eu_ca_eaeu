@@ -193,6 +193,8 @@ button, input, select { font: inherit; color: inherit; }
 .site-footer nav { display: flex; gap: 22px; flex-wrap: wrap; }
 .site-footer a:hover { color: var(--green); }
 .site-footer b { color: var(--text); font-weight: 600; }
+.site-footer__note { flex-basis: 100%; margin: 0; padding-top: 18px; border-top: 1px solid #d8d4cd; font-size: 12.5px; line-height: 1.55; max-width: 120ch; }
+.site-footer__note a { text-decoration: underline; }
 .site-footer__copy { flex-basis: 100%; padding-top: 18px; border-top: 1px solid #d8d4cd; font-size: 13px; }
 
 /* ---------- Адаптив ---------- */
@@ -251,3 +253,4 @@ body > main { flex: 1 0 auto; width: 100%; }
 body > .site-footer { flex-shrink: 0; }
 /* Семь пунктов меню помещаются в одну строку: длинные названия переносятся на две строки */
 @media (min-width: 981px) { .nav a { padding: 8px 11px; } }
+.site-footer__note + .site-footer__copy { border-top: 0; padding-top: 6px; }
