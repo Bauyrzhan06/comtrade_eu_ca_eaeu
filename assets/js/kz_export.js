@@ -681,11 +681,61 @@
     $('ovHsShare').setAttribute('data-hint', 'Доля в общем экспорте Казахстана за ' + y + ' год');
     $('ovHsBody').innerHTML = rows.length ? rows.map(function (h, i) {
       var cur = h[3 + k], prev = k ? h[2 + k] : 0, d = k ? dlt(cur, prev) : '';
-      return '<tr><td class="small">' + (i + 1) + '</td><td><span class="code">' + esc(h[0]) + '</span></td>' +
+      return '<tr class="is-click" tabindex="0" data-code="' + esc(h[0]) + '" data-hint="Нажмите, чтобы увидеть, в какие страны Казахстан экспортирует этот товар"><td class="small">' + (i + 1) + '</td><td><span class="code">' + esc(h[0]) + '</span></td>' +
         '<td class="cell-name">' + esc(h[1]) + '</td><td class="cell-sub">' + esc(h[2]) + '</td>' +
         '<td class="num">' + (k ? fmt1(prev) : '—') + '</td><td class="num"><strong>' + fmt1(cur) + '</strong></td>' +
         '<td class="num ' + U.signClass(d) + '">' + esc(d) + '</td><td>' + ovBar(Math.round(cur / t * 1000) / 10, mx) + '</td></tr>';
     }).join('') : '<tr><td colspan="8" class="empty">Ничего не найдено. Попробуйте другой код или слово.</td></tr>';
+    ovOpen = null;
+    $('ovHsBody').querySelectorAll('tr[data-code]').forEach(function (tr) {
+      var item = P.hs.filter(function (h) { return h[0] === tr.getAttribute('data-code'); })[0];
+      tr.addEventListener('click', function () { ovDetail(tr, item); });
+      tr.addEventListener('keydown', function (e) { if (e.key === 'Enter') ovDetail(tr, item); });
+    });
+  }
+
+  /* Покупатели товара по клику на строку топ-30 — как на странице «Импорт Казахстана» */
+  var ovOpen = null;
+  function ovDetail(tr, item) {
+    var P = window.KZO2, y = yr(), k = yi(y);
+    var old = $('ovHsDetail'); if (old) old.remove();
+    $('ovHsBody').querySelectorAll('tr.is-sel').forEach(function (r) { r.classList.remove('is-sel'); });
+    if (ovOpen === item[0]) { ovOpen = null; return; }
+    ovOpen = item[0];
+    tr.classList.add('is-sel');
+    var row = document.createElement('tr'); row.id = 'ovHsDetail'; row.className = 'hs-detail'; tr.after(row);
+    var list = ((P.det || {})[item[0]] || [])[k] || [], total = item[3 + k];
+    if (!list.length || !(total > 0)) { row.innerHTML = '<td colspan="8"><p class="small">Нет данных о покупателях за ' + y + ' год.</p></td>'; return; }
+    function sh(v) { return Math.round(v / total * 1000) / 10; }
+    function tn(x) { return x > 0 ? U.nf0.format(x) : '—'; }
+    var topT = list.reduce(function (a, r) { return a + r[2]; }, 0);
+    var items = list.slice(0, 8).map(function (r, i) { return { name: r[0], value: sh(r[1]), color: PAL_S[i] }; });
+    var used = items.reduce(function (a, b) { return a + b.value; }, 0);
+    if (used < 99.9) items.push({ name: 'Прочие', value: Math.round((100 - used) * 10) / 10, color: '#d5d2cd' });
+    var mx = sh(list[0][1]) || 1;
+    var table = '<table class="table"><thead><tr><th>Страна</th><th class="num">' + y + ', млн $</th><th class="num" data-hint="Физический объём в тоннах">Тонн</th>' +
+      '<th class="num" data-hint="Средняя цена за тонну: стоимость вывоза ÷ объём в тоннах">$ за тонну</th><th data-hint="Доля страны в экспорте этого товара из Казахстана">Доля</th></tr></thead><tbody>' +
+      list.map(function (r) {
+        return '<tr><td>' + esc(r[0]) + '</td><td class="num"><strong>' + fmt1(r[1]) + '</strong></td><td class="num">' + tn(r[2]) + '</td>' +
+          '<td class="num">' + (r[1] > 0 && r[2] > 0 ? U.nf0.format(r[1] * 1e6 / r[2]) : '—') + '</td><td>' + ovBar(sh(r[1]), mx) + '</td></tr>';
+      }).join('') + '</tbody></table>';
+    row.innerHTML = '<td colspan="8">' +
+      '<div class="hs-detail__head"><b>Куда Казахстан экспортирует HS ' + esc(item[0]) + ', ' + y + '</b>' +
+        '<span class="small">Всего: ' + fmt1(total) + ' млн $' + (topT > 0 ? ' · топ-10 покупателей: ' + tn(topT) + ' т' : '') + '</span></div>' +
+      '<div class="hs-detail__grid"><div class="chart-split"><div class="chart-wrap"><canvas id="chartOvHs"></canvas></div><ul class="legend" id="legendOvHs"></ul></div>' +
+        '<div class="card__body--flush">' + table + '</div></div>' +
+      '<div class="hs-detail__dyn">' +
+        '<div class="hs-detail__card"><div class="card__title">Экспорт товара по годам</div>' +
+          '<div class="card__sub">HS ' + esc(item[0]) + ', млн $ · БНС РК, ' + YRS[0] + '–' + YRS[YRS.length - 1] + ' · выбранный год выделен тёмным</div>' +
+          '<div class="chart-wrap chart-wrap--bar"><canvas id="chartOvHsYears"></canvas></div></div>' +
+        '<div class="hs-detail__card" id="ovHsRank"><div class="card__title">Как менялся рейтинг покупателей</div>' +
+          '<div class="card__sub">Место страны по объёму закупок этого товара в Казахстане, ' + YRS[0] + '–' + YRS[YRS.length - 1] + '. Показаны ведущие покупатели ' + YRS[YRS.length - 1] + ' года; пунктир — место ниже шкалы. Наведите на линию, чтобы выделить страну.</div></div>' +
+      '</div></td>';
+    Charts.doughnut('chartOvHs', 'legendOvHs', items, { cutout: '62%' });
+    Charts.bar('chartOvHsYears', YRS.map(String), YRS.map(function (yy, i) { return Math.round(item[3 + i] * 10) / 10; }),
+      YRS.map(function (yy, i) { return i === k ? '#003318' : '#00803d'; }), ' млн $', { labels: 1 });
+    var rs = P.rk && P.rk[item[0]];
+    if (rs && rs.length) $('ovHsRank').appendChild(U.rankChart(rs, YRS, { top: 5 })); else $('ovHsRank').remove();
   }
 
   /* ---------- Запуск ---------- */

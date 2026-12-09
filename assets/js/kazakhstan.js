@@ -188,6 +188,30 @@
     });
   }
 
+  /* ---------- «Кто и что поставляет»: доля товарных групп в импорте из восьми крупнейших стран (как «Кто и что покупает» на странице экспорта) ---------- */
+  function renderMatrix() {
+    var box = document.getElementById('mxBody'); if (!box || !D.mx) return;
+    var y = String(Y()), rows = D.mx[y] || [], G = D.groups, other = G.length - 1;
+    setText('mxTitle', 'Кто и что поставляет · ' + y);
+    var sums = G.map(function (g, i) { return rows.reduce(function (s, r) { return s + r[2][i]; }, 0); });
+    var order = G.map(function (g, i) { return i; }).filter(function (i) { return i !== other && sums[i] > 0; })
+      .sort(function (a, b) { return sums[b] - sums[a]; });
+    var keep = order.slice(0, 10), rest = order.slice(10).concat([other]);
+    function cell(v, tot) {
+      if (!v) return '<td class="num heat">—</td>';
+      var pp = v / tot * 100, a = Math.pow(Math.min(1, pp / 100), 0.55) * 0.9;
+      return '<td class="num heat' + (a > 0.5 ? ' is-dark' : '') + '" style="background:rgba(0,128,61,' + a.toFixed(3) + ')" data-hint="Импорт группы из этой страны: ' + Util.money(v) + '">' +
+        (pp < 0.1 ? '&lt;0,1' : Util.nf1.format(pp)) + '</td>';
+    }
+    var h = '<table class="table heat-table"><thead><tr><th>Товарная группа</th>' + rows.map(function (r) {
+      return '<th class="num">' + esc(r[0]) + '<span class="heat-tot">' + Util.money(r[1]) + '</span></th>'; }).join('') + '</tr></thead><tbody>';
+    keep.forEach(function (i) { h += '<tr><td class="name">' + esc(G[i]) + '</td>' + rows.map(function (r) { return cell(r[2][i], r[1]); }).join('') + '</tr>'; });
+    h += '<tr class="heat-other"><td class="name">Прочая продукция</td>' + rows.map(function (r) {
+      return cell(rest.reduce(function (s, i) { return s + r[2][i]; }, 0), r[1]); }).join('') + '</tr></tbody></table>';
+    box.innerHTML = '<div class="heat-wrap">' + h + '</div>' +
+      '<p class="small heat-note">Группы составлены по кодам ТН ВЭД: нефть и нефтепродукты — 2707, 2709–2713; уран — 2612, 2844; газ, уголь и топливо — остальная группа 27; руды — 26; драгметаллы — 71; металлы — 72–83; агропродукция — 01–24; химия — 28–40; машины — 84, 85, 90–92; транспорт — 86–89; минеральные материалы — 25, 68–70. Наведите на ячейку, чтобы увидеть сумму.</p>';
+  }
+
   /* ---------- Подписи с годами ---------- */
   function renderLabels() {
     var y = Y(), p = k ? YRS[k - 1] : null;
@@ -212,6 +236,7 @@
     renderSuppliers();
     renderIndustry();
     renderHS(document.getElementById('hsFilter').value);
+    renderMatrix();
   }
 
   /* ---------- Запуск ---------- */
