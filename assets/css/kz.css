@@ -58,3 +58,50 @@
 .heat-table td.heat.is-dark { color: #fff; font-weight: 700; }
 .heat-table tr.heat-other td { font-style: italic; }
 .heat-note { padding: 12px 20px 16px; }
+
+/* Экспорт Казахстана: по годам, по странам, причины роста и снижения */
+.kz-block { margin: 22px 0 6px; }
+.kz-sub { font-weight: 700; font-size: 15px; margin: 22px 0 10px; }
+.kz-hist { display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; align-items: end; }
+.kz-hist__col { text-align: center; padding: 6px 4px; border-radius: 10px; }
+.kz-hist__col.is-sel { background: var(--green-soft); }
+.kz-hist__val { font-weight: 700; font-size: 14px; margin-bottom: 4px; }
+.kz-hist__bar-wrap { height: 120px; display: flex; align-items: flex-end; justify-content: center; }
+.kz-hist__bar { width: 60%; background: var(--green); border-radius: 6px 6px 0 0; }
+.kz-hist__year { font-weight: 600; margin-top: 6px; }
+.kz-hist__meta { font-size: 12px; color: var(--muted); }
+.kz-hist__meta.pos { color: var(--green); } .kz-hist__meta.neg { color: var(--red); }
+.drv { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+.drv__col { background: #fff; border: 1px solid #e7e3dc; border-top: 4px solid var(--green); border-radius: 14px; padding: 18px 20px 8px; box-shadow: 0 1px 3px rgba(0, 0, 0, .04); }
+.drv__col--neg { border-top-color: var(--red); }
+.drv__head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; padding-bottom: 12px; border-bottom: 1px solid #efece6; }
+.drv__title { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+.drv__leader { font-size: 13px; color: var(--muted); margin-top: 4px; }
+.drv__total { font-size: 24px; font-weight: 800; line-height: 1.1; white-space: nowrap; }
+.drv__row { padding: 11px 0; border-bottom: 1px solid #f3f1ec; }
+.drv__row:last-child { border-bottom: 0; }
+.drv__line { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.drv__name { display: flex; align-items: center; gap: 10px; font-weight: 600; }
+.drv__num { display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; border-radius: 50%; font-size: 12px; font-weight: 700; background: var(--green-soft); color: var(--green); flex: none; }
+.drv__col--neg .drv__num { background: #fbe9e7; color: var(--red); }
+.drv__bar { height: 6px; background: #f1efea; border-radius: 3px; margin: 7px 0 5px 32px; overflow: hidden; }
+.drv__bar i { display: block; height: 100%; border-radius: 3px; }
+.drv__bar i.pos { background: linear-gradient(90deg, #17a259, var(--green)); } .drv__bar i.neg { background: linear-gradient(90deg, #e57368, var(--red)); }
+.drv__row > .small { margin-left: 32px; }
+@media (max-width: 760px) { .drv { grid-template-columns: 1fr; } .kz-hist { gap: 4px; } .kz-hist__meta { font-size: 10px; } }
+
+/* «Анализ по товару» на странице «Экспорт Казахстана» */
+.kzp { margin-bottom: 28px; }
+.kzp-label { display: block; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin-bottom: 8px; }
+.kzp .select--input { width: 100%; max-width: 640px; }
+.kzp-results { max-width: 760px; max-height: 360px; overflow: auto; margin-top: 8px; }
+.kzp-results li { list-style: none; border-bottom: 1px solid var(--line); }
+.kzp-results button { display: block; width: 100%; text-align: left; padding: 11px 8px; border: 0; background: none; cursor: pointer; border-radius: 8px; font: inherit; }
+.kzp-results button:hover { background: var(--green-soft); }
+.kzp-en { margin: 2px 0 0 62px; }
+.kzp-results b { margin-right: 10px; color: var(--green); }
+.kzp-out:not(:empty) { margin-top: 18px; padding-top: 18px; border-top: 1px solid var(--line); }
+.kzp-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap; }
+.kzp-title { margin: 0 0 4px; font-size: 20px; }
+.kzp-subhead { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+.kzp .table-wrap { overflow-x: auto; }

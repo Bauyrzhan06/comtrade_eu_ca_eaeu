@@ -553,97 +553,7 @@
 
   /* ---- Экспорт Казахстана: по годам, по странам мира, причины роста и снижения (статистика РК) ---- */
   var HIST_Y = [2020, 2021, 2022, 2023, 2024, 2025];
-  function kzHistory(code) {
-    var Hh = window.KZS && KZS.h && KZS.h[code], box = el('div', { class: 'kz-block' });
-    box.appendChild(el('div', { class: 'kz-sub', text: 'Экспорт Казахстана в мир по годам, 2020–2025' }));
-    if (!Hh) { box.appendChild(el('p', { class: 'small', text: 'В 2020–2025 годах Казахстан не экспортировал этот товар.' })); return box; }
-    var U$ = Hh[0], K = Hh[1], mx = Math.max.apply(null, U$.concat([1]));
-    var ch = el('div', { class: 'kz-hist' });
-    HIST_Y.forEach(function (yy, i) {
-      var p = K[i] > 0 ? U$[i] / (K[i] / 1000) : 0;
-      ch.appendChild(el('div', { class: 'kz-hist__col' + (yy === state.year ? ' is-sel' : '') }, [
-        el('div', { class: 'kz-hist__val', text: U$[i] ? U.mln(U$[i]) : '—' }),
-        el('div', { class: 'kz-hist__bar-wrap' }, [el('div', { class: 'kz-hist__bar', style: 'height:' + Math.max(U$[i] ? 2 : 0, U$[i] / mx * 100) + '%' })]),
-        el('div', { class: 'kz-hist__year', text: String(yy) }),
-        el('div', { class: 'kz-hist__meta', text: K[i] ? tons(K[i]) + ' т' : '—' }),
-        el('div', { class: 'kz-hist__meta', text: p ? fmtPrice(p) + ' $/т' : '' }),
-        el('div', { class: 'kz-hist__meta ' + (i && U$[i - 1] ? (U$[i] >= U$[i - 1] ? 'pos' : 'neg') : ''), text: i ? U.deltaText(U$[i - 1], U$[i]) : '' })
-      ]));
-    });
-    box.appendChild(ch);
-    box.appendChild(el('p', { class: 'small', text: 'Столбцы — стоимость, млн $; под ними — тонны, цена за тонну и изменение к прошлому году.' }));
-    return box;
-  }
-  function kzWorld(code) {
-    var D = (window.KZS && KZS.d && KZS.d[code]) || [], C = (window.KZS && KZS.dc && KZS.dc[code]) || [0, 0, 0, 0];
-    var box = el('div', { class: 'kz-block' });
-    var list = D.filter(function (r) { return r[2] > 0; }).sort(function (a, b) { return b[2] - a[2]; }).slice(0, 15);
-    box.appendChild(el('div', { class: 'kz-sub', text: 'Куда экспортирует Казахстан — все страны мира, 2024–2025' }));
-    if (!list.length) { box.appendChild(el('p', { class: 'small', text: 'В 2025 году экспорта не было.' })); return box; }
-    var tot = (window.KZS.w[code] || [0, 0]);
-    var t = el('table', { class: 'table' });
-    t.appendChild(el('thead', null, [el('tr', null, [th('№', 'num'), th('Страна'), th('2024, млн $', 'num'), th('2025, млн $', 'num'), th('Доля 2025', 'num'),
-      th('Изменение, млн $', 'num'), th('Рост', 'num'), th('2025, тонн', 'num'), th('Цена 2025, $/т', 'num')])]));
-    var b = el('tbody');
-    list.forEach(function (r, i) {
-      var tr = el('tr', { class: info(nameToCode(r[0])) ? 'is-site' : null });
-      tr.appendChild(td(String(i + 1), 'num'));
-      tr.appendChild(td(r[0], 'name'));
-      tr.appendChild(td(r[1] ? U.mln(r[1]) : '—', 'num'));
-      tr.appendChild(td(U.mln(r[2]), 'num'));
-      tr.appendChild(td(U.pct(tot[1] ? r[2] / tot[1] : 0), 'num'));
-      var dv = r[2] - r[1];
-      tr.appendChild(td(el('span', { class: dv >= 0 ? 'pos' : 'neg', text: (dv >= 0 ? '+' : '−') + U.mln(Math.abs(dv)) }), 'num'));
-      tr.appendChild(td(U.deltaEl(r[1], r[2]), 'num'));
-      tr.appendChild(td(r[4] ? tons(r[4]) : '—', 'num'));
-      tr.appendChild(td(perTon(r[2], r[4]), 'num'));
-      b.appendChild(tr);
-    });
-    t.appendChild(b);
-    box.appendChild(el('div', { class: 'card__body--flush kz-table' }, [t]));
-    box.appendChild(el('p', { class: 'small', text: 'Стран-покупателей: ' + C[3] + ' в 2025 году (' + C[2] + ' в 2024). Показаны до 15 крупнейших; жирным — рынки сайта (ЕС, ЦА, ЕАЭС).' }));
-    return box;
-  }
-  function kzDrivers(code) {
-    var D = (window.KZS && KZS.d && KZS.d[code]) || [], C = (window.KZS && KZS.dc && KZS.dc[code]) || [0, 0, 0, 0];
-    var box = el('div', { class: 'kz-block' });
-    var up = D.filter(function (r) { return r[2] > r[1]; }).sort(function (a, b) { return (b[2] - b[1]) - (a[2] - a[1]); }).slice(0, 7);
-    var dn = D.filter(function (r) { return r[2] < r[1]; }).sort(function (a, b) { return (a[2] - a[1]) - (b[2] - b[1]); }).slice(0, 7);
-    if (!up.length && !dn.length) return box;
-    box.appendChild(el('div', { class: 'kz-sub', text: 'Причины роста и снижения экспорта Казахстана, 2025 к 2024' }));
-    var mx = Math.max.apply(null, up.concat(dn).map(function (r) { return Math.abs(r[2] - r[1]); }).concat([1]));
-    function col(title, total, rows, cls) {
-      var c = el('div', { class: 'drv__col drv__col--' + cls }, [el('div', { class: 'drv__head' }, [
-        el('div', null, [el('div', { class: 'drv__title', text: title }), rows.length ? el('div', { class: 'drv__leader', text: 'Лидер: ' + rows[0][0] }) : null]),
-        el('div', { class: 'drv__total ' + cls, text: (total >= 0 ? '+' : '−') + U.money(Math.abs(total)) })])]);
-      rows.forEach(function (r, i) {
-        var dv = r[2] - r[1];
-        c.appendChild(el('div', { class: 'drv__row' }, [
-          el('div', { class: 'drv__line' }, [el('span', { class: 'drv__name' }, [el('span', { class: 'drv__num', text: String(i + 1) }), r[0]]), el('b', { class: cls, text: (dv >= 0 ? '+' : '−') + U.money(Math.abs(dv)) })]),
-          el('div', { class: 'drv__bar' }, [el('i', { class: cls, style: 'width:' + Math.max(1, Math.abs(dv) / mx * 100) + '%' })]),
-          el('div', { class: 'small', text: 'С ' + U.money(r[1]) + ' до ' + U.money(r[2]) + ' (' + (r[1] > 0 && r[2] > 0 ? U.deltaText(r[1], r[2]) : r[1] > 0 ? 'поставки прекратились' : 'ранее поставок не было') + ')' })
-        ]));
-      });
-      if (!rows.length) c.appendChild(el('p', { class: 'small', text: '—' }));
-      return c;
-    }
-    box.appendChild(el('div', { class: 'drv' }, [col('Снижение', C[1], dn, 'neg'), col('Рост', C[0], up, 'pos')]));
-    box.appendChild(el('p', { class: 'small', text: 'Вклад стран-покупателей в изменение экспорта: до семи крупнейших с каждой стороны. Итоги «Снижение» и «Рост» — по всем странам. Полосы обеих колонок в одной шкале.' }));
-    return box;
-  }
-  function kzRank(code) {
-    var R = window.KZS && KZS.r && KZS.r[code], box = el('div', { class: 'kz-block' });
-    if (!R || R.length < 2) return box;
-    box.appendChild(el('div', { class: 'kz-sub', text: 'Как менялся рейтинг стран-покупателей, 2020–2025' }));
-    box.appendChild(el('p', { class: 'small', style: 'margin:-4px 0 10px', text: 'Место страны среди покупателей казахстанского экспорта этого товара по годам. Показаны крупнейшие покупатели 2025 года; пунктир — место ниже шкалы, разрыв — в этот год экспорта не было. Наведите на точку, чтобы увидеть сумму.' }));
-    box.appendChild(U.rankChart(R, HIST_Y, { top: 5 }));
-    return box;
-  }
-  var nameCodes = null;
-  function nameToCode(n) {
-    if (!nameCodes) { nameCodes = {}; INDEX.forEach(function (x) { nameCodes[x.n] = x.c; }); }
-    return nameCodes[n] || '';
-  }
+  // экспорт КЗ по годам, по странам мира, рейтинг и причины роста — теперь на странице «Экспорт Казахстана» (assets/js/kz_product.js)
 
   function kzCard(h, hidx, y, kzMap) {
     var code = h[0], is23 = y === Y23;
@@ -673,10 +583,10 @@
       kpi('Доля Казахстана в импорте трёх регионов', R.all.base ? U.pct(R.all.kz / R.all.base) : '—', R.all.base ? 'из ' + U.mln(R.all.base) + ' млн $' : '')
     ]));
 
-    box.appendChild(kzHistory(code));
-    box.appendChild(kzWorld(code));
-    box.appendChild(kzRank(code));
-    box.appendChild(kzDrivers(code));
+    // подробный экспорт КЗ (по годам, все страны мира, рейтинг, причины роста) — на странице «Экспорт Казахстана»
+    box.appendChild(el('p', { class: 'kz-more' }, [el('a', { class: 'btn btn--outline btn--sm', href: 'kz_export.html?hs=' + code,
+      "data-hint": "Экспорт Казахстана этого товара во все страны мира: по годам, покупатели, рейтинг, причины роста и снижения" },
+      ['Подробно об экспорте Казахстана этого товара — по годам и во все страны мира →'])]));
 
     var shown = rows.filter(function (r) { return r.usd >= 50000; });   // поставки меньше 0,05 млн $ в таблице не показываем
     if (shown.length) box.appendChild(el('div', { class: 'kz-sub', text: 'Поставки Казахстана на рынки ЕС, ЦА и ЕАЭС, ' + yr + ': цена Казахстана и цена рынка' }));
@@ -753,7 +663,7 @@
       el('div', { class: 'verdict__rec' }, [el('div', { class: 'verdict__label', text: 'Где искать рост' }), el('p', { text: rec })])
     ]));
 
-    return card('Экспорт Казахстана · ' + code, 'Экспорт Казахстана (доллары, тонны, цены) — национальная статистика РК, СВОД 2020–2025. «Цена рынка» и импорт рынков — UN Comtrade, данные стран-импортёров, ' + yr + '.', box);
+    return card('Казахстан на этих рынках · ' + code, 'Сколько Казахстан поставляет на рынки ЕС, ЦА и ЕАЭС, по какой цене и где есть резерв роста. Экспорт Казахстана — национальная статистика РК, СВОД 2020–2025. «Цена рынка» и импорт рынков — UN Comtrade, данные стран-импортёров, ' + yr + '.', box);
   }
 
   /* ---------- Справка по товару в формате Word (.doc) ----------
