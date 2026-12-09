@@ -272,8 +272,7 @@
     table.appendChild(tbody);
 
     var head = el('div', null, [
-      el('h2', { class: 'view-title', text: 'Какие рынки есть' }),
-      el('p', { class: 'lead', text: 'Выберите страну слева или найдите товар в строке поиска сверху. Здесь — размер импорта каждого рынка в ' +
+      el('p', { class: 'lead', style: 'margin-top:0', text: 'Выберите страну слева или найдите товар в строке поиска сверху. Здесь — размер импорта каждого рынка в ' +
         state.year + ' году; по клику откроются поставщики, структура и товары HS6.' }),
       el('div', { class: 'toolbar' }, [yearSeg(), el('span', { class: 'small', text: 'Рынков: ' + rows.length + offTxt(' (', ')') + ' · общий импорт: ' + U.money(total) })])
     ]);

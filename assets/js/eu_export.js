@@ -11,7 +11,7 @@
   var root = document.getElementById('eux'), rail = document.getElementById('rail');
   var X, H = {}, H4 = {};
   var KZ_NAME = 'Казахстан';
-  var state = { e: 0, scope: 'all', year: 2025, pf: '', kf: '', region: 'eu' };
+  var state = { view: 'overview', e: 0, scope: 'all', year: 2025, pf: '', kf: '', region: 'eu' };
   /* блоки стран: s — коротко, g — «стран …», out — «за пределы …» */
   var BL = {
     eu:   { s: 'ЕС',   g: 'ЕС',               out: 'за пределы ЕС',               list: 'Европейский союз' },
@@ -302,6 +302,8 @@
     rail.appendChild(toggle);
     var groups = el('div', { class: 'rail__groups' });
     rail.appendChild(groups);
+    groups.appendChild(el('button', { type: 'button', class: 'rail__item', text: 'Все экспортёры', "data-hint": "Сводка: экспорт всех стран ЕС, Центральной Азии и ЕАЭС",
+      'aria-current': String(state.view === 'overview'), onclick: function () { state.view = 'overview'; render(); } }));
     var segR = el('div', { class: 'rail__regions', role: 'group', 'aria-label': 'Регион' });
     REG.forEach(function (g) {
       segR.appendChild(el('button', { type: 'button', text: g[1], "data-hint": "Показать страны-экспортёры: " + BL[g[0]].list, 'aria-pressed': String(state.region === g[0]),
@@ -314,8 +316,8 @@
     var agg = items.filter(function (i) { return X.E[i].agg; }), cs = items.filter(function (i) { return !X.E[i].agg; });
     function item(i, label) {
       var e = X.E[i], v = (ext ? e.x : e.t)[y] || 0;
-      return el('button', { type: 'button', class: 'rail__item', 'aria-current': String(state.e === i), "data-hint": "Открыть экспорт: куда и что продаёт",
-        onclick: function () { state.e = i; state.pf = state.kf = ''; render(); window.scrollTo({ top: root.getBoundingClientRect().top + window.scrollY - 100, behavior: 'smooth' }); } }, [
+      return el('button', { type: 'button', class: 'rail__item', 'aria-current': String(state.view === 'country' && state.e === i), "data-hint": "Открыть экспорт: куда и что продаёт",
+        onclick: function () { openExporter(i); window.scrollTo({ top: root.getBoundingClientRect().top + window.scrollY - 100, behavior: 'smooth' }); } }, [
         label || e.n,
         e.m && !e.agg ? el('span', { class: 'rail__mirror', "data-hint": "Зеркальные данные: экспорт оценён по импорту стран-партнёров", text: 'зеркально' }) : null,
         label ? null : el('span', { class: 'rail__bar', style: 'width:' + Math.max(2, v / mx * 100) + '%' })
@@ -327,8 +329,67 @@
     cs.sort(function (a, b) { return X.E[a].n.localeCompare(X.E[b].n, 'ru'); }).forEach(function (i) { groups.appendChild(item(i)); });
   }
 
+  function openExporter(i) { state.view = 'country'; state.e = i; state.pf = state.kf = ''; render(); }
+
+  /* ---------- Сводка: все экспортёры по регионам (как «Все рынки» на странице импорта) ---------- */
+  var REG_NAME = { eu: 'Европейский союз', ca: 'Центральная Азия', eaeu: 'ЕАЭС' };
+  function plural(n, one, few, many) { var m10 = n % 10, m100 = n % 100; return m10 === 1 && m100 !== 11 ? one : m10 >= 2 && m10 <= 4 && (m100 < 10 || m100 >= 20) ? few : many; }
+  function renderOverview() {
+    var y = yi(), ext = state.scope === 'ext';
+    function tv(e) { return ext ? e.x : e.t; }
+    var all = X.E.map(function (e, i) { return i; }).filter(function (i) { return !X.E[i].agg; });
+    var total = all.reduce(function (a, i) { return a + (tv(X.E[i])[y] || 0); }, 0);
+    var table = el('table', { class: 'table' });
+    table.appendChild(el('thead', null, [el('tr', null, [
+      th('Экспортёр'), th('', 'bar-cell'), th('2023, млн $', 'num'), th('2024, млн $', 'num'), th('2025, млн $', 'num'), th('Δ 2025 к 2024', 'num'), th('Δ 2025 к 2023', 'num'), th('Крупнейший покупатель'), th('Доля', 'num')
+    ])]));
+    var tbody = el('tbody');
+    REG.forEach(function (g) {
+      var gi = all.filter(function (i) { return (X.E[i].grp || 'eu') === g[0]; }).sort(function (a, b) { return (tv(X.E[b])[y] || 0) - (tv(X.E[a])[y] || 0); });
+      if (!gi.length) return;
+      var agg = X.E.map(function (e, i) { return i; }).filter(function (i) { return X.E[i].agg && (X.E[i].grp || 'eu') === g[0]; })[0];
+      var s = [0, 1, 2].map(function (k) { return gi.reduce(function (a, i) { return a + (tv(X.E[i])[k] || 0); }, 0); });
+      var gmx = Math.max.apply(null, gi.map(function (i) { return tv(X.E[i])[y] || 0; }).concat([1]));
+      var hr = agg != null ? U.clickable(el('tr', { class: 'grp-head grp-' + g[0] }), function () { openExporter(agg); }, 'Нажмите, чтобы открыть экспорт региона в целом') : el('tr', { class: 'grp-head grp-' + g[0] });
+      hr.appendChild(td(el('span', null, [el('b', { text: REG_NAME[g[0]] }), el('span', { class: 'grp-n', text: ' · ' + gi.length + ' ' + plural(gi.length, 'страна', 'страны', 'стран') })]), 'name'));
+      hr.lastChild.colSpan = 2;
+      [0, 1, 2].forEach(function (k) { hr.appendChild(td(s[k] ? U.mln(s[k]) : '—', 'num')); });
+      hr.appendChild(td(U.deltaEl(s[1], s[2]), 'num'));
+      hr.appendChild(td(s[0] ? U.deltaEl(s[0], s[2]) : '—', 'num'));
+      hr.appendChild(td('')); hr.appendChild(td('', 'num'));
+      tbody.appendChild(hr);
+      gi.forEach(function (i) {
+        var e = X.E[i], v = tv(e);
+        var tr = U.clickable(el('tr', { class: 'grp-row grp-' + g[0] }), function () { openExporter(i); }, 'Нажмите, чтобы открыть экспорт этой страны: покупатели, отрасли и товары');
+        tr.appendChild(td(el('b', { text: e.n }), 'name'));
+        if (e.m) tr.lastChild.appendChild(el('span', { class: 'small', "data-hint": "У страны нет своих данных об экспорте: он оценён по импорту её партнёров", text: ' · зеркальные данные' }));
+        tr.appendChild(td(el('i', { class: 'mini', style: 'width:' + Math.max(1, (v[y] || 0) / gmx * 100) + '%' }), 'bar-cell'));
+        [0, 1, 2].forEach(function (k) { tr.appendChild(td(v[k] ? U.mln(v[k]) : '—', 'num')); });
+        tr.appendChild(td(U.deltaEl(v[1], v[2]), 'num'));
+        tr.appendChild(td(v[0] ? U.deltaEl(v[0], v[2]) : '—', 'num'));
+        var big = e.d.filter(function (r) { return !ext || !r[4]; }).sort(function (a, b) { return b[1 + y] - a[1 + y]; })[0];
+        tr.appendChild(td(big ? X.P[big[0]] : '—'));
+        tr.appendChild(td(big && v[y] ? U.pct(big[1 + y] / v[y]) : '—', 'num'));
+        tbody.appendChild(tr);
+      });
+    });
+    table.appendChild(tbody);
+    var frag = document.createDocumentFragment();
+    frag.appendChild(el('p', { class: 'lead', style: 'margin-top:0', text: 'Выберите страну слева или в таблице. Здесь — размер экспорта каждой страны в ' + state.year + ' году' +
+      (ext ? ' за пределы своего блока (ЕС, ЦА или ЕАЭС)' : '') + '; по клику откроются покупатели, структура по отраслям и товары HS6. Строка региона открывает регион в целом.' }));
+    frag.appendChild(el('div', { class: 'toolbar' }, [
+      seg(X.years.slice().reverse().map(function (yy) { return [yy, String(yy)]; }), state.year, function (v) { state.year = v; }, 'Год'),
+      seg([['all', 'Весь экспорт'], ['ext', 'За пределы блока']], state.scope, function (v) { state.scope = v; }, 'Охват'),
+      el('span', { class: 'small', text: 'Экспортёров: ' + all.length + ' · общий экспорт' + (ext ? ' за пределы блоков' : '') + ': ' + U.money(total) })
+    ]));
+    frag.appendChild(el('section', { class: 'card' }, [el('div', { class: 'card__body card__body--flush' }, [table])]));
+    frag.appendChild(el('p', { class: 'small', text: 'Источник: UN Comtrade, данные стран-экспортёров, 2023–2025, цены FOB; для стран без собственной статистики — зеркальные данные. Кыргызстан показан в Центральной Азии. Экспорт Казахстана — на странице «Экспорт Казахстана».' }));
+    root.replaceChildren(frag);
+  }
+
   /* ---------- Страница ---------- */
   function render() {
+    if (state.view === 'overview') { renderRail(); renderOverview(); return; }
     var E = X.E[state.e], y = yi(), ext = state.scope === 'ext', B = bl(E), kzE = isKZ(E);
     var tot = ext ? E.x : E.t;
     var kz = E.reg.filter(function (r) { return X.P[r[0]] === KZ_NAME; })[0] || [0, 0, 0, 0];
@@ -336,6 +397,7 @@
 
     state.region = E.grp || 'eu';
     renderRail();
+    var crumbEl = el('div', { class: 'crumb' }, [el('button', { type: 'button', text: 'Все экспортёры', onclick: function () { state.view = 'overview'; render(); } }), ' › ' + E.n]);
     var bar = el('div', { class: 'toolbar' }, [
       seg(X.years.slice().reverse().map(function (yy) { return [yy, String(yy)]; }), state.year, function (v) { state.year = v; }, 'Год'),
       seg([['all', 'Весь экспорт'], ['ext', 'За пределы ' + B.s]], state.scope, function (v) { state.scope = v; }, 'Охват')
@@ -353,6 +415,7 @@
     if (E.b !== 'eu') sentence += ' В страны ЕС — ' + U.money(te[y]) + '.';
 
     var frag = document.createDocumentFragment();
+    frag.appendChild(crumbEl);
     frag.appendChild(el('h2', { class: 'view-title', text: 'Экспорт ' + E.g }));
     frag.appendChild(el('p', { class: 'lead', text: sentence }));
     if (E.agg) frag.appendChild(el('p', { class: 'note', text: E.n + ' — сумма экспорта стран блока' + (E.b === 'eu' ? ' (27 стран)' : ' без Казахстана (экспорт Казахстана — на странице «Экспорт Казахстана»); поставки в Казахстан входят в торговлю внутри блока') + '. В режиме «Весь экспорт» сюда входит и торговля стран блока между собой; чтобы увидеть, что блок продаёт остальному миру, выберите «За пределы ' + B.s + '».' +
