@@ -25,6 +25,9 @@
   var PAL  = ['#00803d', '#003318', '#1a56a0', '#7c3aed', '#0891b2', '#e07b00', '#c0392b', '#9aa0a6'];
   var PAL2 = ['#1a56a0', '#2563eb', '#f4a200', '#dc2626', '#7c3aed', '#0891b2', '#65a30d', '#d97706'];
   var GOLD = '#cca25e', REST = '#e3e0db';
+  // палитры дашборда — те же, что на странице «Импорт Казахстана»
+  var PAL_S = ['#00803d', '#003318', '#cca25e', '#17a259', '#2563eb', '#7c3aed', '#0891b2', '#b4915a', '#d97706', '#6b7280', '#d5d2cd'];
+  var PAL_I = ['#00803d', '#003318', '#cca25e', '#2563eb', '#7c3aed', '#0891b2', '#65a30d', '#d97706', '#db2777', '#0f766e', '#b45309'];
   var RANK = ['rank--1', 'rank--2', 'rank--3'];
 
   var state = { country: '', good: '', filter: '' };
@@ -534,15 +537,22 @@
   function renderOverview() {
     Promise.all([loadScript('data/kzo.js'), loadScript('data/kzo2.js')]).then(function () {
       var O = window.KZO, box = $('kzOverview'); if (!O || !window.KZO2 || !box) return;
-      box.innerHTML = '<div class="kzo__head"><h2>Общая картина экспорта Казахстана</h2>' +
-        '<p>Весь экспорт Казахстана по национальной статистике РК (СВОД 2020–2025): динамика, главные покупатели, что именно они покупают и крупнейшие товарные позиции. Год — из «Года анализа» вверху страницы.</p></div>' +
+      box.innerHTML = '<div class="kpi-row" id="ovKpis"></div>' +
         '<div class="card"><div class="card__head"><div><div class="card__title">Экспорт Казахстана по годам</div><div class="card__sub">млрд $ · БНС РК, 2020–2025 · выбранный год выделен тёмным</div></div><span class="badge badge--green">Динамика</span></div>' +
           '<div class="card__body"><div class="chart-wrap chart-wrap--bar"><canvas id="chartExpYears"></canvas></div></div></div>' +
-        '<div id="ovRank"></div>' +
+        '<div class="sec"><h2 class="sec__title" id="ovDashTitle">Дашборд экспорта</h2><p class="sec__sub">Распределение по странам-покупателям и отраслевой структуре</p></div>' +
+        '<div class="grid-2">' +
+          '<div class="card"><div class="card__head"><div><div class="card__title">Куда везут — Топ-10 покупателей</div><div class="card__sub" id="ovBuyChartSub"></div></div><span class="badge badge--green">Топ-10</span></div>' +
+            '<div class="card__body"><div class="chart-split"><div class="chart-wrap"><canvas id="chartBuyers"></canvas></div><ul class="legend" id="legendBuyers"></ul></div></div></div>' +
+          '<div class="card"><div class="card__head"><div><div class="card__title">Что везут — Структура по отраслям</div><div class="card__sub" id="ovIndChartSub"></div></div><span class="badge badge--gold">СВОД</span></div>' +
+            '<div class="card__body"><div class="chart-split"><div class="chart-wrap"><canvas id="chartInd"></canvas></div><ul class="legend" id="legendInd"></ul></div></div></div>' +
+        '</div>' +
         '<div class="sec"><h2 class="sec__title">Страны-покупатели</h2><p class="sec__sub" id="ovBuySub"></p></div>' +
         '<div class="card">' + cardHead('Поставки по годам', 'млн $ · выбранный год выделен',
             csvBtn('ovBuyCsv', 'Скачать CSV (все страны)', 'Скачать все страны-покупатели (не только топ-10) в CSV: экспорт КЗ за 2020–2025, изменение и доля (открывается в Excel)')) +
           '<div class="card__body card__body--flush"><table class="table"><thead><tr id="ovBuyHead"></tr></thead><tbody id="ovBuyBody"></tbody></table></div></div>' +
+        '<div class="sec"><h2 class="sec__title">Покупатели по годам и по товарам</h2><p class="sec__sub">Рейтинг партнёров за 2020–2025 и структура их закупок</p></div>' +
+        '<div id="ovRank"></div>' +
         '<div id="ovHeat"></div>' +
         '<div class="sec"><h2 class="sec__title">Топ-30 товарных позиций HS6</h2><p class="sec__sub" id="ovHsSub"></p></div>' +
         '<div class="card"><div class="card__head"><div><div class="card__title">Детализация по кодам HS6</div><div class="card__sub">Поиск по 6-значному коду, названию товара или подотрасли</div></div>' +
@@ -583,6 +593,23 @@
     var P = window.KZO2, O = window.KZO;
     if (!P || !O || !$('ovBuyBody')) return;
     var y = yr(), k = yi(y), p = k ? y - 1 : null, t = P.tot[k];
+    // KPI и диаграммы-«бублики» (как на странице «Импорт Казахстана»)
+    var srt = P.buy.slice().sort(function (a, b) { return b[k + 1] - a[k + 1]; }), top1 = srt[0], dk = k ? dlt(t, P.tot[k - 1]) : '';
+    $('ovKpis').innerHTML =
+      kpi('Экспорт ' + y, U.nf2.format(t / 1000) + ' млрд $', k ? (dk.charAt(0) === '+' ? '▲ ' : '▼ ') + dk + ' к ' + (y - 1) : 'первый год ряда', k ? (t >= P.tot[k - 1] ? 'pos' : 'neg') : '') +
+      kpi('Покупателей', String(P.nBuy[k]), 'стран-партнёров') +
+      kpi('Крупнейший', esc(top1[0]), nfPct.format(top1[k + 1] / t * 100) + '% доля экспорта', 'gold') +
+      kpi('Товарных позиций', U.nf0.format(P.nHS[k]), 'кодов HS6');
+    $('ovDashTitle').textContent = 'Дашборд экспорта · ' + y;
+    $('ovBuyChartSub').textContent = 'Доля в общем экспорте ' + y + ' года';
+    $('ovIndChartSub').textContent = 'Классификация СВОД, экспорт ' + y;
+    var used = 0, items = srt.slice(0, 10).map(function (r, i) { var pp = Math.round(r[k + 1] / t * 1000) / 10; used += pp; return { name: r[0], value: pp, color: PAL_S[i] }; });
+    items.push({ name: 'Остальные', value: Math.max(0, Math.round((100 - used) * 10) / 10), color: PAL_S[10] });
+    Charts.doughnut('chartBuyers', 'legendBuyers', items, { cutout: '62%' });
+    Charts.doughnut('chartInd', 'legendInd', P.ind.slice().sort(function (a, b) { return b[k + 1] - a[k + 1]; }).map(function (r, i) {
+      return { name: r[0], value: Math.round(r[k + 1] / t * 1000) / 10, color: PAL_I[i] };
+    }), { cutout: '62%' });
+
     Charts.bar('chartExpYears', YRS.map(String), P.tot.map(function (v) { return Math.round(v / 10) / 100; }),
       YRS.map(function (yy, i) { return i === k ? '#003318' : '#00803d'; }), ' млрд $', { labels: 2 });
 

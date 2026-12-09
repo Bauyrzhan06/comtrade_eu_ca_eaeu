@@ -10,7 +10,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
 <link rel="stylesheet" href="assets/css/base.css?v=20261209h">
 <link rel="stylesheet" href="assets/css/kz.css?v=20261209t">
-<link rel="stylesheet" href="assets/css/export.css?v=20261209t">
+<link rel="stylesheet" href="assets/css/export.css?v=20261209u">
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
 </head>
 <body>
@@ -27,6 +27,10 @@
     <div class="kzi-year"><label for="yearSelect">Год анализа</label> <select class="filter" id="yearSelect" data-hint="Год, за который показаны все цифры страницы"></select></div>
   </section>
 
+  <section class="kzo kzo--top" id="kzOverview" aria-label="Общая картина экспорта Казахстана"></section>
+
+  <div class="sec" id="marketsSec"><h2 class="sec__title">Анализ по рынкам</h2>
+    <p class="sec__sub">Экспорт Казахстана в отдельную страну ЕС, Центральной Азии или ЕАЭС: что Казахстан туда поставляет, потенциал входа и конкуренты по каждому товару.</p></div>
 
   <div class="stepper" id="stepper" aria-label="Шаги анализа">
     <div class="stepper__item" data-step="1" data-hint="Шаг 1: выберите страну-импортёра в списке ниже"><span class="stepper__num">1</span>Выберите страну</div>
@@ -50,7 +54,6 @@
 
   <div id="view"></div>
 
-  <section class="kzo" id="kzOverview" aria-label="Общая картина экспорта Казахстана"></section>
 
 </main>
 
@@ -61,6 +64,6 @@
 <script src="assets/js/components.js?v=20261209h"></script>
 <script src="assets/js/hints.js?v=20261209h"></script>
 <script src="assets/js/charts.js?v=20261209p"></script>
-<script src="assets/js/kz_export.js?v=20261209t"></script>
+<script src="assets/js/kz_export.js?v=20261209u"></script>
 </body>
 </html>

@@ -88,3 +88,8 @@
 .heat-table td.heat.is-dark { color: #fff; font-weight: 700; }
 .heat-table tr.heat-other td { font-style: italic; }
 .heat-note { padding: 12px 20px 16px; }
+
+/* Общая картина вверху страницы (как дашборд на странице «Импорт Казахстана») */
+.kzo--top { margin-top: 0; }
+.kzo > .card, .kzo > div > .card, .kzo > .grid-2 { margin-bottom: 20px; }
+#marketsSec { margin-top: 40px; }
