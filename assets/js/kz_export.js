@@ -555,8 +555,7 @@
         '<div class="card"><div class="card__body card__body--flush"><table class="table"><thead><tr><th>#</th><th data-hint="Отрасль, к которой относятся вывозимые товары (классификация СВОД)">Отрасль</th>' +
           '<th class="num" id="ovIndCur"></th><th id="ovIndShare">Доля</th></tr></thead><tbody id="ovIndBody"></tbody></table></div></div>' +
         '<div id="kzTop30"></div>' +
-        '<div class="sec"><h2 class="sec__title">Покупатели по годам и по товарам</h2><p class="sec__sub">Рейтинг партнёров за 2020–2025 и структура их закупок</p></div>' +
-        '<div id="ovRank"></div>' +
+        '<div class="sec"><h2 class="sec__title">Покупатели по товарам</h2><p class="sec__sub">Что именно закупают крупнейшие покупатели казахстанских товаров</p></div>' +
         '<div id="ovHeat"></div>';
       $('kzTop30').innerHTML =
         '<div class="sec"><h2 class="sec__title">Топ-30 товарных позиций HS6</h2><p class="sec__sub" id="ovHsSub"></p></div>' +
@@ -566,11 +565,6 @@
           '<div class="card__body card__body--flush"><table class="table"><thead><tr><th>#</th><th data-hint="Код товара по ТН ВЭД: 6 знаков">Код HS6</th><th>Товар</th><th data-hint="Отрасль экономики, к которой относится товар (классификация СВОД)">Подотрасль</th>' +
           '<th class="num" id="ovHsPrev"></th><th class="num" id="ovHsCur"></th><th class="num" id="ovHsDelta">Δ</th><th id="ovHsShare">Доля</th></tr></thead><tbody id="ovHsBody"></tbody></table></div></div>';
 
-      // рейтинг партнёров (как было)
-      $('ovRank').appendChild(U.el('section', { class: 'card' }, [
-        U.el('div', { class: 'card__head' }, [U.el('div', null, [U.el('div', { class: 'card__title', text: 'Как менялся рейтинг партнёров' }),
-          U.el('div', { class: 'card__sub', text: 'Место страны по объёму экспорта Казахстана, 2020–2025. Показаны ведущие покупатели 2025 года; пунктир — место ниже шкалы. Наведите на линию, чтобы выделить страну.' })])]),
-        U.el('div', { class: 'card__body' }, [U.rankChart(O.rank, O.years, { top: 5 })])]));
       $('ovHeat').innerHTML = '<section class="card"><div class="card__head"><div><div class="card__title" id="ovHeatTitle">Кто и что покупает</div>' +
         '<div class="card__sub">Доля товарной группы в экспорте Казахстана в каждую страну, %. Восемь крупнейших покупателей выбранного года; чем насыщеннее цвет — тем больше доля.</div></div></div>' +
         '<div class="card__body card__body--flush" id="ovHeatBody"></div></section>';
