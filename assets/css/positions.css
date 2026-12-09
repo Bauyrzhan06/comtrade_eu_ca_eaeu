@@ -13,7 +13,6 @@
 .pos-cat { scroll-margin-top: 90px; }
 .pos-cat .card__title { display: flex; align-items: center; }
 .pos-cat .card__sub { max-width: 80ch; }
-.pos-page td.pot { background: #f3f9f5; }
 .pos-page td.lead { white-space: nowrap; }
 .pos-page a.code { font-weight: 600; }
 @media (max-width: 860px) { .pos-tiles { grid-template-columns: 1fr; } }
