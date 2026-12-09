@@ -551,6 +551,10 @@
         '<div class="card">' + cardHead('Поставки по годам', 'млн $ · выбранный год выделен',
             csvBtn('ovBuyCsv', 'Скачать CSV (все страны)', 'Скачать все страны-покупатели (не только топ-10) в CSV: экспорт КЗ за 2020–2025, изменение и доля (открывается в Excel)')) +
           '<div class="card__body card__body--flush"><table class="table"><thead><tr id="ovBuyHead"></tr></thead><tbody id="ovBuyBody"></tbody></table></div></div>' +
+        '<div class="sec"><h2 class="sec__title">Отраслевая структура экспорта</h2><p class="sec__sub" id="ovIndSub"></p></div>' +
+        '<div class="card"><div class="card__body card__body--flush"><table class="table"><thead><tr><th>#</th><th data-hint="Отрасль, к которой относятся вывозимые товары (классификация СВОД)">Отрасль</th>' +
+          '<th class="num" id="ovIndCur"></th><th id="ovIndShare">Доля</th></tr></thead><tbody id="ovIndBody"></tbody></table></div></div>' +
+        '<div id="kzTop30"></div>' +
         '<div class="sec"><h2 class="sec__title">Покупатели по годам и по товарам</h2><p class="sec__sub">Рейтинг партнёров за 2020–2025 и структура их закупок</p></div>' +
         '<div id="ovRank"></div>' +
         '<div id="ovHeat"></div>';
@@ -626,6 +630,17 @@
       return '<tr><td><span class="rank ' + (RANK[i] || '') + '">' + (i + 1) + '</span></td><td>' + esc(r[0]) + '</td>' +
         YRS.map(function (yy, j) { return '<td class="num' + (j === k ? ' is-cur' : '') + '">' + (j === k ? '<strong>' + fmt1(r[j + 1]) + '</strong>' : fmt1(r[j + 1])) + '</td>'; }).join('') +
         '<td class="num ' + U.signClass(d) + '">' + esc(d) + '</td><td>' + ovBar(Math.round(r[k + 1] / t * 1000) / 10, mx) + '</td></tr>';
+    }).join('');
+
+    // отраслевая структура
+    var irows = P.ind.slice().sort(function (a, b) { return b[k + 1] - a[k + 1]; }).filter(function (r) { return r[k + 1] > 0; });
+    var imx = irows.length ? irows[0][k + 1] / t * 100 : 1;
+    $('ovIndSub').textContent = 'Распределение по отраслям промышленности (СВОД), ' + y;
+    $('ovIndCur').textContent = y + ', млн $';
+    $('ovIndShare').setAttribute('data-hint', 'Доля в общем экспорте Казахстана за ' + y + ' год');
+    $('ovIndBody').innerHTML = irows.map(function (r, i) {
+      return '<tr><td><span class="rank ' + (RANK[i] || '') + '">' + (i + 1) + '</span></td><td>' + esc(r[0]) + '</td>' +
+        '<td class="num"><strong>' + fmt1(r[k + 1]) + '</strong></td><td>' + ovBar(Math.round(r[k + 1] / t * 1000) / 10, imx) + '</td></tr>';
     }).join('');
 
     // кто и что покупает
