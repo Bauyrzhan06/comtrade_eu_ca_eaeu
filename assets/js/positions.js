@@ -42,7 +42,19 @@
       document.head.appendChild(s);
     });
   }
-  function th(t, c) { return el('th', { class: c || null, text: t }); }
+  var TH_HINT = {
+    "Подотрасль": "Отрасль экономики, к которой относится товар (классификация СВОД)",
+    "Δ импорта": "Изменение импорта рынка: 2025 год к 2024 году",
+    "Δ КЗ": "Изменение поставок Казахстана на этот рынок: 2025 к 2024",
+    "Δ": "Изменение 2025 года к 2024 году",
+    "Доля КЗ 2025": "Какую часть импорта рынка по этому товару занимает Казахстан",
+    "Главный поставщик": "Страна, которая поставляет этот товар на рынок больше всех, и её доля",
+    "Поставщиков": "Сколько стран поставляют этот товар на рынок",
+    "Экспорт КЗ в мир 2025, млн $": "Сколько Казахстан продал этого товара во все страны вместе",
+    "Место": "Место страны среди поставщиков товара на этом рынке",
+    "Доля 2025": "Доля страны в импорте товара на этом рынке"
+  };
+  function th(t, c) { return el("th", { class: c || null, text: t, "data-hint": TH_HINT[t] || null }); }
   function td(c, cls) { return typeof c === 'string' ? el('td', { class: cls || null, text: c }) : el('td', { class: cls || null }, [c]); }
   function mln(v) { return v ? U.mln(v) : '—'; }
   function ruName(code) { var h = H[code]; return H4[code.slice(0, 4)] || (h ? h[1] : ''); }
@@ -50,7 +62,7 @@
   function subName(code) { var h = H[code]; return h && SUB[h[3]] ? SUB[h[3]] : ''; }
   function pname(code) {
     var ru = H4[code.slice(0, 4)], en = enName(code);
-    return el('div', { class: 'pname', title: (ru ? ru + (en ? ' / ' + en : '') : en) || code }, [ru || en || code]);
+    return el('div', { class: 'pname', "data-hint": (ru ? ru + (en ? " / " + en : "") : en) || code }, [ru || en || code]);
   }
   function lead(name, share) {
     return name ? el('span', null, [name, el('span', { class: 'small', text: ' ' + U.pct(share) })]) : el('span', { class: 'small', text: '—' });
@@ -143,7 +155,7 @@
           el('span', { class: 'small', text: 'Импорт товара: ' + mln(total) + ' млн $ · данные страны-импортёра (UN Comtrade)' + (kz ? ' · Казахстан — золотым' : '') })]),
         el('div', { class: 'hs-detail__grid' }, [
           el('div', null, [el('div', { class: 'chart-split' }, [el('div', { class: 'chart-wrap' }, [canvas]), legend]),
-            el('a', { class: 'btn btn--outline btn--sm', style: 'margin-top:16px', href: 'markets.html?hs=' + r[0], text: 'Открыть товар в разделе «Импорт ЕС, ЕАЭС и ЦА» →' })]),
+            el('a', { class: 'btn btn--outline btn--sm', style: 'margin-top:16px', "data-hint": "Перейти в раздел «Импорт ЕС, ЕАЭС и ЦА» на страницу этого товара", href: 'markets.html?hs=' + r[0], text: 'Открыть товар в разделе «Импорт ЕС, ЕАЭС и ЦА» →' })]),
           el('div', { class: 'card__body--flush' }, [t])
         ]));
       Charts.doughnut('chartPos', 'legendPos', items, { cutout: '62%' });
@@ -158,7 +170,7 @@
 
   function catCard(D, k) {
     var c = CAT[k], all = byType(D[k]).slice().sort(function (a, b) { return b[2] - a[2]; }), cols = COLS[k];
-    var input = el('input', { class: 'filter', type: 'search', placeholder: 'Код или название…', value: state.f[k], 'aria-label': 'Поиск в категории ' + c.letter });
+    var input = el('input', { class: 'filter', type: 'search', placeholder: 'Код или название…', value: state.f[k], "data-hint": "Фильтр по коду ТН ВЭД или по названию товара в этой категории", 'aria-label': 'Поиск в категории ' + c.letter });
     var body = el('div');
     var count = el('div', { class: 'card__sub' });
     function draw() {
@@ -169,7 +181,7 @@
       t.appendChild(el('thead', null, [el('tr', null, [th('#'), th('Код HS6'), th('Товар'), th('Подотрасль')].concat(cols.map(function (x) { return th(x[0], x[1]); })))]));
       var b = el('tbody');
       rows.forEach(function (r, i) {
-        var tr = el('tr', { class: 'is-click', tabindex: '0', title: 'Показать поставщиков' });
+        var tr = el('tr', { class: 'is-click', tabindex: "0", "data-hint": "Нажмите, чтобы увидеть, кто поставляет этот товар на рынок" });
         tr.appendChild(td(String(i + 1), 'small'));
         tr.appendChild(td(el('span', { class: 'code', text: r[0] })));
         tr.appendChild(td(pname(r[0]), 'cell-name'));
@@ -186,7 +198,7 @@
     }
     input.addEventListener('input', function () { state.f[k] = input.value; draw(); });
     draw();
-    var btn = el('button', { class: 'btn btn--outline btn--sm', type: 'button', text: 'Скачать CSV (все ' + all.length + ')', onclick: function () {
+    var btn = el('button', { class: 'btn btn--outline btn--sm', type: 'button', "data-hint": "Скачать полный список категории в CSV (открывается в Excel)", text: 'Скачать CSV (все ' + all.length + ')', onclick: function () {
       var head = ['Категория', 'Код ТН ВЭД', 'Товар (4 знака)', 'Товар (6 знаков, англ.)', 'Подотрасль', 'Уровень передела'].concat(CSV[k][0]);
       U.downloadCsv('pozicii_' + c.letter + '_' + D.c + (state.t ? '_' + state.t : '') + '.csv', head, all.map(function (r) {
         return [c.letter, r[0], ruName(r[0]), enName(r[0]), subName(r[0]), LVL_NAME[lvlOf(r[0])]].concat(CSV[k][1](r));
@@ -194,13 +206,19 @@
     } });
     return el('section', { class: 'card pos-cat pos-cat--' + k, id: 'cat-' + k }, [
       el('div', { class: 'card__head' }, [
-        el('div', null, [el('div', { class: 'card__title' }, [el('span', { class: 'pos-letter', text: c.letter }), c.title]), count]),
+        el('div', null, [el("div", { class: "card__title", "data-hint": CAT_HINT[k] }, [el("span", { class: "pos-letter", text: c.letter }), c.title]), count]),
         el('div', { class: 'tools' }, [input, btn])
       ]),
       el('div', { class: 'card__body card__body--flush' }, [body])
     ]);
   }
 
+  var CAT_HINT = { A: "Категория А: товары, которые Казахстан уже поставляет на этот рынок", B: "Категория Б: рынок покупает товар, Казахстан производит, но сюда не продаёт", V: "Категория В: товар производится в Казахстане, но пока никуда не экспортируется" };
+  var TILE_HINT = {
+    A: "Товары, которые Казахстан уже поставляет на этот рынок: можно наращивать. Нажмите, чтобы перейти к списку",
+    B: "Рынок покупает, Казахстан экспортирует в другие страны, но сюда не поставляет. Нажмите, чтобы перейти к списку",
+    V: "Товары есть в производстве, но не экспортируются; рынок их покупает. Нажмите, чтобы перейти к списку"
+  };
   function posWord(n) { var a = n % 10, b = n % 100; return a === 1 && b !== 11 ? 'товарная позиция' : a >= 2 && a <= 4 && (b < 12 || b > 14) ? 'товарные позиции' : 'товарных позиций'; }
   function tiles(D, I) {
     var A = byType(D.A), B = byType(D.B), V = byType(D.V);
@@ -208,7 +226,7 @@
     var sums = [sum(A, 4), sum(B, 2), sum(V, 2)], cnt = [A.length, B.length, V.length];
     var notes = ['поставки КЗ', 'импорт рынка', 'импорт рынка'];
     return el('div', { class: 'pos-tiles' }, ['A', 'B', 'V'].map(function (k, i) {
-      return el('a', { class: 'pos-tile pos-tile--' + k, href: '#cat-' + k }, [
+      return el('a', { class: 'pos-tile pos-tile--' + k, href: '#cat-' + k, "data-hint": TILE_HINT[k] }, [
         el('div', { class: 'pos-tile__head' }, [el('span', { class: 'pos-letter', text: CAT[k].letter }), el('b', { text: CAT[k].title })]),
         el('div', { class: 'pos-tile__num', text: U.nf0.format(cnt[i]) }),
         el('div', { class: 'pos-tile__note', text: posWord(cnt[i]) + ' · ' + notes[i] + ' ' + U.money(sums[i]) })
@@ -220,7 +238,7 @@
     var D = window.POS && window.POS[state.c];
     var I = window.POS_INDEX.filter(function (x) { return x.c === state.c; })[0];
     openKey = null;
-    var sel = el('select', { 'aria-label': 'Рынок', onchange: function () { choose(this.value); } });
+    var sel = el('select', { 'aria-label': 'Рынок', "data-hint": "Выберите страну или регион, на рынок которого хотите посмотреть позиции", onchange: function () { choose(this.value); } });
     GROUPS.forEach(function (g) {
       var og = el('optgroup', { label: g[1] });
       window.POS_INDEX.filter(function (x) { return x.g === g[0]; }).forEach(function (x) {
@@ -229,12 +247,12 @@
       if (og.children.length) sel.appendChild(og);
     });
     var frag = document.createDocumentFragment();
-    var tsel = el('select', { 'aria-label': 'Тип товара', onchange: function () { state.t = this.value; render(); } });
+    var tsel = el('select', { 'aria-label': 'Тип товара', "data-hint": "Показать только сырьё или товары с низким, средним, высоким переделом", onchange: function () { state.t = this.value; render(); } });
     TYPES.forEach(function (t) { tsel.appendChild(el('option', { value: t[0], selected: t[0] === state.t, text: t[1] })); });
     frag.appendChild(el('div', { class: 'toolbar' }, [el('label', null, ['Рынок', sel]), el('label', null, ['Тип товара', tsel])]));
     if (!D) { frag.appendChild(el('p', { class: 'empty', text: 'Загрузка…' })); root.replaceChildren(frag); return; }
     frag.appendChild(el('h2', { class: 'view-title', text: 'Товарные позиции Казахстана на рынке ' + D.gen }));
-    if (D.m) frag.appendChild(el('p', { class: 'note', text: D.n + ' не публикует детальные данные об импорте: импорт оценён по экспорту стран-партнёров в ' + D.n.replace(/ия$/, 'ию') + ' (зеркальные данные).' }));
+    if (D.m) frag.appendChild(el('p', { class: 'note', "data-hint": "Зеркальные данные: импорт страны оценён по экспорту её партнёров", text: D.n + ' не публикует детальные данные об импорте: импорт оценён по экспорту стран-партнёров в ' + D.n.replace(/ия$/, 'ию') + ' (зеркальные данные).' }));
     frag.appendChild(tiles(D, I));
     ['A', 'B', 'V'].forEach(function (k) { frag.appendChild(catCard(D, k)); });
     frag.appendChild(el('p', { class: 'small', text: 'Источники: импорт рынка — UN Comtrade, данные страны-импортёра (для зеркальных стран — экспорт партнёров), 2024–2025; поставки и экспорт Казахстана — БНС РК (СВОД), 2024–2025. ' +

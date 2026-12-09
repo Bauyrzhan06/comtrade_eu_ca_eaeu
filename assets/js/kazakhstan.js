@@ -117,7 +117,7 @@
       if (used < 99.9) items.push({ name: 'Прочие', value: Math.round((100 - used) * 10) / 10, color: '#d5d2cd' });
 
       var mx = Math.round(list[0][1] / total * 1000) / 10 || 1;
-      var table = '<table class="table"><thead><tr><th>Страна</th><th class="num">2025, млн $</th><th class="num">Тонн</th><th class="num">$ за тонну</th><th>Доля</th></tr></thead><tbody>' +
+      var table = '<table class="table"><thead><tr><th>Страна</th><th class="num">2025, млн $</th><th class="num" data-hint="Физический объём в тоннах">Тонн</th><th class="num" data-hint="Средняя цена за тонну: стоимость ввоза ÷ объём в тоннах">$ за тонну</th><th data-hint="Доля страны в импорте этого товара">Доля</th></tr></thead><tbody>' +
         list.map(function (r) {
           var sh = Math.round(r[1] / total * 1000) / 10;
           return '<tr><td>' + esc(K.P[r[0]][0]) + '</td><td class="num"><strong>' + Util.mln(r[1]) + '</strong></td>' +
@@ -144,7 +144,7 @@
     openCode = null;
     var body = document.getElementById('hsBody');
     body.innerHTML = rows.length ? rows.map(function (h, i) {
-      return '<tr class="is-click" tabindex="0" data-code="' + esc(h.code) + '" title="Показать поставщиков"><td class="small">' + (i + 1) + '</td>' +
+      return '<tr class="is-click" tabindex="0" data-code="' + esc(h.code) + '" data-hint="Нажмите, чтобы увидеть, какие страны поставляют этот товар в Казахстан"><td class="small">' + (i + 1) + '</td>' +
         '<td><span class="code">' + esc(h.code) + '</span></td>' +
         '<td class="cell-name">' + esc(h.name) + '</td>' +
         '<td class="cell-sub">' + esc(h.sub) + '</td>' +

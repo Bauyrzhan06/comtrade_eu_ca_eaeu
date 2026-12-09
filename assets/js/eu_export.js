@@ -33,7 +33,7 @@
   }
 
   function yi() { return X.years.indexOf(state.year); }
-  function th(t, c) { return el('th', { class: c || null, text: t }); }
+  function th(t, c) { return el("th", { class: c || null, text: t, "data-hint": U.thHint(t) }); }
   function td(c, cls) { return typeof c === 'string' ? el('td', { class: cls || null, text: c }) : el('td', { class: cls || null }, [c]); }
   function mln(v) { return v ? U.mln(v) : '—'; }
   function card(title, sub, body, tools) {
@@ -46,19 +46,19 @@
     ]);
   }
   function csvBtn(name, head, rows) {
-    return el('button', { class: 'btn btn--outline btn--sm', type: 'button', text: 'Скачать CSV', onclick: function () { U.downloadCsv(name, head, rows()); } });
+    return el('button', { class: 'btn btn--outline btn--sm', type: 'button', "data-hint": "Скачать таблицу целиком в CSV (открывается в Excel)", text: "Скачать CSV", onclick: function () { U.downloadCsv(name, head, rows()); } });
   }
   function seg(items, cur, fn, label) {
-    var s = el('div', { class: 'year-seg', role: 'group', 'aria-label': label });
+    var s = el('div', { class: 'year-seg', role: 'group', 'aria-label': label, "data-hint": label === "Год" ? "Год, за который показаны суммы и доли" : "Весь экспорт страны или только за пределы блока, без торговли внутри него" });
     items.forEach(function (it) {
-      s.appendChild(el('button', { type: 'button', 'aria-pressed': String(it[0] === cur), text: it[1], onclick: function () { fn(it[0]); render(); } }));
+      s.appendChild(el('button', { type: 'button', 'aria-pressed': String(it[0] === cur), text: it[1], "data-hint": label === "Год" ? "Показать данные за " + it[1] + " год" : (it[0] === "ext" ? "Только экспорт за пределы блока, без торговли внутри него" : "Весь экспорт страны, включая торговлю внутри блока"), onclick: function () { fn(it[0]); render(); } }));
     });
     return s;
   }
   function pname(code) {
     var h = H[code], ru = H4[code.slice(0, 4)];
     var en = h ? h[1] : (X.F[code] || '');
-    return el('div', { class: 'pname', title: (ru ? ru + (en ? ' / ' + en : '') : en) || code }, [ru || en || code]);
+    return el('div', { class: 'pname', "data-hint": (ru ? ru + (en ? " / " + en : "") : en) || code }, [ru || en || code]);
   }
   function yearCells(tr, r, o) {   // r = [ключ, $23, $24, $25]
     tr.appendChild(td(mln(r[o]), 'num'));
@@ -168,7 +168,7 @@
     cell.appendChild(el('div', { class: 'hs-detail__head' }, [
       el('b', { text: 'ТН ВЭД ' + code + ' · экспорт ' + (isAgg ? B.g : E.g) + ', ' + state.year }),
       el('span', { class: 'small' }, ['Всего: ' + U.money(base) + (ext ? ' ' + B.out : '') + ' · ',
-        el('a', { href: 'markets.html?hs=' + code, text: 'кто импортирует этот товар →' })])
+        el('a', { href: 'markets.html?hs=' + code, "data-hint": "Открыть этот товар в разделе «Импорт ЕС, ЕАЭС и ЦА»", text: 'кто импортирует этот товар →' })])
     ]));
     cell.appendChild(el('div', { class: 'eu-pies' + (pies.length > 1 ? ' is-two' : '') }, pies.map(function (p) { return p.el; })));
     cell.appendChild(el('div', { class: 'card__body--flush eu-det-table' }, [t]));
@@ -194,7 +194,7 @@
   /* ---------- Товары ---------- */
   function prodCard(list, y, title, sub, key, fname, kind) {
     var f = state[key].trim().toLowerCase();
-    var input = el('input', { class: 'filter', type: 'search', placeholder: 'Фильтр: код или слово', value: state[key], 'aria-label': 'Фильтр товаров' });
+    var input = el('input', { class: 'filter', type: 'search', placeholder: 'Фильтр: код или слово', value: state[key], "data-hint": "Оставить в таблице только товары с этим кодом или словом в названии", 'aria-label': 'Фильтр товаров' });
     var body = el('div');
     function draw() {
       var rows = list.slice().sort(function (a, b) { return b[1 + y] - a[1 + y]; }).filter(function (r) {
@@ -206,7 +206,7 @@
       t.appendChild(el('thead', null, [el('tr', null, [th('#'), th('Код'), th('Товар')].concat(yearHead()))]));
       var b = el('tbody');
       rows.forEach(function (r, i) {
-        var tr = U.clickable(el('tr', { title: 'Показать, куда и кто экспортирует' }), function () { toggleDetail(tr, r[0], kind, r, y); });
+        var tr = U.clickable(el("tr", { "data-hint": "Нажмите, чтобы увидеть, в какие страны уходит этот товар и кто ещё его экспортирует" }), function () { toggleDetail(tr, r[0], kind, r, y); });
         tr.appendChild(td(String(i + 1), 'pos'));
         tr.appendChild(td(el('span', { class: 'code', text: r[0] })));
         tr.appendChild(td(pname(r[0])));
@@ -231,7 +231,7 @@
     var kz = E.reg.filter(function (r) { return X.P[r[0]] === KZ_NAME; })[0] || [0, 0, 0, 0];
     var te = E.te || [0, 0, 0];
 
-    var sel = el('select', { 'aria-label': 'Страна-экспортёр', onchange: function () { state.e = +this.value; state.pf = state.kf = ''; render(); } });
+    var sel = el('select', { 'aria-label': 'Страна-экспортёр', "data-hint": "Страна или блок, чей экспорт показан на странице", onchange: function () { state.e = +this.value; state.pf = state.kf = ''; render(); } });
     ['eu', 'ca', 'eaeu'].forEach(function (g) {
       var og = el('optgroup', { label: BL[g].list });
       X.E.forEach(function (e, i) { if ((e.grp || 'eu') === g) og.appendChild(el('option', { value: String(i), selected: i === state.e, text: e.n + (e.m && !e.agg ? ' (зеркальные данные)' : '') })); });

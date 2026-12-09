@@ -10,18 +10,18 @@
   'use strict';
 
   var NAV = [
-    ['index',      'index.html',      'Главная'],
-    ['markets',    'markets.html',    'Импорт ЕС, ЕАЭС&nbsp;и&nbsp;ЦА'],
-    ['eu_export',  'eu_export.html',  'Экспорт ЕС, ЕАЭС&nbsp;и&nbsp;ЦА'],
-    ['kz_export',  'kz_export.html',  'Экспорт Казахстана'],
-    ['kazakhstan', 'kazakhstan.html', 'Импорт Казахстана'],
-    ['positions',  'positions.html',  'Анализ товарных позиций в&nbsp;рамках экспорта'],
-    ['howto',      'howto.html',      'Инструкция']
+    ['index',      'index.html',      'Главная', 'Обзор разделов сайта и источники данных'],
+    ['markets',    'markets.html',    'Импорт ЕС, ЕАЭС&nbsp;и&nbsp;ЦА', 'Что и откуда ввозят страны ЕС, ЕАЭС и Центральной Азии: поставщики, товары, цены'],
+    ['eu_export',  'eu_export.html',  'Экспорт ЕС, ЕАЭС&nbsp;и&nbsp;ЦА', 'Что и куда экспортируют страны ЕС, ЕАЭС и Центральной Азии'],
+    ['kz_export',  'kz_export.html',  'Экспорт Казахстана', 'Куда и что Казахстан поставляет: выберите страну и товар, получите анализ'],
+    ['kazakhstan', 'kazakhstan.html', 'Импорт Казахстана', 'Что и из каких стран ввозит Казахстан: поставщики, отрасли, товары'],
+    ['positions',  'positions.html',  'Анализ товарных позиций в&nbsp;рамках экспорта', 'Какие товары Казахстан может продавать на выбранном рынке: категории А, Б и В'],
+    ['howto',      'howto.html',      'Инструкция', 'Как пользоваться сайтом, откуда данные и как считаются показатели']
   ];
 
   function header(active) {
     var links = NAV.map(function (n) {
-      return '<a href="' + n[1] + '"' + (n[0] === active ? ' aria-current="page"' : '') + '>' + n[2] + '</a>';
+      return '<a href="' + n[1] + '"' + ' data-hint="' + n[3] + '"' + (n[0] === active ? ' aria-current="page"' : '') + '>' + n[2] + '</a>';
     }).join('');
     return '' +
       '<header class="site-header"><div class="container site-header__inner">' +
@@ -40,7 +40,7 @@
       '<footer class="site-footer"><div class="container site-footer__inner">' +
         '<span>Источники данных: <b>UN Comtrade</b> · 2023–2025, <b>БНС РК</b> · 2020–2025</span>' +
         '<nav aria-label="Разделы">' +
-          NAV.map(function (n) { return '<a href="' + n[1] + '">' + n[2] + '</a>'; }).join('') +
+          NAV.map(function (n) { return '<a href="' + n[1] + '" data-hint="' + n[3] + '">' + n[2] + '</a>'; }).join('') +
         '</nav>' +
         '<p class="site-footer__note"><b>Дисклеймер.</b> Материалы сайта носят информационно-аналитический характер и не являются официальной позицией АО «НИХ «Байтерек», официальной статистикой или рекомендацией к принятию коммерческих и инвестиционных решений. Данные получены из открытых источников и могут пересматриваться. Расчётные показатели носят оценочный характер. <a href="howto.html#disclaimer">Подробнее</a></p>' +
         '<div class="site-footer__copy">© 2026 АО «НИХ «Байтерек». Все права защищены</div>' +

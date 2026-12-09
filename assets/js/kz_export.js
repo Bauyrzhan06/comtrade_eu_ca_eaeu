@@ -170,6 +170,8 @@
   }
 
   /* ---------- Мелкие шаблоны ---------- */
+  /** атрибут подсказки для заголовка столбца (HTML-строки) */
+  function hA(t) { var h = U.thHint(t); return h ? ' data-hint="' + esc(h) + '"' : ''; }
   function kpi(label, value, note, tone) {
     return '<div class="kpi"><div class="kpi__label">' + esc(label) + '</div><div class="kpi__value">' + value + '</div>' +
       (note ? '<div class="kpi__note ' + (tone || '') + '">' + esc(note) + '</div>' : '') + '</div>';
@@ -195,8 +197,8 @@
         '<td><div class="bar"><div class="bar__track"><div class="bar__fill" style="width:' + Math.min(sh / max * 100, 100) + '%"></div></div>' +
         '<span class="bar__val">' + pctTxt(sh) + '</span></div></td></tr>';
     }).join('');
-    return '<div class="card"><div class="card__body card__body--flush"><table class="table"><thead><tr><th>#</th><th>Страна</th>' +
-      (pk ? '<th class="num">' + (y - 1) + ', млн $</th>' : '') + '<th class="num">' + y + ', млн $</th>' + (pk ? '<th class="num">Δ</th>' : '') + '<th>Доля ' + y + '</th></tr></thead><tbody>' + body + '</tbody></table></div></div>';
+    return '<div class="card"><div class="card__body card__body--flush"><table class="table"><thead><tr><th>#</th><th data-hint="Место страны среди поставщиков этого товара">Страна</th>' +
+      (pk ? '<th class="num" data-hint="Сумма за год, млн долларов США">' + (y - 1) + ', млн $</th>' : '') + '<th class="num">' + y + ', млн $</th>' + (pk ? '<th class="num" data-hint="Изменение ' + y + ' года к ' + (y - 1) + '">Δ</th>' : '') + '<th data-hint="Доля страны в импорте этого товара">Доля ' + y + '</th></tr></thead><tbody>' + body + '</tbody></table></div></div>';
   }
 
   function subOf(h) { var n = D().N[h] || []; return n[3] || industryOf(h); }
@@ -209,10 +211,10 @@
       Нажатие на строку раскрывает под ней круговую диаграмму поставщиков. kind: 'A' | 'B' */
   function goodsTable(list, cols, y, kind) {
     var k = yi(y);
-    var head = '<th>#</th><th>Код HS6</th><th>Товар</th><th>Подотрасль</th>' +
-      cols.map(function (c) { return '<th' + (c[2] ? ' class="num"' : '') + '>' + c[0] + '</th>'; }).join('');
+    var head = '<th>#</th><th>Код HS6</th><th>Товар</th><th data-hint="Отрасль экономики, к которой относится товар (классификация СВОД)">Подотрасль</th>' +
+      cols.map(function (c) { return '<th' + (c[2] ? ' class="num"' : '') + hA(c[0]) + '>' + c[0] + '</th>'; }).join('');
     var body = list.map(function (r, i) {
-      return '<tr class="is-click" tabindex="0" data-hs="' + r[0] + '" data-kind="' + kind + '" title="Показать поставщиков"><td class="small">' + (i + 1) + '</td>' +
+      return '<tr class="is-click" tabindex="0" data-hs="' + r[0] + '" data-kind="' + kind + '" data-hint="Нажмите, чтобы увидеть, кто поставляет этот товар на рынок"><td class="small">' + (i + 1) + '</td>' +
         '<td><span class="code">' + r[0] + '</span></td>' +
         '<td class="cell-name">' + esc(cut(nameOf(r[0]), 110)) + '</td>' +
         '<td class="cell-sub">' + esc(subOf(r[0])) + '</td>' +
@@ -237,7 +239,7 @@
     row.className = 'hs-detail';
     if (!hasC(d, k)) {
       row.innerHTML = '<td colspan="' + tr.children.length + '"><p class="empty">Импорта ' + esc(d.gen || d.n) + ' за ' + y + ' год нет в UN Comtrade — поставщиков показать нельзя. Выберите год ' + d.cy.join(', ') + '.</p>' +
-        '<button type="button" class="btn btn--outline btn--sm" id="hsOpen">Подробный анализ и справка →</button></td>';
+        '<button type="button" class="btn btn--outline btn--sm" data-hint="Открыть полный анализ товара на этом рынке и справку" id="hsOpen">Подробный анализ и справка →</button></td>';
       tr.after(row);
       $('hsOpen').addEventListener('click', function () { selectGood(h); });
       return;
@@ -255,7 +257,7 @@
           (kz ? (imp ? '' : ', Казахстан — по статистике РК') + ' · Казахстан — золотым' : ' · Казахстан сюда не поставляет') + '</span></div>' +
       '<div class="hs-detail__grid">' +
         '<div><div class="chart-split"><div class="chart-wrap"><canvas id="chartHs"></canvas></div><ul class="legend" id="legendHs"></ul></div>' +
-          '<button type="button" class="btn btn--outline btn--sm" id="hsOpen" style="margin-top:16px">Подробный анализ и справка →</button></div>' +
+          '<button type="button" class="btn btn--outline btn--sm" data-hint="Открыть полный анализ товара на этом рынке и справку" id="hsOpen" style="margin-top:16px">Подробный анализ и справка →</button></div>' +
         supplierTable(all, total, y) +
       '</div></td>';
     tr.after(row);
@@ -467,7 +469,7 @@
       var body = U.el('div', { class: 'card__body card__body--flush' });
       var seg = U.el('div', { class: 'rk-seg' });
       Object.keys(O.buy).sort().forEach(function (yy) {
-        seg.appendChild(U.el('button', { type: 'button', text: yy, 'aria-pressed': String(yy === ovYear), onclick: function () { ovYear = yy; drawBuy(); } }));
+        seg.appendChild(U.el('button', { type: 'button', text: yy, "data-hint": "Показать данные за " + yy + " год", 'aria-pressed': String(yy === ovYear), onclick: function () { ovYear = yy; drawBuy(); } }));
       });
       var c2 = U.el('section', { class: 'card' }, [
         U.el('div', { class: 'card__head' }, [U.el('div', null, [U.el('div', { class: 'card__title', text: 'Кто и что покупает' }),
@@ -484,7 +486,7 @@
         function cell(v, tot) {
           if (!v) return '<td class="num heat">—</td>';
           var p = v / tot * 100, a = Math.pow(Math.min(1, p / 100), 0.55) * 0.9;
-          return '<td class="num heat' + (a > 0.5 ? ' is-dark' : '') + '" style="background:rgba(0,128,61,' + a.toFixed(3) + ')" title="' + U.money(v) + '">' +
+          return '<td class="num heat' + (a > 0.5 ? ' is-dark' : '') + '" style="background:rgba(0,128,61,' + a.toFixed(3) + ')" data-hint="Экспорт группы в эту страну: ' + U.money(v) + '">' +
             (p < 0.1 ? '&lt;0,1' : U.nf1.format(p)) + '</td>';
         }
         var h = '<table class="table heat-table"><thead><tr><th>Товарная группа</th>' + rows.map(function (r) {

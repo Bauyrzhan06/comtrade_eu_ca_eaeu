@@ -157,8 +157,33 @@
     a.remove();
   }
 
+  /** Подсказка для заголовка столбца по его тексту (null, если термин и так понятен) */
+  function thHint(t) {
+    t = String(t || '');
+    if (/^Δ/.test(t)) return /2023/.test(t) ? 'Изменение 2025 года к 2023 году' : /тонн/.test(t) ? 'Изменение физического объёма (тонн): 2025 к 2024' : 'Изменение 2025 года к 2024 году';
+    if (/^Изменение/.test(t)) return 'Насколько изменилась сумма: 2025 к 2024 году';
+    if (/^Рост/.test(t)) return 'Во сколько раз выросли поставки';
+    if (/^Доля Казахстана/.test(t)) return 'Какую часть импорта рынка по этому товару занимает Казахстан';
+    if (/^Доля КЗ/.test(t)) return 'Какую часть импорта рынка занимает Казахстан';
+    if (/^Доля/.test(t)) return 'Доля в общем объёме (в $) за выбранный год';
+    if (/^Цена Казахстана/.test(t)) return 'Средняя цена поставок Казахстана: стоимость ÷ тонны';
+    if (/^Цена рынка/.test(t)) return 'Средняя цена, по которой рынок ввозит товар у всех поставщиков';
+    if (/^(Цена|\$ за тонну)/.test(t)) return 'Средняя цена за тонну: стоимость ввоза ÷ объём в тоннах';
+    if (/^(Тонн|\d{4}, тонн)/.test(t)) return 'Физический объём в тоннах';
+    if (/^(Крупнейший|Главный) поставщик/.test(t)) return 'Страна, которая поставляет больше всех, и её доля в импорте';
+    if (/^Поставщиков/.test(t)) return 'Сколько стран поставляют этот товар на рынок';
+    if (/^Место/.test(t)) return 'Место страны среди поставщиков этого товара на рынке';
+    if (/^Подотрасль/.test(t)) return 'Отрасль экономики, к которой относится товар (классификация СВОД)';
+    if (/^Промышленность/.test(t)) return 'Отрасль, к которой относятся ввозимые товары (классификация СВОД)';
+    if (/^Ввозили/.test(t)) return 'Сколько стран региона ввозили товар, из скольких всего';
+    if (/^Код HS6/.test(t)) return 'Код товара по ТН ВЭД: 6 знаков';
+    if (/^\d{4}, млн \$/.test(t)) return 'Сумма за год, млн долларов США';
+    return null;
+  }
+
   /** Строка таблицы, по которой можно кликать мышью и Enter-ом */
-  function clickable(tr, fn) {
+  function clickable(tr, fn, hint) {
+    if (hint) tr.setAttribute('data-hint', hint);
     tr.classList.add('is-click');
     tr.tabIndex = 0;
     tr.addEventListener('click', fn);
@@ -168,7 +193,7 @@
 
   window.Util = {
     el: el, esc: esc, mln: mln, pct: pct, money: money, deltaEl: deltaEl, deltaText: deltaText, rankChart: rankChart,
-    signClass: signClass, downloadCsv: downloadCsv, clickable: clickable,
+    signClass: signClass, downloadCsv: downloadCsv, clickable: clickable, thHint: thHint,
     nf0: nf0, nf1: nf1, nf2: nf2
   };
 })();
