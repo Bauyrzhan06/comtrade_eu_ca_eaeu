@@ -106,24 +106,25 @@
     return c;
   }
 
-  /* ---------- Что везут: десять крупнейших товаров (как «Что везут» на странице импорта) ---------- */
+  /* ---------- Что везут: структура по отраслям СВОД (как «Что везут» на странице импорта) ---------- */
+  function cap(t) { return t.charAt(0) + t.slice(1).toLowerCase(); }
   function whatCard(E, y) {
-    var ext = state.scope === 'ext', list = (ext ? E.px : E.p).slice().sort(function (a, b) { return b[1 + y] - a[1 + y]; }).slice(0, 10);
+    var ext = state.scope === 'ext', IND = (window.COMMON && COMMON.IND) || [];
+    var list = ((ext ? E.ix : E.i) || []).filter(function (r) { return r[1 + y] > 0; }).sort(function (a, b) { return b[1 + y] - a[1 + y]; });
     var base = (ext ? E.x : E.t)[y], mx = Math.max(1, list.length ? list[0][1 + y] : 1);
     var t = el('table', { class: 'table' });
-    t.appendChild(el('thead', null, [el('tr', null, [th('Товар'), th('', 'bar-cell'), th('млн $', 'num'), th('Доля', 'num')])]));
+    t.appendChild(el('thead', null, [el('tr', null, [th('Промышленность'), th('', 'bar-cell'), th('млн $', 'num'), th('Доля', 'num')])]));
     var b = el('tbody');
-    list.forEach(function (r) {
+    list.slice(0, 12).forEach(function (r) {
       var tr = el('tr');
-      var pn = pname(r[0]); pn.insertBefore(el('b', { class: 'pcode', text: r[0] + ' · ' }), pn.firstChild);
-      tr.appendChild(td(pn, 'name'));
+      tr.appendChild(td(cap(IND[r[0]] || '—'), 'name'));
       tr.appendChild(td(el('i', { class: 'mini', style: 'width:' + Math.max(1, r[1 + y] / mx * 100) + '%' }), 'bar-cell'));
-      tr.appendChild(td(mln(r[1 + y]), 'num'));
+      tr.appendChild(td(U.mln(r[1 + y]), 'num'));
       tr.appendChild(td(base ? U.pct(r[1 + y] / base) : '—', 'num'));
       b.appendChild(tr);
     });
     t.appendChild(b);
-    return card('Что везут', 'Десять крупнейших товаров (HS6) в ' + state.year + (ext ? ', экспорт ' + bl(E).out : '') + '. Полный список — в таблице «Какие товары» ниже.', t);
+    return card('Что везут', 'Структура экспорта по промышленности, ' + state.year + (ext ? ', ' + bl(E).out : '') + '. Классификация СВОД.', t);
   }
 
   /* ---------- Центральная Азия и ЕАЭС ---------- */
@@ -250,7 +251,7 @@
   }
 
   /* ---------- Список стран слева (как на странице «Импорт ЕС, ЕАЭС и ЦА») ---------- */
-  var REG = [['ca', 'ЦА'], ['eu', 'ЕС'], ['eaeu', 'ЕАЭС']];
+  var REG = [['eu', 'ЕС'], ['ca', 'ЦА'], ['eaeu', 'ЕАЭС']];
   function renderRail() {
     rail.innerHTML = '';
     var toggle = el('button', { type: 'button', class: 'btn btn--outline rail__toggle', "data-hint": "Показать или скрыть список стран",
