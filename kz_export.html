@@ -9,8 +9,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
 <link rel="stylesheet" href="assets/css/base.css?v=20261209h">
-<link rel="stylesheet" href="assets/css/kz.css?v=20261209h">
-<link rel="stylesheet" href="assets/css/export.css?v=20261209h">
+<link rel="stylesheet" href="assets/css/kz.css?v=20261209t">
+<link rel="stylesheet" href="assets/css/export.css?v=20261209t">
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
 </head>
 <body>
@@ -23,7 +23,8 @@
     <div class="crumbs"><a href="index.html">Главная</a><span>›</span><b>Экспорт Казахстана</b></div>
     <span class="hero__badge">БНС РК 2020–2025</span>
     <h1>Экспорт Казахстана</h1>
-    <p class="hero__sub">Анализ позиций КЗ на рынках ЕС, Центральной Азии и ЕАЭС. Выберите страну и товар — получите данные, диаграммы и стратегические рекомендации.</p>
+    <p class="hero__sub">Анализ позиций КЗ на рынках ЕС, Центральной Азии и ЕАЭС. Выберите страну и товар — получите данные, диаграммы и стратегические рекомендации. Поставки Казахстана — по национальной статистике (БНС РК) за 2020–2025 годы; выберите год.</p>
+    <div class="kzi-year"><label for="yearSelect">Год анализа</label> <select class="filter" id="yearSelect" data-hint="Год, за который показаны все цифры страницы"></select></div>
   </section>
 
 
@@ -35,7 +36,7 @@
     <div class="stepper__item" data-step="3" data-hint="Шаг 3: смотрите диаграммы и выводы по выбранному товару"><span class="stepper__num">3</span>Анализ</div>
   </div>
 
-  <div class="selectors" id="start">
+  <div class="selectors selectors--2" id="start">
     <div class="selector">
       <label class="selector__label" for="countrySelect">Страна-импортёр</label>
       <select class="select" id="countrySelect" data-hint="Страна, на рынок которой Казахстан поставляет или может поставлять товары"></select>
@@ -44,10 +45,6 @@
       <label class="selector__label" for="goodSelect">Товар (HS6)</label>
       <input class="select select--input" id="goodFilter" data-hint="Введите код ТН ВЭД или слово из названия, чтобы сузить список товаров" type="search" placeholder="Поиск: код (2709, 870380) или слово (медь, пшеница)" aria-label="Поиск товара" disabled>
       <select class="select" id="goodSelect" data-hint="Товар по коду ТН ВЭД (6 знаков): откроется анализ его поставок в выбранную страну" disabled><option value="">— Сначала выберите страну —</option></select>
-    </div>
-    <div class="selector">
-      <label class="selector__label" for="yearSelect">Год анализа</label>
-      <select class="select" id="yearSelect" data-hint="Год, за который показаны суммы и доли"><option value="2025">2025</option><option value="2024">2024</option><option value="2023">2023</option><option value="2022">2022</option><option value="2021">2021</option><option value="2020">2020</option></select>
     </div>
   </div>
 
@@ -63,7 +60,7 @@
 <script src="assets/js/common.js?v=20261209h"></script>
 <script src="assets/js/components.js?v=20261209h"></script>
 <script src="assets/js/hints.js?v=20261209h"></script>
-<script src="assets/js/charts.js?v=20261209h"></script>
-<script src="assets/js/kz_export.js?v=20261209h"></script>
+<script src="assets/js/charts.js?v=20261209p"></script>
+<script src="assets/js/kz_export.js?v=20261209t"></script>
 </body>
 </html>

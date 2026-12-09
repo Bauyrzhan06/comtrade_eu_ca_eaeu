@@ -74,6 +74,39 @@
       document.head.appendChild(s);
     });
   }
+  /* ---------- CSV ---------- */
+  function numCsv(v) { return v > 0 ? String(v >= 0.1 ? Math.round(v * 10) / 10 : Math.round(v * 1000) / 1000).replace('.', ',') : ''; }
+  function tys(usd) { return numCsv(usd / 1000); }                       // $ -> тыс. $
+  function pctCsv(p) { return p > 0 ? String(Math.round(p * 100) / 100).replace('.', ',') : ''; }
+  function csvBtn(id, label, hint) {
+    return '<button class="btn btn--outline btn--sm" type="button" id="' + id + '" data-hint="' + esc(hint) + '">' + label + '</button>';
+  }
+  function onCsv(id, run) {
+    var b = $(id); if (!b) return;
+    b.addEventListener('click', function () {
+      var label = b.textContent; b.disabled = true; b.textContent = 'Загрузка…';
+      Promise.resolve().then(run).catch(function (e) { alert(e.message); })
+        .then(function () { b.disabled = false; b.textContent = label; });
+    });
+  }
+  /** rows: [[текстовые поля], [v×6 тыс. $], [доп. поля]] → CSV, по убыванию выбранного года, с местами */
+  function csvYears(fileName, textHead, rows, totalTys, extraHead, valHead) {
+    var y = yr(), k = yi(y), place = 0;
+    rows.sort(function (a, b) {
+      for (var j = k; j >= 0; j--) { if (b[1][j] !== a[1][j]) return b[1][j] - a[1][j]; }
+      for (j = k + 1; j < YRS.length; j++) { if (b[1][j] !== a[1][j]) return b[1][j] - a[1][j]; }
+      return 0;
+    });
+    U.downloadCsv(fileName,
+      ['Место ' + y].concat(textHead, YRS.map(function (yy) { return (valHead || '') + yy + ', тыс. $'; }),
+        [k ? 'Изменение ' + y + ' к ' + (y - 1) : 'Изменение'], totalTys ? ['Доля ' + y + ', %'] : [], extraHead || []),
+      rows.map(function (r) {
+        var v = r[1], cur = v[k];
+        return [cur > 0 ? ++place : ''].concat(r[0], v.map(numCsv), [k ? (v[k - 1] > 0 || cur > 0 ? delta(v[k - 1], cur) : '') : ''],
+          totalTys ? [pctCsv(totalTys > 0 ? cur / totalTys * 100 : 0)] : [], r[2] || []);
+      }));
+  }
+
   function ensureCountry(c) {
     if (window.KZX && window.KZX[c]) return Promise.resolve();
     return loadScript('data/kzx/c_' + c + '.js');
@@ -185,7 +218,7 @@
   }
 
   /** rows: [{name, v: [6 лет], isKZ}] → таблица поставщиков с долями от total (год y и предыдущий) */
-  function supplierTable(rows, total, y) {
+  function supplierTable(rows, total, y, head) {
     var k = yi(y), pk = k && hasC(D(), k - 1) ? 1 : 0;   // предыдущий год — только если за него есть данные Comtrade
     var max = rows.reduce(function (m, s) { return Math.max(m, share(s.v[k], total)); }, 0) || 1;
     var body = rows.map(function (s, i) {
@@ -197,9 +230,20 @@
         '<td><div class="bar"><div class="bar__track"><div class="bar__fill" style="width:' + Math.min(sh / max * 100, 100) + '%"></div></div>' +
         '<span class="bar__val">' + pctTxt(sh) + '</span></div></td></tr>';
     }).join('');
-    return '<div class="card"><div class="card__body card__body--flush"><table class="table"><thead><tr><th>#</th><th data-hint="Место страны среди поставщиков этого товара">Страна</th>' +
+    return '<div class="card">' + (head || '') + '<div class="card__body card__body--flush"><table class="table"><thead><tr><th>#</th><th data-hint="Место страны среди поставщиков этого товара">Страна</th>' +
       (pk ? '<th class="num" data-hint="Сумма за год, млн долларов США">' + (y - 1) + ', млн $</th>' : '') + '<th class="num">' + y + ', млн $</th>' + (pk ? '<th class="num" data-hint="Изменение ' + y + ' года к ' + (y - 1) + '">Δ</th>' : '') + '<th data-hint="Доля страны в импорте этого товара">Доля ' + y + '</th></tr></thead><tbody>' + body + '</tbody></table></div></div>';
   }
+
+  function cardHead(title, sub, btn) {
+    return '<div class="card__head"><div><div class="card__title">' + title + '</div>' + (sub ? '<div class="card__sub">' + sub + '</div>' : '') + '</div>' + (btn || '') + '</div>';
+  }
+  /** CSV таблицы поставщиков товара (конкуренты и Казахстан) */
+  function supplierCsv(d, h, rows, total, y) {
+    var k = yi(y);
+    csvYears('kz_export_' + d.c + '_hs' + h + '_suppliers_' + y + '.csv', ['Страна'],
+      rows.map(function (s) { return [[s.isKZ ? 'Казахстан' : s.name], s.v.map(function (v) { return v / 1000; })]; }), total / 1000);
+  }
+  var SUP_HINT = 'Скачать таблицу поставщиков в CSV: суммы за 2020–2025, изменение и доля. В данных — страны, входившие в топ-8 поставщиков товара хотя бы в одном году, и Казахстан';
 
   function subOf(h) { var n = D().N[h] || []; return n[3] || industryOf(h); }
   function barCell(sh, max) {
@@ -209,7 +253,7 @@
 
   /** Список товаров (на экране страны) в стиле «Импорта КЗ»: #, код, товар, подотрасль, цифры.
       Нажатие на строку раскрывает под ней круговую диаграмму поставщиков. kind: 'A' | 'B' */
-  function goodsTable(list, cols, y, kind) {
+  function goodsTable(list, cols, y, kind, cardHead) {
     var k = yi(y);
     var head = '<th>#</th><th>Код HS6</th><th>Товар</th><th data-hint="Отрасль экономики, к которой относится товар (классификация СВОД)">Подотрасль</th>' +
       cols.map(function (c) { return '<th' + (c[2] ? ' class="num"' : '') + hA(c[0]) + '>' + c[0] + '</th>'; }).join('');
@@ -220,7 +264,7 @@
         '<td class="cell-sub">' + esc(subOf(r[0])) + '</td>' +
         cols.map(function (c) { return '<td' + (c[2] ? ' class="num"' : '') + '>' + c[1](r, k) + '</td>'; }).join('') + '</tr>';
     }).join('');
-    return '<div class="card"><div class="card__body card__body--flush"><table class="table table--goods"><thead><tr>' + head + '</tr></thead><tbody>' + body + '</tbody></table></div></div>';
+    return '<div class="card">' + (cardHead || '') + '<div class="card__body card__body--flush"><table class="table table--goods"><thead><tr>' + head + '</tr></thead><tbody>' + body + '</tbody></table></div></div>';
   }
 
   /** Раскрывающаяся строка: круговая диаграмма и таблица поставщиков товара + переход к полному анализу */
@@ -292,13 +336,33 @@
         kpi('Товаров HS6 от КЗ (' + y + ')', String(nA), 'потенциал входа: ' + d.B.length + ' кодов') +
       '</div>' +
       secTitle('Что Казахстан поставляет: КЗ → ' + esc(d.n), 'Топ-15 кодов HS6 по поставкам КЗ, ' + y + ' · нажмите на строку, чтобы увидеть поставщиков и перейти к анализу. Полный список — в поле «Товар HS6» выше.') +
-      (topA.length ? goodsTable(topA, colsA, y, 'A')
+      (topA.length ? goodsTable(topA, colsA, y, 'A', cardHead('Топ-' + topA.length + ' из ' + nA + ' товаров', 'млн $ · поставки КЗ — БНС РК, импорт страны — UN Comtrade',
+          csvBtn('csvA', 'Скачать CSV (все товары)', 'Скачать все товары, которые Казахстан поставлял в эту страну за 2020–2025 (не только топ-15), в CSV')))
         : '<p class="empty">В ' + y + ' году Казахстан не поставлял товары в эту страну ни по статистике РК, ни по данным самой страны.</p>') +
       secTitle('Потенциал входа', 'Крупнейшие товары в импорте ' + esc(d.gen || d.n) + ' (2025), которые Казахстан туда не поставляет, но экспортирует в другие страны · нажмите на строку, чтобы увидеть поставщиков') +
       goodsTable(topB, [
         ['Импорт страны ' + y + ', млн $', function (r, k) { return hc ? '<strong>' + U.mln(r[1][k]) + '</strong>' : '<span class="small">—</span>'; }, 1],
         ['Экспорт КЗ в мир ' + y + ', млн $', function (r, k) { return U.mln(r[2][k]); }, 1],
-        ['Поставщиков ' + y, function (r, k) { return hc ? String(r[3][k]) : '—'; }, 1]], y, 'B');
+        ['Поставщиков ' + y, function (r, k) { return hc ? String(r[3][k]) : '—'; }, 1]], y, 'B',
+        cardHead('Топ-' + topB.length + ' из ' + d.B.length + ' товаров', 'млн $ · импорт страны — UN Comtrade, экспорт КЗ в мир — БНС РК',
+          csvBtn('csvB', 'Скачать CSV (все товары)', 'Скачать все товары потенциала входа (' + d.B.length + ', не только топ-15) в CSV: импорт страны и экспорт КЗ в мир за 2020–2025')));
+    onCsv('csvA', function () {
+      csvYears('kz_export_' + d.c + '_supplied_' + y + '.csv', ['Код HS6', 'Товар', 'Подотрасль'],
+        d.A.filter(function (r) { return r[1].some(function (v) { return v > 0; }) || (r[6] || []).some(function (v) { return v > 0; }); })
+          .map(function (r) {
+            return [[r[0], nameOf(r[0]), subOf(r[0])], r[1].map(function (v) { return v / 1000; }),
+              [hc ? tys(impOf(r, k)) : '', hc ? tys(r[2][k]) : '', hc ? pctCsv(r[2][k] > 0 ? r[1][k] / r[2][k] * 100 : 0) : '']];
+          }), 0,
+        ['Поставки КЗ по данным страны ' + y + ', тыс. $', 'Импорт страны ' + y + ', тыс. $', 'Доля КЗ в импорте товара ' + y + ', %'], 'КЗ ');
+    });
+    onCsv('csvB', function () {
+      csvYears('kz_export_' + d.c + '_potential_' + y + '.csv', ['Код HS6', 'Товар', 'Подотрасль'],
+        d.B.map(function (r) {
+          return [[r[0], nameOf(r[0]), subOf(r[0])], r[1].map(function (v) { return v / 1000; }),
+            YRS.map(function (yy, j) { return tys(r[2][j]); }).concat([hc ? String(r[3][k]) : ''])];
+        }), 0,
+        YRS.map(function (yy) { return 'Экспорт КЗ в мир ' + yy + ', тыс. $'; }).concat(['Поставщиков ' + y]), 'Импорт страны ');
+    });
 
     openHs = null;
     $('view').querySelectorAll('tr[data-hs]').forEach(function (tr) {
@@ -364,7 +428,7 @@
           '<div class="card__body"><div class="chart-wrap chart-wrap--bar"><canvas id="ch2"></canvas></div></div></div>' +
       '</div>' +
       secTitle('Страны-поставщики', hc ? 'Топ-' + rivals.length + ' конкурентов и Казахстан · доли от импорта товара в ' + y + ' году' : '') +
-      (hc ? supplierTable(all, total, y) : noc) +
+      (hc ? supplierTable(all, total, y, cardHead('Конкуренты и Казахстан', 'млн $ · UN Comtrade', csvBtn('csvSup', 'Скачать CSV', SUP_HINT))) : noc) +
       secTitle('Аналитическая справка') +
       '<div class="brief"><div class="brief__title">' + esc(d.n) + ' · HS ' + h + ' · ' + y + '</div>' +
         '<div class="brief__body">' +
@@ -386,7 +450,8 @@
 
     if (hc) Charts.doughnut('ch1', 'leg1', doughnutItems(rivals, total, k, PAL, kz));
     Charts.bar('ch2', YRS.map(String), r[1].map(function (v) { return Math.round(v / 1e5) / 10; }),
-      YRS.map(function (yy) { return yy === y ? '#00803d' : 'rgba(0,128,61,.25)'; }), ' млн $');
+      YRS.map(function (yy) { return yy === y ? '#003318' : '#00803d'; }), ' млн $', { labels: 1 });
+    onCsv('csvSup', function () { supplierCsv(d, h, all, total, y); });
   }
 
   /* Кейс 2: потенциал входа */
@@ -420,7 +485,7 @@
           '<div class="card__body"><div class="chart-wrap chart-wrap--bar"><canvas id="ch2"></canvas></div></div></div>' +
       '</div>' +
       secTitle('Страны-поставщики', 'Топ-' + rivals.length + ' поставщиков · ' + esc(d.n) + ', ' + y) +
-      supplierTable(rivals, total, y) +
+      supplierTable(rivals, total, y, cardHead('Поставщики товара', 'млн $ · UN Comtrade', csvBtn('csvSup', 'Скачать CSV', SUP_HINT))) +
       '<div class="opp" style="margin-top:20px"><b>КЗ не поставляет HS ' + h + ' в эту страну, но экспортирует его в мир на ' + mln(world) + '</b><strong>1–3% рынка = ' + U.nf1.format(pot[0]) + '–' + U.nf1.format(pot[1]) + ' млн $/год</strong></div>' +
       secTitle('Аналитическая справка') +
       '<div class="brief brief--light"><div class="brief__title">Потенциал входа · ' + esc(d.n) + ' · HS ' + h + '</div>' +
@@ -435,7 +500,8 @@
         '</div></div></div>';
 
     Charts.doughnut('ch1', 'leg1', doughnutItems(rivals, total, k, PAL2, null));
-    Charts.bar('ch2', ['1% рынка', '3% рынка', '5% рынка'], pot, ['rgba(0,128,61,.3)', 'rgba(0,128,61,.6)', '#00803d'], ' млн $');
+    onCsv('csvSup', function () { supplierCsv(d, h, rivals, total, y); });
+    Charts.bar('ch2', ['1% рынка', '3% рынка', '5% рынка'], pot, ['rgba(0,128,61,.3)', 'rgba(0,128,61,.6)', '#00803d'], ' млн $', { labels: 1 });
   }
 
   function renderGood() {
@@ -452,54 +518,131 @@
     if (state.good) renderGood(); else renderCountry();
   }
 
-  /* ---------- Общая картина: рейтинг партнёров и «Кто и что покупает» (data/kzo.js, статистика РК) ---------- */
-  var ovYear = '2025';
+  /* ---------- Общая картина экспорта (data/kzo.js — рейтинг и «Кто и что покупает», data/kzo2.js — итоги, покупатели, топ-30; БНС РК) ----------
+     Устроена так же, как страница «Импорт Казахстана»; год — из «Года анализа» в шапке. */
+  var nfPct = new Intl.NumberFormat('ru', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+  function fmt1(v) { return v > 0 ? nfPct.format(v) : '—'; }
+  function dlt(cur, prev) {
+    if (!(prev > 0)) return cur > 0 ? 'новый' : '';
+    var x = (cur / prev - 1) * 100;
+    return (x >= 0 ? '+' : '−') + nfPct.format(Math.abs(x)) + '%';
+  }
+  function ovBar(sh, max) {
+    return '<div class="bar"><div class="bar__track"><div class="bar__fill" style="width:' + Math.max(1, Math.min(sh / (max || 1) * 100, 100)) + '%"></div></div>' +
+      '<span class="bar__val">' + nfPct.format(sh) + '%</span></div>';
+  }
   function renderOverview() {
-    loadScript('data/kzo.js').then(function () {
-      var O = window.KZO, box = $('kzOverview'); if (!O || !box) return;
+    Promise.all([loadScript('data/kzo.js'), loadScript('data/kzo2.js')]).then(function () {
+      var O = window.KZO, box = $('kzOverview'); if (!O || !window.KZO2 || !box) return;
       box.innerHTML = '<div class="kzo__head"><h2>Общая картина экспорта Казахстана</h2>' +
-        '<p>Весь экспорт Казахстана по национальной статистике РК (СВОД 2020–2025): кто главные покупатели и что именно они покупают.</p></div>';
-      // рейтинг
-      var c1 = U.el('section', { class: 'card' }, [
+        '<p>Весь экспорт Казахстана по национальной статистике РК (СВОД 2020–2025): динамика, главные покупатели, что именно они покупают и крупнейшие товарные позиции. Год — из «Года анализа» вверху страницы.</p></div>' +
+        '<div class="card"><div class="card__head"><div><div class="card__title">Экспорт Казахстана по годам</div><div class="card__sub">млрд $ · БНС РК, 2020–2025 · выбранный год выделен тёмным</div></div><span class="badge badge--green">Динамика</span></div>' +
+          '<div class="card__body"><div class="chart-wrap chart-wrap--bar"><canvas id="chartExpYears"></canvas></div></div></div>' +
+        '<div id="ovRank"></div>' +
+        '<div class="sec"><h2 class="sec__title">Страны-покупатели</h2><p class="sec__sub" id="ovBuySub"></p></div>' +
+        '<div class="card">' + cardHead('Поставки по годам', 'млн $ · выбранный год выделен',
+            csvBtn('ovBuyCsv', 'Скачать CSV (все страны)', 'Скачать все страны-покупатели (не только топ-10) в CSV: экспорт КЗ за 2020–2025, изменение и доля (открывается в Excel)')) +
+          '<div class="card__body card__body--flush"><table class="table"><thead><tr id="ovBuyHead"></tr></thead><tbody id="ovBuyBody"></tbody></table></div></div>' +
+        '<div id="ovHeat"></div>' +
+        '<div class="sec"><h2 class="sec__title">Топ-30 товарных позиций HS6</h2><p class="sec__sub" id="ovHsSub"></p></div>' +
+        '<div class="card"><div class="card__head"><div><div class="card__title">Детализация по кодам HS6</div><div class="card__sub">Поиск по 6-значному коду, названию товара или подотрасли</div></div>' +
+          '<div class="toolbar" style="margin:0"><input class="filter" type="search" id="ovHsFilter" data-hint="Оставить в таблице только товары с этим кодом, словом в названии или подотрасли" placeholder="Код HS или название…" aria-label="Фильтр товаров">' +
+          csvBtn('ovHsCsv', 'Скачать CSV (все позиции)', 'Скачать все товарные позиции HS6 экспорта (не только топ-30) в CSV: стоимость за 2020–2025, изменение и доля. Если в поиске есть текст — только подходящие позиции') + '</div></div>' +
+          '<div class="card__body card__body--flush"><table class="table"><thead><tr><th>#</th><th data-hint="Код товара по ТН ВЭД: 6 знаков">Код HS6</th><th>Товар</th><th data-hint="Отрасль экономики, к которой относится товар (классификация СВОД)">Подотрасль</th>' +
+          '<th class="num" id="ovHsPrev"></th><th class="num" id="ovHsCur"></th><th class="num" id="ovHsDelta">Δ</th><th id="ovHsShare">Доля</th></tr></thead><tbody id="ovHsBody"></tbody></table></div></div>';
+
+      // рейтинг партнёров (как было)
+      $('ovRank').appendChild(U.el('section', { class: 'card' }, [
         U.el('div', { class: 'card__head' }, [U.el('div', null, [U.el('div', { class: 'card__title', text: 'Как менялся рейтинг партнёров' }),
           U.el('div', { class: 'card__sub', text: 'Место страны по объёму экспорта Казахстана, 2020–2025. Показаны ведущие покупатели 2025 года; пунктир — место ниже шкалы. Наведите на линию, чтобы выделить страну.' })])]),
-        U.el('div', { class: 'card__body' }, [U.rankChart(O.rank, O.years, { top: 5 })])]);
-      box.appendChild(c1);
-      // кто и что покупает
-      var body = U.el('div', { class: 'card__body card__body--flush' });
-      var seg = U.el('div', { class: 'rk-seg' });
-      Object.keys(O.buy).sort().forEach(function (yy) {
-        seg.appendChild(U.el('button', { type: 'button', text: yy, "data-hint": "Показать данные за " + yy + " год", 'aria-pressed': String(yy === ovYear), onclick: function () { ovYear = yy; drawBuy(); } }));
+        U.el('div', { class: 'card__body' }, [U.rankChart(O.rank, O.years, { top: 5 })])]));
+      $('ovHeat').innerHTML = '<section class="card"><div class="card__head"><div><div class="card__title" id="ovHeatTitle">Кто и что покупает</div>' +
+        '<div class="card__sub">Доля товарной группы в экспорте Казахстана в каждую страну, %. Восемь крупнейших покупателей выбранного года; чем насыщеннее цвет — тем больше доля.</div></div></div>' +
+        '<div class="card__body card__body--flush" id="ovHeatBody"></div></section>';
+
+      $('ovHsFilter').addEventListener('input', drawOvHs);
+      onCsv('ovBuyCsv', function () {
+        var P = window.KZO2, k = yi(yr());
+        csvYears('kz_export_buyers_' + yr() + '.csv', ['Страна'],
+          P.buy.map(function (r) { return [[r[0]], r.slice(1).map(function (v) { return v * 1000; })]; }), P.tot[k] * 1000);
       });
-      var c2 = U.el('section', { class: 'card' }, [
-        U.el('div', { class: 'card__head' }, [U.el('div', null, [U.el('div', { class: 'card__title', text: 'Кто и что покупает' }),
-          U.el('div', { class: 'card__sub', text: 'Доля товарной группы в экспорте Казахстана в каждую страну, %. Восемь крупнейших покупателей выбранного года; чем насыщеннее цвет — тем больше доля.' })]), seg]),
-        body]);
-      box.appendChild(c2);
-      function drawBuy() {
-        [].forEach.call(seg.children, function (b) { b.setAttribute('aria-pressed', String(b.textContent === ovYear)); });
-        var rows = O.buy[ovYear] || [], G = O.groups, other = G.length - 1;
-        var sums = G.map(function (g, i) { return rows.reduce(function (s, r) { return s + r[2][i]; }, 0); });
-        var order = G.map(function (g, i) { return i; }).filter(function (i) { return i !== other && sums[i] > 0; })
-          .sort(function (a, b) { return sums[b] - sums[a]; });
-        var keep = order.slice(0, 10), rest = order.slice(10).concat([other]);
-        function cell(v, tot) {
-          if (!v) return '<td class="num heat">—</td>';
-          var p = v / tot * 100, a = Math.pow(Math.min(1, p / 100), 0.55) * 0.9;
-          return '<td class="num heat' + (a > 0.5 ? ' is-dark' : '') + '" style="background:rgba(0,128,61,' + a.toFixed(3) + ')" data-hint="Экспорт группы в эту страну: ' + U.money(v) + '">' +
-            (p < 0.1 ? '&lt;0,1' : U.nf1.format(p)) + '</td>';
-        }
-        var h = '<table class="table heat-table"><thead><tr><th>Товарная группа</th>' + rows.map(function (r) {
-          return '<th class="num">' + esc(r[0]) + '<span class="heat-tot">' + U.money(r[1]) + '</span></th>'; }).join('') + '</tr></thead><tbody>';
-        keep.forEach(function (i) { h += '<tr><td class="name">' + esc(G[i]) + '</td>' + rows.map(function (r) { return cell(r[2][i], r[1]); }).join('') + '</tr>'; });
-        h += '<tr class="heat-other"><td class="name">Прочая продукция</td>' + rows.map(function (r) {
-          return cell(rest.reduce(function (s, i) { return s + r[2][i]; }, 0), r[1]); }).join('') + '</tr>';
-        h += '</tbody></table>';
-        body.innerHTML = '<div class="heat-wrap">' + h + '</div>' +
-          '<p class="small heat-note">Группы составлены по кодам ТН ВЭД: нефть и нефтепродукты — 2707, 2709–2713; уран — 2612, 2844; газ, уголь и топливо — остальная группа 27; руды — 26; драгметаллы — 71; металлы — 72–83; агропродукция — 01–24; химия — 28–40; машины — 84, 85, 90–92; транспорт — 86–89; минеральные материалы — 25, 68–70. Наведите на ячейку, чтобы увидеть сумму.</p>';
-      }
-      drawBuy();
+      onCsv('ovHsCsv', function () {
+        return loadScript('data/kz_export_all.js').then(function () {
+          var A = window.KZ_EXPORT_ALL, P = window.KZO2, k = yi(yr()), f = $('ovHsFilter').value.toLowerCase();
+          csvYears('kz_export_hs6_' + yr() + '.csv', ['Код HS6', 'Товар', 'Подотрасль'],
+            A.hs.filter(function (h) {
+              return !f || h[0].indexOf(f) >= 0 || A.N[h[1]].toLowerCase().indexOf(f) >= 0 || h[2].toLowerCase().indexOf(f) >= 0;
+            }).map(function (h) { return [[h[0], A.N[h[1]], h[2]], h.slice(3)]; }), P.tot[k] * 1000);
+        });
+      });
+      drawOverview();
     }).catch(function () {});
+  }
+
+  function drawOverview() {
+    var P = window.KZO2, O = window.KZO;
+    if (!P || !O || !$('ovBuyBody')) return;
+    var y = yr(), k = yi(y), p = k ? y - 1 : null, t = P.tot[k];
+    Charts.bar('chartExpYears', YRS.map(String), P.tot.map(function (v) { return Math.round(v / 10) / 100; }),
+      YRS.map(function (yy, i) { return i === k ? '#003318' : '#00803d'; }), ' млрд $', { labels: 2 });
+
+    // покупатели
+    var rows = P.buy.slice().sort(function (a, b) { return b[k + 1] - a[k + 1]; }).slice(0, 10);
+    var mx = rows.length ? rows[0][k + 1] / t * 100 : 1;
+    $('ovBuySub').textContent = 'Топ-10 крупнейших покупателей казахстанских товаров в ' + y + ' году · экспорт за 2020–2025, млн $ · всего стран-покупателей в ' + y + ': ' + P.nBuy[k];
+    $('ovBuyHead').innerHTML = '<th>#</th><th>Страна</th>' + YRS.map(function (yy, i) { return '<th class="num' + (i === k ? ' is-cur' : '') + '">' + yy + '</th>'; }).join('') +
+      '<th class="num" data-hint="' + esc(p ? 'Изменение ' + y + ' года к ' + p + ' году' : 'Нет предыдущего года для сравнения') + '">Δ ' + (p ? String(y).slice(2) + '/' + String(p).slice(2) : '') + '</th>' +
+      '<th data-hint="Доля страны в общем экспорте Казахстана за ' + y + ' год">Доля ' + y + '</th>';
+    $('ovBuyBody').innerHTML = rows.map(function (r, i) {
+      var d = k ? dlt(r[k + 1], r[k]) : '';
+      return '<tr><td><span class="rank ' + (RANK[i] || '') + '">' + (i + 1) + '</span></td><td>' + esc(r[0]) + '</td>' +
+        YRS.map(function (yy, j) { return '<td class="num' + (j === k ? ' is-cur' : '') + '">' + (j === k ? '<strong>' + fmt1(r[j + 1]) + '</strong>' : fmt1(r[j + 1])) + '</td>'; }).join('') +
+        '<td class="num ' + U.signClass(d) + '">' + esc(d) + '</td><td>' + ovBar(Math.round(r[k + 1] / t * 1000) / 10, mx) + '</td></tr>';
+    }).join('');
+
+    // кто и что покупает
+    var ovYear = String(y);
+    $('ovHeatTitle').textContent = 'Кто и что покупает · ' + ovYear;
+    var brows = O.buy[ovYear] || [], G = O.groups, other = G.length - 1;
+    var sums = G.map(function (g, i) { return brows.reduce(function (s, r) { return s + r[2][i]; }, 0); });
+    var order = G.map(function (g, i) { return i; }).filter(function (i) { return i !== other && sums[i] > 0; })
+      .sort(function (a, b) { return sums[b] - sums[a]; });
+    var keep = order.slice(0, 10), rest = order.slice(10).concat([other]);
+    function cell(v, tot) {
+      if (!v) return '<td class="num heat">—</td>';
+      var pp = v / tot * 100, a = Math.pow(Math.min(1, pp / 100), 0.55) * 0.9;
+      return '<td class="num heat' + (a > 0.5 ? ' is-dark' : '') + '" style="background:rgba(0,128,61,' + a.toFixed(3) + ')" data-hint="Экспорт группы в эту страну: ' + U.money(v) + '">' +
+        (pp < 0.1 ? '&lt;0,1' : U.nf1.format(pp)) + '</td>';
+    }
+    var h = '<table class="table heat-table"><thead><tr><th>Товарная группа</th>' + brows.map(function (r) {
+      return '<th class="num">' + esc(r[0]) + '<span class="heat-tot">' + U.money(r[1]) + '</span></th>'; }).join('') + '</tr></thead><tbody>';
+    keep.forEach(function (i) { h += '<tr><td class="name">' + esc(G[i]) + '</td>' + brows.map(function (r) { return cell(r[2][i], r[1]); }).join('') + '</tr>'; });
+    h += '<tr class="heat-other"><td class="name">Прочая продукция</td>' + brows.map(function (r) {
+      return cell(rest.reduce(function (s, i) { return s + r[2][i]; }, 0), r[1]); }).join('') + '</tr>';
+    h += '</tbody></table>';
+    $('ovHeatBody').innerHTML = '<div class="heat-wrap">' + h + '</div>' +
+      '<p class="small heat-note">Группы составлены по кодам ТН ВЭД: нефть и нефтепродукты — 2707, 2709–2713; уран — 2612, 2844; газ, уголь и топливо — остальная группа 27; руды — 26; драгметаллы — 71; металлы — 72–83; агропродукция — 01–24; химия — 28–40; машины — 84, 85, 90–92; транспорт — 86–89; минеральные материалы — 25, 68–70. Наведите на ячейку, чтобы увидеть сумму.</p>';
+
+    drawOvHs();
+  }
+
+  function drawOvHs() {
+    var P = window.KZO2; if (!P || !$('ovHsBody')) return;
+    var y = yr(), k = yi(y), p = k ? y - 1 : null, t = P.tot[k], f = ($('ovHsFilter').value || '').toLowerCase();
+    var all = P.hs.filter(function (h) { return h[3 + k] > 0; }).sort(function (a, b) { return b[3 + k] - a[3 + k]; }).slice(0, 30);
+    var rows = all.filter(function (h) { return !f || h[0].indexOf(f) >= 0 || h[1].toLowerCase().indexOf(f) >= 0 || h[2].toLowerCase().indexOf(f) >= 0; });
+    var mx = all.length ? all[0][3 + k] / t * 100 : 1;
+    $('ovHsSub').textContent = 'Крупнейшие товарные позиции экспорта Казахстана в ' + y + ' году · показано 30 из ' + U.nf0.format(P.nHS[k]);
+    $('ovHsPrev').textContent = (p || '—') + ', млн $'; $('ovHsCur').textContent = y + ', млн $';
+    $('ovHsDelta').setAttribute('data-hint', p ? 'Изменение ' + y + ' года к ' + p + ' году' : 'Нет предыдущего года для сравнения');
+    $('ovHsShare').setAttribute('data-hint', 'Доля в общем экспорте Казахстана за ' + y + ' год');
+    $('ovHsBody').innerHTML = rows.length ? rows.map(function (h, i) {
+      var cur = h[3 + k], prev = k ? h[2 + k] : 0, d = k ? dlt(cur, prev) : '';
+      return '<tr><td class="small">' + (i + 1) + '</td><td><span class="code">' + esc(h[0]) + '</span></td>' +
+        '<td class="cell-name">' + esc(h[1]) + '</td><td class="cell-sub">' + esc(h[2]) + '</td>' +
+        '<td class="num">' + (k ? fmt1(prev) : '—') + '</td><td class="num"><strong>' + fmt1(cur) + '</strong></td>' +
+        '<td class="num ' + U.signClass(d) + '">' + esc(d) + '</td><td>' + ovBar(Math.round(cur / t * 1000) / 10, mx) + '</td></tr>';
+    }).join('') : '<tr><td colspan="8" class="empty">Ничего не найдено. Попробуйте другой код или слово.</td></tr>';
   }
 
   /* ---------- Запуск ---------- */
@@ -508,7 +651,7 @@
   buildCountrySelect();
   $('countrySelect').addEventListener('change', onCountryChange);
   $('goodSelect').addEventListener('change', onGoodChange);
-  $('yearSelect').addEventListener('change', rerender);
+  $('yearSelect').addEventListener('change', function () { rerender(); drawOverview(); });
   var timer;
   $('goodFilter').addEventListener('input', function () {
     clearTimeout(timer);
