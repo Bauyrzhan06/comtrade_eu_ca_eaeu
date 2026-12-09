@@ -10,6 +10,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
 <link rel="stylesheet" href="assets/css/base.css?v=20261209h">
 <link rel="stylesheet" href="assets/css/kz.css?v=20261209h">
+<style>.kzi-year{margin-top:14px;display:flex;align-items:center;gap:10px;font-weight:600}.kzi-year .filter{min-width:120px;cursor:pointer;color:#1a1d1b;background:#fff;font-weight:600}</style>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
 </head>
 <body>
@@ -20,21 +21,30 @@
 
   <section class="hero">
     <div class="crumbs"><a href="index.html">Главная</a><span>›</span><b>Импорт Казахстана</b></div>
-    <span class="hero__badge">UN Comtrade 2024–2025</span>
+    <span class="hero__badge">БНС РК 2020–2025</span>
     <h1>Импорт Казахстана</h1>
-    <p class="hero__sub">Детальная структура импорта Республики Казахстан по странам-поставщикам, отраслям (классификация СВОД) и товарным позициям HS6.</p>
+    <p class="hero__sub">Детальная структура импорта Республики Казахстан по странам-поставщикам, отраслям (классификация СВОД) и товарным позициям HS6. Данные национальной статистики (БНС РК) за 2020–2025 годы — выберите год.</p>
+    <div class="kzi-year"><label for="yearSelect">Год анализа</label> <select class="filter" id="yearSelect" data-hint="Год, за который показаны все цифры страницы" aria-label="Год анализа"></select></div>
   </section>
 
   <div class="kpi-row" id="kpis"></div>
 
+  <div class="card" style="margin-top:20px">
+    <div class="card__head">
+      <div><div class="card__title">Импорт Казахстана по годам</div><div class="card__sub">млрд $ · БНС РК, 2020–2025 · выбранный год выделен тёмным</div></div>
+      <span class="badge badge--green">Динамика</span>
+    </div>
+    <div class="card__body"><div class="chart-wrap chart-wrap--bar"><canvas id="chartYears"></canvas></div></div>
+  </div>
+
   <div class="sec" id="charts">
-    <h2 class="sec__title">Дашборд импорта · 2025</h2>
+    <h2 class="sec__title" id="dashTitle">Дашборд импорта · 2025</h2>
     <p class="sec__sub">Распределение по странам-поставщикам и отраслевой структуре</p>
   </div>
   <div class="grid-2">
     <div class="card">
       <div class="card__head">
-        <div><div class="card__title">Откуда везут — Топ-10 поставщиков</div><div class="card__sub">Доля в общем импорте 2025 года</div></div>
+        <div><div class="card__title">Откуда везут — Топ-10 поставщиков</div><div class="card__sub" id="supChartSub">Доля в общем импорте 2025 года</div></div>
         <span class="badge badge--green">Топ-10</span>
       </div>
       <div class="card__body"><div class="chart-split">
@@ -44,7 +54,7 @@
     </div>
     <div class="card">
       <div class="card__head">
-        <div><div class="card__title">Что везут — Структура по отраслям</div><div class="card__sub">Классификация СВОД, импорт 2025</div></div>
+        <div><div class="card__title">Что везут — Структура по отраслям</div><div class="card__sub" id="indChartSub">Классификация СВОД, импорт 2025</div></div>
         <span class="badge badge--gold">СВОД</span>
       </div>
       <div class="card__body"><div class="chart-split">
@@ -56,22 +66,22 @@
 
   <div class="sec">
     <h2 class="sec__title">Страны-поставщики</h2>
-    <p class="sec__sub">Топ-10 крупнейших экспортёров в Казахстан, 2024–2025</p>
+    <p class="sec__sub" id="supSub">Топ-10 крупнейших экспортёров в Казахстан, 2024–2025</p>
   </div>
   <div class="card"><div class="card__body card__body--flush">
     <table class="table">
-      <thead><tr><th>#</th><th>Страна</th><th class="num">2024, млн $</th><th class="num">2025, млн $</th><th class="num" data-hint="Изменение 2025 года к 2024 году">Δ</th><th data-hint="Доля страны в общем импорте Казахстана">Доля 2025</th></tr></thead>
+      <thead><tr><th>#</th><th>Страна</th><th class="num" id="supPrev">2024, млн $</th><th class="num" id="supCur">2025, млн $</th><th class="num" id="supDelta" data-hint="Изменение 2025 года к 2024 году">Δ</th><th id="supShare" data-hint="Доля страны в общем импорте Казахстана">Доля 2025</th></tr></thead>
       <tbody id="suppliersBody"></tbody>
     </table>
   </div></div>
 
   <div class="sec">
     <h2 class="sec__title">Отраслевая структура импорта</h2>
-    <p class="sec__sub">Распределение по отраслям промышленности (СВОД), 2025</p>
+    <p class="sec__sub" id="indSub">Распределение по отраслям промышленности (СВОД), 2025</p>
   </div>
   <div class="card"><div class="card__body card__body--flush">
     <table class="table">
-      <thead><tr><th>#</th><th data-hint="Отрасль, к которой относятся ввозимые товары (классификация СВОД)">Отрасль</th><th class="num">2025, млн $</th><th data-hint="Доля в общем объёме импорта за 2025 год">Доля</th></tr></thead>
+      <thead><tr><th>#</th><th data-hint="Отрасль, к которой относятся ввозимые товары (классификация СВОД)">Отрасль</th><th class="num" id="indCur">2025, млн $</th><th id="indShare" data-hint="Доля в общем объёме импорта за 2025 год">Доля</th></tr></thead>
       <tbody id="industryBody"></tbody>
     </table>
   </div></div>
@@ -87,7 +97,7 @@
     </div>
     <div class="card__body card__body--flush">
       <table class="table">
-        <thead><tr><th>#</th><th data-hint="Код товара по ТН ВЭД: 6 знаков">Код HS6</th><th>Товар</th><th data-hint="Отрасль экономики, к которой относится товар (классификация СВОД)">Подотрасль</th><th class="num">2024, млн $</th><th class="num">2025, млн $</th><th class="num" data-hint="Изменение 2025 года к 2024 году">Δ</th><th data-hint="Доля в общем объёме импорта за 2025 год">Доля</th></tr></thead>
+        <thead><tr><th>#</th><th data-hint="Код товара по ТН ВЭД: 6 знаков">Код HS6</th><th>Товар</th><th data-hint="Отрасль экономики, к которой относится товар (классификация СВОД)">Подотрасль</th><th class="num" id="hsPrev">2024, млн $</th><th class="num" id="hsCur">2025, млн $</th><th class="num" id="hsDelta" data-hint="Изменение 2025 года к 2024 году">Δ</th><th id="hsShare" data-hint="Доля в общем объёме импорта за 2025 год">Доля</th></tr></thead>
         <tbody id="hsBody"></tbody>
       </table>
     </div>
@@ -97,11 +107,11 @@
 
 <div id="app-footer"></div>
 
-<script src="data/kz_import.js?v=20261204v"></script>
+<script src="data/kz_import.js?v=20261209k"></script>
 <script src="assets/js/common.js?v=20261209h"></script>
 <script src="assets/js/components.js?v=20261209h"></script>
 <script src="assets/js/hints.js?v=20261209h"></script>
 <script src="assets/js/charts.js?v=20261209h"></script>
-<script src="assets/js/kazakhstan.js?v=20261209h"></script>
+<script src="assets/js/kazakhstan.js?v=20261209k"></script>
 </body>
 </html>
