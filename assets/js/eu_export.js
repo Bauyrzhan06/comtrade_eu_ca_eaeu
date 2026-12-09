@@ -45,9 +45,25 @@
       el('div', { class: 'card__body card__body--flush' }, [body])
     ]);
   }
-  function csvBtn(name, head, rows) {
-    return el('button', { class: 'btn btn--outline btn--sm', type: 'button', "data-hint": "Скачать таблицу целиком в CSV (открывается в Excel)", text: "Скачать CSV", onclick: function () { U.downloadCsv(name, head, rows()); } });
+  /* Кнопка CSV: полный список (все страны / все товары) грузится по нажатию из data/eux_full/<экспортёр>.js */
+  function csvBtn(name, head, rows, label, hint) {
+    var b = el('button', { class: 'btn btn--outline btn--sm', type: 'button', "data-hint": hint || "Скачать таблицу целиком в CSV (открывается в Excel)", text: label || "Скачать CSV",
+      onclick: function () {
+        var txt = b.textContent; b.disabled = true; b.textContent = 'Загрузка…';
+        Promise.resolve(rows()).then(function (r) { U.downloadCsv(name, typeof head === 'function' ? head() : head, r); })
+          .catch(function (e) { alert(e.message); })
+          .then(function () { b.disabled = false; b.textContent = txt; });
+      } });
+    return b;
   }
+  function ensureFull(i) {
+    return window.EUXF && window.EUXF[i] ? Promise.resolve(window.EUXF[i]) : loadScript('data/eux_full/' + i + '.js').then(function () { return window.EUXF[i]; });
+  }
+  function yrsHead() { return X.years.map(function (yy) { return yy + ', $'; }); }
+  function chg(a, b) { return a > 0 ? (b >= a ? '+' : '−') + U.nf1.format(Math.abs(b / a - 1) * 100) + '%' : (b > 0 ? 'новый' : ''); }
+  function shareCsv(v, base) { return base > 0 ? U.nf2.format(v / base * 100) : ''; }
+  function ruOf(code, F) { var h = H[code]; return H4[code.slice(0, 4)] || (h ? h[1] : (F && F[code]) || X.F[code] || ''); }
+  function enOf(code, F) { var h = H[code]; return h ? h[1] : (F && F[code]) || X.F[code] || ''; }
   function seg(items, cur, fn, label) {
     var s = el('div', { class: 'year-seg', role: 'group', 'aria-label': label, "data-hint": label === "Год" ? "Год, за который показаны суммы и доли" : "Весь экспорт страны или только за пределы блока, без торговли внутри него" });
     items.forEach(function (it) {
@@ -99,11 +115,16 @@
     t.appendChild(b);
     var B = bl(E);
     var sub = 'Десять крупнейших покупателей в ' + state.year + (ext ? ', только страны ' + B.out : '; «' + B.s + '» — члены ' + B.g) + '.';
-    var rows0 = rows; rows = all;   // CSV — все страны
-    var c = card('Куда везут', sub, t, [csvBtn('export_' + E.c + '_destinations.csv', ['Страна', 'Член ' + B.g, '2023, $', '2024, $', '2025, $'],
-      function () { return rows.map(function (r) { return [X.P[r[0]], r[4] ? 'да' : '', r[1], r[2], r[3]]; }); })]);
-    rows = rows0;
-    return c;
+    var ei = state.e, yy = state.year;
+    return card('Куда везут', sub, t, [csvBtn('export_' + E.c + '_' + (ext ? 'ext_' : '') + 'countries_' + yy + '.csv',
+      ['Место ' + yy, 'Страна', 'Член ' + B.g].concat(yrsHead(), ['Изменение ' + yy + ' к ' + (yy - 1), 'Доля ' + yy + ', %']),
+      function () {
+        return ensureFull(ei).then(function (F) {
+          return F.d.filter(function (r) { return !ext || !r[1]; }).sort(function (a, b) { return b[2 + y] - a[2 + y]; }).map(function (r, i) {
+            return [r[2 + y] > 0 ? i + 1 : '', r[0], r[1] ? 'да' : '', r[2], r[3], r[4], y > 0 ? chg(r[1 + y], r[2 + y]) : '', shareCsv(r[2 + y], base)];
+          });
+        });
+      }, 'Скачать CSV (все страны)', 'Скачать все страны-покупатели (не только топ-10) в CSV: экспорт за 2023–2025, изменение и доля (открывается в Excel)')]);
   }
 
   /* ---------- Что везут: структура по отраслям СВОД (как «Что везут» на странице импорта) ---------- */
@@ -246,8 +267,29 @@
     }
     input.addEventListener('input', function () { state[key] = input.value; f = input.value.trim().toLowerCase(); draw(); });
     draw();
-    return card(title, sub, body, [input, csvBtn(fname, ['Код', 'Товар', '2023, $', '2024, $', '2025, $'],
-      function () { return list.map(function (r) { var h = H[r[0]]; return [r[0], H4[r[0].slice(0, 4)] || (h ? h[1] : X.F[r[0]] || ''), r[1], r[2], r[3]]; }); })]);
+    var ei = state.e, E = X.E[ei], B = bl(E), ext = state.scope === 'ext' && kind !== 'kz', yy = state.year;
+    var base = kind === 'kz' ? 0 : (ext ? E.x : E.t)[y];
+    return card(title, sub, body, [input, csvBtn(fname.replace('.csv', (ext ? '_ext' : '') + '_' + yy + '.csv'),
+      function () {
+        var h = ['Место ' + yy, 'Код HS6', 'Товар (HS4, рус.)', 'Товар (Comtrade, англ.)'];
+        if (kind === 'kz') return h.concat(X.years.map(function (v) { return 'В Казахстан ' + v + ', $'; }), ['Изменение ' + yy + ' к ' + (yy - 1)]);
+        return h.concat(X.years.map(function (v) { return 'Весь экспорт ' + v + ', $'; }), X.years.map(function (v) { return B.out.charAt(0).toUpperCase() + B.out.slice(1) + ' ' + v + ', $'; }),
+          ['Изменение ' + yy + ' к ' + (yy - 1), 'Доля ' + yy + ', %']);
+      },
+      function () {
+        return ensureFull(ei).then(function (F) {
+          var o = kind === 'kz' ? 1 : (ext ? 4 : 1), f = state[key].trim().toLowerCase();
+          var rows = (kind === 'kz' ? F.k : F.p).filter(function (r) {
+            if (!f) return true;
+            return (r[0] + ' ' + ruOf(r[0], F.F) + ' ' + enOf(r[0], F.F)).toLowerCase().indexOf(f) >= 0;
+          }).sort(function (a, b) { return b[o + y] - a[o + y]; });
+          return rows.map(function (r, i) {
+            var head = [r[o + y] > 0 ? i + 1 : '', r[0], ruOf(r[0], F.F), enOf(r[0], F.F)];
+            if (kind === 'kz') return head.concat([r[1], r[2], r[3], y > 0 ? chg(r[y], r[1 + y]) : '']);
+            return head.concat([r[1], r[2], r[3], r[4], r[5], r[6], y > 0 ? chg(r[o + y - 1], r[o + y]) : '', shareCsv(r[o + y], base)]);
+          });
+        });
+      }, 'Скачать CSV (все товары)', 'Скачать все товарные позиции HS6 (не только те, что в таблице) в CSV: стоимость за 2023–2025, изменение и доля. Если в фильтре есть текст — только подходящие товары')]);
   }
 
   /* ---------- Список стран слева (как на странице «Импорт ЕС, ЕАЭС и ЦА») ---------- */
