@@ -553,7 +553,8 @@
           '<div class="card__body card__body--flush"><table class="table"><thead><tr id="ovBuyHead"></tr></thead><tbody id="ovBuyBody"></tbody></table></div></div>' +
         '<div class="sec"><h2 class="sec__title">Покупатели по годам и по товарам</h2><p class="sec__sub">Рейтинг партнёров за 2020–2025 и структура их закупок</p></div>' +
         '<div id="ovRank"></div>' +
-        '<div id="ovHeat"></div>' +
+        '<div id="ovHeat"></div>';
+      $('kzTop30').innerHTML =
         '<div class="sec"><h2 class="sec__title">Топ-30 товарных позиций HS6</h2><p class="sec__sub" id="ovHsSub"></p></div>' +
         '<div class="card"><div class="card__head"><div><div class="card__title">Детализация по кодам HS6</div><div class="card__sub">Поиск по 6-значному коду, названию товара или подотрасли</div></div>' +
           '<div class="toolbar" style="margin:0"><input class="filter" type="search" id="ovHsFilter" data-hint="Оставить в таблице только товары с этим кодом, словом в названии или подотрасли" placeholder="Код HS или название…" aria-label="Фильтр товаров">' +
