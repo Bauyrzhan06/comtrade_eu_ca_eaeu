@@ -45,7 +45,6 @@
     var dl = delta(t, tp);
     var kpis = [
       { label: 'Импорт ' + Y(), value: nf2.format(t / 1000) + ' млрд $', note: tp ? (dl.charAt(0) === '+' ? '▲ ' : '▼ ') + dl + ' к ' + YRS[k - 1] : 'первый год ряда', tone: tp ? (t >= tp ? 'pos' : 'neg') : '' },
-      { label: k ? 'Импорт ' + YRS[k - 1] : 'Ряд данных', value: k ? nf2.format(tp / 1000) + ' млрд $' : YRS[0] + '–' + YRS[YRS.length - 1], note: k ? 'предыдущий год' : 'БНС РК', tone: '' },
       { label: 'Поставщиков', value: String(D.nSup[k]), note: 'стран-партнёров', tone: '' },
       { label: 'Крупнейший', value: top[0], note: nf1.format(pct(top[k + 1], t)) + '% доля рынка', tone: 'gold' },
       { label: 'Товарных позиций', value: Util.nf0.format(D.nHS[k]), note: 'кодов HS6', tone: '' }
