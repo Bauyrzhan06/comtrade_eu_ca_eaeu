@@ -1,0 +1,60 @@
+/* ============================================================
+   kz.css — общее для страниц Казахстана (kazakhstan.html, kz_export.html)
+   Диаграммы-«бублики», легенда, подсветка строки Казахстана
+   ============================================================ */
+.chart-split { display: grid; grid-template-columns: 200px 1fr; gap: 24px; align-items: center; }
+.chart-wrap { position: relative; height: 200px; }
+.chart-wrap--bar { height: 220px; }
+
+.legend { display: flex; flex-direction: column; gap: 8px; }
+.legend__item { display: flex; align-items: center; gap: 10px; font-size: 13.5px; line-height: 1.3; }
+.legend__dot { width: 10px; height: 10px; border-radius: 3px; flex-shrink: 0; }
+.legend__name { flex: 1; }
+.legend__pct { font-weight: 700; color: var(--green); }
+.legend__item.is-hl .legend__name, .legend__item.is-hl .legend__pct { color: var(--gold-text); font-weight: 700; }
+
+.kz-row td { background: rgba(204, 162, 94, .09) !important; }
+.kz-row .bar__fill { background: var(--gold); }
+.kz-row .bar__val { color: var(--gold-text); }
+
+.cell-name { max-width: 360px; font-size: 13.5px; }
+.cell-sub { font-size: 12.5px; color: var(--muted); }
+
+@media (max-width: 980px) {
+  .chart-split { grid-template-columns: 1fr; }
+  .chart-wrap { height: 220px; }
+}
+
+/* Раскрывающаяся строка «кто поставляет товар» в топ-30 HS6 */
+.hs-detail > td { background: var(--bg); padding: 22px 24px !important; }
+.hs-detail:hover > td { background: var(--bg) !important; }
+.hs-detail__head { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
+.hs-detail__grid { display: grid; grid-template-columns: minmax(280px, 1fr) minmax(0, 1.4fr); gap: 20px; align-items: start; }
+.hs-detail__grid .card__body--flush { background: #fff; border-radius: 14px; }
+@media (max-width: 980px) { .hs-detail__grid { grid-template-columns: 1fr; } }
+/* списки товаров «Экспорта КЗ»: заголовки переносятся, чтобы таблица помещалась в ширину */
+.table.table--goods thead th { white-space: normal; vertical-align: bottom; line-height: 1.3; }
+.table--goods .cell-sub { min-width: 110px; }
+
+/* Динамика товара в раскрывающейся строке «Импорт Казахстана»: импорт по годам и рейтинг поставщиков */
+.hs-detail__dyn { display: grid; grid-template-columns: 1fr; gap: 20px; margin-top: 20px; }
+.hs-detail__card { background: #fff; border-radius: 14px; padding: 18px 20px; }
+.hs-detail__card .card__sub { margin-bottom: 12px; }
+
+/* «Год анализа» в шапке (страницы «Импорт Казахстана» и «Экспорт Казахстана») и выделение столбца выбранного года */
+.kzi-year { margin-top: 14px; display: flex; align-items: center; gap: 10px; font-weight: 600; }
+.kzi-year .filter { min-width: 120px; cursor: pointer; color: #1a1d1b; background: #fff; font-weight: 600; }
+.table th.is-cur, .table td.is-cur { background: rgba(0, 128, 61, .06); }
+
+/* Поиск и кнопка «Скачать CSV» в шапке карточки — с отступом между ними (страницы импорта и экспорта КЗ) */
+.card__head .toolbar { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+
+/* Матрица «Кто и что покупает / поставляет» (страницы экспорта и импорта КЗ) */
+.heat-wrap { overflow-x: auto; }
+.heat-table th { vertical-align: bottom; }
+.heat-tot { display: block; font-weight: 500; font-size: 11px; color: var(--muted); text-transform: none; letter-spacing: 0; margin-top: 2px; }
+.heat-table td.heat { font-variant-numeric: tabular-nums; border-left: 2px solid #fff; transition: filter .12s; }
+.heat-table td.heat:hover { filter: brightness(.95); }
+.heat-table td.heat.is-dark { color: #fff; font-weight: 700; }
+.heat-table tr.heat-other td { font-style: italic; }
+.heat-note { padding: 12px 20px 16px; }

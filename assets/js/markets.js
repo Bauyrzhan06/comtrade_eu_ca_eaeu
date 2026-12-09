@@ -379,7 +379,7 @@
     });
     t2.appendChild(b2);
 
-    frag.appendChild(el('div', { class: 'grid-2' }, [
+    frag.appendChild(el('div', { class: 'grid-2 grid-market' }, [
       card('Откуда везут', 'Десять крупнейших поставщиков в ' + state.year + '. Нажмите на страну, чтобы увидеть, что именно она поставляет.', t1, true),
       card('Что везут', 'Структура импорта по промышленности, ' + state.year + (p ? ' (поставщик — ' + P[p][0] + ')' : '') + '. Классификация СВОД.', t2, true)
     ]));

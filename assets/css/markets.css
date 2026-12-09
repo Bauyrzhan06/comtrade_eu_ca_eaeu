@@ -151,3 +151,7 @@ main.container { max-width: 1520px; padding: 0 24px; }
 .view .table tr.grp-row.grp-eaeu td.name { box-shadow: inset 4px 0 0 #3d5a80; }
 .view .table tr.grp-row.grp-ca .mini   { background: #cca25e; }
 .view .table tr.grp-row.grp-eaeu .mini { background: #3d5a80; }
+/* «Откуда везут» + «Что везут»: таблице поставщиков нужно больше места, чтобы она помещалась без прокрутки */
+.view .grid-market { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); }
+.view .grid-market .table td, .view .grid-market .table th { padding-left: 10px; padding-right: 10px; }
+@media (max-width: 1500px) { .view .grid-market { grid-template-columns: 1fr; } }

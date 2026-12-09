@@ -1,0 +1,153 @@
+/* ============================================================
+   markets.css — дашборд рынков (markets.html)
+   ============================================================ */
+
+/* Поиск в hero */
+.hero--page { padding: 48px 56px 52px; }
+.hero-search { position: relative; margin-top: 28px; max-width: 760px; }
+.hero-search svg { position: absolute; left: 20px; top: 50%; transform: translateY(-50%); width: 22px; height: 22px; color: var(--muted); pointer-events: none; }
+.hero-search input { width: 100%; padding: 18px 22px 18px 56px; border: 0; border-radius: 18px; background: #fff; color: var(--text);
+  font-size: 16px; box-shadow: 0 10px 30px rgba(0, 0, 0, .22); outline: none; }
+.hero-search input::placeholder { color: #8a8f8b; }
+.hero-search input:focus-visible { outline: 3px solid var(--gold); }
+
+/* Страница рынков шире остальных: больше места таблицам */
+main.container { max-width: 1520px; padding: 0 24px; }
+.view .table { font-size: 14px; }
+.view .table td { padding: 10px 12px; }
+.view .table td.name { min-width: 110px; }
+.view .table td.bar-cell, .view .table th.bar-cell { width: 12%; min-width: 50px; }
+.view .table th { padding-left: 12px; padding-right: 12px; }
+.view .card__head, .view .card__body { padding-left: 22px; padding-right: 22px; }
+.view .card__body--flush { padding: 0; }   /* таблица во всю ширину карточки, без зазоров у скруглений */
+
+/* Раскладка: список рынков слева, данные справа */
+.layout { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 20px; margin-top: 24px; align-items: start; }
+.rail { position: sticky; top: 92px; max-height: calc(100vh - 112px); overflow-y: auto; overflow-x: hidden; padding: 12px 8px 16px;
+  scrollbar-width: thin; scrollbar-color: #d6d2cb transparent;
+  background: var(--white); border-radius: var(--r-lg); box-shadow: var(--shadow-sm); }
+.rail__title { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 14px 10px 4px; }
+/* Тонкая полоса прокрутки без стрелок, не выходит за скругления */
+.rail::-webkit-scrollbar { width: 6px; }
+.rail::-webkit-scrollbar-button { display: none; height: 0; }
+.rail::-webkit-scrollbar-track { background: transparent; margin: 16px 0; }
+.rail::-webkit-scrollbar-thumb { background: #d6d2cb; border-radius: 3px; }
+/* Переключатель региона: ЕС / ЦА / ЕАЭС */
+.rail__regions { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3px; padding: 3px; margin: 10px 0 4px; background: var(--bg); border-radius: 12px; }
+.rail__regions button { padding: 7px 4px; border: 0; border-radius: 9px; background: transparent; font-size: 13px; font-weight: 600; color: var(--muted); cursor: pointer; }
+.rail__regions button:hover { color: var(--text); }
+.rail__regions button[aria-pressed="true"] { background: var(--green); color: #fff; }
+.rail__item { display: block; width: 100%; text-align: left; padding: 7px 10px; font-size: 14.5px; border: 0; border-radius: 12px; background: transparent; cursor: pointer; }
+.rail__item:hover { background: var(--chip); }
+.rail__item[aria-current="true"] { background: var(--green-soft); color: var(--green); font-weight: 700; }
+.rail__bar { display: block; height: 3px; background: var(--green); margin-top: 5px; border-radius: 2px; opacity: .55; }
+.rail__mirror { font-size: 12px; color: var(--muted); margin-left: 6px; font-weight: 400; }
+.rail__toggle { display: none; width: 100%; }
+
+/* Содержимое */
+.view-title { font-size: clamp(24px, 3vw, 34px); font-weight: 700; letter-spacing: -.015em; line-height: 1.15; }
+.lead { max-width: 74ch; margin-top: 10px; color: var(--text); }
+.crumb { font-size: 14px; margin-bottom: 8px; color: var(--muted); }
+.crumb button { border: 0; background: none; padding: 0; color: var(--green); cursor: pointer; font-weight: 600; }
+.crumb button:hover { text-decoration: underline; }
+.toolbar { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; margin: 18px 0 20px; }
+.toolbar label { display: inline-flex; gap: 10px; align-items: center; font-size: 14px; color: var(--muted); font-weight: 500; }
+.toolbar select { padding: 10px 14px; border: 1px solid var(--line); border-radius: 12px; background: #fff; max-width: 100%; }
+.year-seg { display: inline-flex; padding: 4px; background: var(--white); border-radius: 14px; box-shadow: var(--shadow-sm); }
+.year-seg button { padding: 9px 20px; border: 0; border-radius: 10px; background: transparent; font-weight: 600; cursor: pointer; color: var(--muted); }
+.year-seg button[aria-pressed="true"] { background: var(--green); color: #fff; }
+.view .card { margin-bottom: 20px; }
+.view .grid-2 { margin-bottom: 20px; align-items: start; }
+.view .card__body--flush { max-height: none; }
+.table td.name { min-width: 150px; }
+.table td.bar-cell, .table th.bar-cell { width: 18%; min-width: 80px; }
+.mini { display: block; height: 10px; background: var(--green); border-radius: 3px; }
+.mini.prev { height: 5px; background: #b7d9c4; margin-top: 3px; }
+.results { margin-top: 14px; }
+.results li { border-bottom: 1px solid var(--line); }
+.results button { display: block; width: 100%; text-align: left; padding: 14px 8px; border: 0; background: none; cursor: pointer; border-radius: 8px; }
+.results button:hover { background: var(--green-soft); }
+.results b { margin-right: 10px; color: var(--green); }
+
+@media (max-width: 980px) {
+  .hero--page { padding: 32px 22px 36px; }
+  .layout { grid-template-columns: 1fr; gap: 16px; }
+  .rail { position: static; max-height: none; padding: 14px; }
+  .rail__toggle { display: block; }
+  .rail.closed .rail__groups { display: none; }
+  .rail__groups { margin-top: 10px; }
+}
+
+/* Экран товара: итоговая строка и блок «Вывод» по Казахстану */
+.view .table tr.is-total td { font-weight: 700; background: var(--bg); }
+.kz-table { margin: 20px -22px 0; border-top: 1px solid var(--line); }
+.verdict { margin-top: 22px; padding: 24px 28px; border-radius: var(--r-lg); background: var(--green-dark); color: #fff; }
+.verdict__title { font-size: 18px; font-weight: 700; margin-bottom: 10px; }
+.verdict__body p { color: rgba(255, 255, 255, .86); line-height: 1.7; font-size: 14.5px; }
+.verdict__body p + p { margin-top: 8px; }
+.verdict__rec { margin-top: 16px; padding: 14px 18px; background: rgba(204, 162, 94, .16); border-left: 3px solid var(--gold); border-radius: 0 12px 12px 0; }
+.verdict__rec p { color: rgba(255, 255, 255, .92); line-height: 1.7; font-size: 14px; }
+.verdict__label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--gold); margin-bottom: 6px; }
+.rail__nokz { display: flex; align-items: center; gap: 8px; padding: 6px 10px 2px; font-size: 13px; color: var(--muted); cursor: pointer; user-select: none; }
+.rail__nokz input { accent-color: var(--green); width: 15px; height: 15px; margin: 0; cursor: pointer; }
+
+.view .table tr.is-kz td { background: #fff6dc; font-weight: 600; }
+.view .table tr.is-gap td { text-align: center; color: var(--muted, #888); padding: 4px; }
+.kz-note { margin-top: 14px; padding: 10px 14px; background: #fff6dc; border-radius: 10px; }
+.rail__inc-title { padding: 8px 10px 0; font-size: 12px; color: var(--muted); }
+
+/* Экспорт Казахстана: по годам, по странам, причины роста и снижения */
+.kz-block { margin: 22px 0 6px; }
+.kz-sub { font-weight: 700; font-size: 15px; margin: 22px 0 10px; }
+.kz-hist { display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; align-items: end; }
+.kz-hist__col { text-align: center; padding: 6px 4px; border-radius: 10px; }
+.kz-hist__col.is-sel { background: var(--green-soft); }
+.kz-hist__val { font-weight: 700; font-size: 14px; margin-bottom: 4px; }
+.kz-hist__bar-wrap { height: 120px; display: flex; align-items: flex-end; justify-content: center; }
+.kz-hist__bar { width: 60%; background: var(--green); border-radius: 6px 6px 0 0; }
+.kz-hist__year { font-weight: 600; margin-top: 6px; }
+.kz-hist__meta { font-size: 12px; color: var(--muted); }
+.kz-hist__meta.pos { color: var(--green); } .kz-hist__meta.neg { color: var(--red); }
+.view .table tr.is-site td.name { font-weight: 700; }
+.drv { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+.drv__col { background: #fff; border: 1px solid #e7e3dc; border-top: 4px solid var(--green); border-radius: 14px; padding: 18px 20px 8px; box-shadow: 0 1px 3px rgba(0, 0, 0, .04); }
+.drv__col--neg { border-top-color: var(--red); }
+.drv__head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; padding-bottom: 12px; border-bottom: 1px solid #efece6; }
+.drv__title { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+.drv__leader { font-size: 13px; color: var(--muted); margin-top: 4px; }
+.drv__total { font-size: 24px; font-weight: 800; line-height: 1.1; white-space: nowrap; }
+.drv__row { padding: 11px 0; border-bottom: 1px solid #f3f1ec; }
+.drv__row:last-child { border-bottom: 0; }
+.drv__line { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.drv__name { display: flex; align-items: center; gap: 10px; font-weight: 600; }
+.drv__num { display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; border-radius: 50%; font-size: 12px; font-weight: 700; background: var(--green-soft); color: var(--green); flex: none; }
+.drv__col--neg .drv__num { background: #fbe9e7; color: var(--red); }
+.drv__bar { height: 6px; background: #f1efea; border-radius: 3px; margin: 7px 0 5px 32px; overflow: hidden; }
+.drv__bar i { display: block; height: 100%; border-radius: 3px; }
+.drv__bar i.pos { background: linear-gradient(90deg, #17a259, var(--green)); } .drv__bar i.neg { background: linear-gradient(90deg, #e57368, var(--red)); }
+.drv__row > .small { margin-left: 32px; }
+@media (max-width: 760px) { .drv { grid-template-columns: 1fr; } .kz-hist { gap: 4px; } .kz-hist__meta { font-size: 10px; } }
+
+/* Кнопка «Загрузить справку» рядом с названием товара */
+.view-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+.btn--brief { display: inline-flex; align-items: center; gap: 10px; padding: 10px 18px 10px 10px; border: 0; border-radius: 12px; background: var(--green); color: #fff; font: inherit; font-weight: 700; font-size: 14px; cursor: pointer; box-shadow: 0 2px 8px rgba(0, 128, 61, .25); transition: background .15s, transform .15s; }
+.btn--brief:hover { background: #006b33; transform: translateY(-1px); }
+.btn--brief__ico { display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 7px; background: #fff; color: #2b579a; font-weight: 800; font-size: 14px; }
+
+/* Экран «Все рынки»: блоки регионов ЦА / ЕС / ЕАЭС, каждый со своим фоном */
+.view .table tr.grp-head td { font-weight: 700; color: #fff; border-bottom: 0; padding-top: 12px; padding-bottom: 12px; }
+.view .table tr.grp-head td .delta, .view .table tr.grp-head td [class*="pos"], .view .table tr.grp-head td [class*="neg"] { color: #fff; }
+.view .table tr.grp-head td.name { white-space: nowrap; }
+.view .table tr.grp-head .grp-n { font-weight: 500; opacity: .85; }
+.view .table tr.grp-head.grp-ca td   { background: #8a6a2f; }
+.view .table tr.grp-head.grp-eu td   { background: #00803d; }
+.view .table tr.grp-head.grp-eaeu td { background: #3d5a80; }
+.view .table tr.grp-row.grp-ca td   { background: #fbf5ea; }
+.view .table tr.grp-row.grp-eu td   { background: #eff7f2; }
+.view .table tr.grp-row.grp-eaeu td { background: #eef2f8; }
+.view .table tr.grp-row:hover td { filter: brightness(.97); }
+.view .table tr.grp-row.grp-ca td.name   { box-shadow: inset 4px 0 0 #cca25e; }
+.view .table tr.grp-row.grp-eu td.name   { box-shadow: inset 4px 0 0 #00803d; }
+.view .table tr.grp-row.grp-eaeu td.name { box-shadow: inset 4px 0 0 #3d5a80; }
+.view .table tr.grp-row.grp-ca .mini   { background: #cca25e; }
+.view .table tr.grp-row.grp-eaeu .mini { background: #3d5a80; }
