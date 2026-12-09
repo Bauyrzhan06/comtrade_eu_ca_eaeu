@@ -68,7 +68,12 @@
     <h2 class="sec__title">Страны-поставщики</h2>
     <p class="sec__sub" id="supSub">Топ-10 крупнейших экспортёров в Казахстан, 2024–2025</p>
   </div>
-  <div class="card"><div class="card__body card__body--flush">
+  <div class="card">
+    <div class="card__head">
+      <div><div class="card__title">Поставки по годам</div><div class="card__sub">млн $ · выбранный год выделен</div></div>
+      <button class="btn btn--outline btn--sm" type="button" id="supCsv" data-hint="Скачать всех стран-поставщиков (не только топ-10) в CSV: поставки за 2020–2025, изменение и доля (открывается в Excel)">Скачать CSV (все страны)</button>
+    </div>
+    <div class="card__body card__body--flush">
     <table class="table">
       <thead><tr id="supHead"></tr></thead>
       <tbody id="suppliersBody"></tbody>
@@ -95,7 +100,7 @@
       <div><div class="card__title">Детализация по кодам HS6</div><div class="card__sub">Поиск по 6-значному коду, названию товара или подотрасли</div></div>
       <div class="toolbar" style="margin:0">
         <input class="filter" type="search" id="hsFilter" data-hint="Оставить в таблице только товары с этим кодом, словом в названии или подотрасли" placeholder="Код HS или название…" aria-label="Фильтр товаров">
-        <button class="btn btn--outline btn--sm" type="button" id="hsCsv" data-hint="Скачать товары из таблицы в CSV: стоимость за 2020–2025, изменение и доля (открывается в Excel)">Скачать CSV</button>
+        <button class="btn btn--outline btn--sm" type="button" id="hsCsv" data-hint="Скачать все товарные позиции HS6 (не только топ-30) в CSV: стоимость за 2020–2025, изменение и доля. Если в поиске есть текст — только подходящие позиции">Скачать CSV (все позиции)</button>
       </div>
     </div>
     <div class="card__body card__body--flush">
@@ -115,6 +120,6 @@
 <script src="assets/js/components.js?v=20261209h"></script>
 <script src="assets/js/hints.js?v=20261209h"></script>
 <script src="assets/js/charts.js?v=20261209p"></script>
-<script src="assets/js/kazakhstan.js?v=20261209r"></script>
+<script src="assets/js/kazakhstan.js?v=20261209s"></script>
 </body>
 </html>

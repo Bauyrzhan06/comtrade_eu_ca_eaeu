@@ -220,19 +220,57 @@
   ys.value = String(Y());
   ys.addEventListener('change', function () { k = YRS.indexOf(+ys.value); renderAll(); });
   document.getElementById('hsFilter').addEventListener('input', function (e) { renderHS(e.target.value); });
-  document.getElementById('hsCsv').addEventListener('click', function () {
-    var f = document.getElementById('hsFilter').value.toLowerCase(), t = D.tot[k], p = k ? YRS[k - 1] : null;
-    var rows = topHS().filter(function (h) {
-      return !f || h[0].indexOf(f) >= 0 || h[1].toLowerCase().indexOf(f) >= 0 || h[2].toLowerCase().indexOf(f) >= 0;
+  /* ---------- CSV: полные списки (все поставщики, все позиции HS6) из data/kz_import_all.js ---------- */
+  var DATA_V = (document.currentScript && (document.currentScript.src.split('v=')[1] || '')) || '';
+  var allP = null;
+  function loadAll() {
+    if (allP) return allP;
+    allP = new Promise(function (resolve, reject) {
+      if (window.KZ_IMPORT_ALL) return resolve(window.KZ_IMPORT_ALL);
+      var s = document.createElement('script');
+      s.src = 'data/kz_import_all.js' + (DATA_V ? '?v=' + DATA_V : '');
+      s.onload = function () { resolve(window.KZ_IMPORT_ALL); };
+      s.onerror = function () { allP = null; reject(new Error('Не удалось загрузить данные для CSV')); };
+      document.head.appendChild(s);
     });
-    var dec = function (v) { return v > 0 ? String(Math.round(v * 10) / 10).replace('.', ',') : ''; };
-    Util.downloadCsv('kz_import_top30_hs6_' + Y() + '.csv',
-      ['Место ' + Y(), 'Код HS6', 'Товар', 'Подотрасль'].concat(YRS.map(function (y) { return y + ', млн $'; }),
+    return allP;
+  }
+  // rows: [[...текстовые поля], [v×6 тыс. $]] -> CSV, отсортировано по выбранному году
+  function csvAll(fileName, textHead, rows) {
+    var t = D.tot[k] * 1000, p = k ? YRS[k - 1] : null, place = 0;
+    var num = function (v) { return v > 0 ? String(v >= 0.1 ? Math.round(v * 10) / 10 : v).replace('.', ',') : ''; };
+    rows.sort(function (a, b) {
+      for (var j = k; j >= 0; j--) { if (b[1][j] !== a[1][j]) return b[1][j] - a[1][j]; }
+      for (j = k + 1; j < YRS.length; j++) { if (b[1][j] !== a[1][j]) return b[1][j] - a[1][j]; }
+      return 0;
+    });
+    Util.downloadCsv(fileName,
+      ['Место ' + Y()].concat(textHead, YRS.map(function (y) { return y + ', тыс. $'; }),
         [p ? 'Изменение ' + Y() + ' к ' + p : 'Изменение', 'Доля в импорте ' + Y() + ', %']),
-      rows.map(function (h, i) {
-        return [i + 1, h[0], h[1], h[2]].concat(YRS.map(function (y, j) { return dec(h[3 + j]); }),
-          [k ? delta(h[3 + k], h[2 + k]) : '', String(pct(h[3 + k], t)).replace('.', ',')]);
+      rows.map(function (r) {
+        var v = r[1], cur = v[k];
+        return [cur > 0 ? ++place : ''].concat(r[0], v.map(num),
+          [k ? delta(cur, v[k - 1]) : '', cur > 0 ? String(Math.round(cur / t * 10000) / 100).replace('.', ',') : '']);
       }));
+  }
+  function csvButton(btn, run) {
+    btn.addEventListener('click', function () {
+      var label = btn.textContent;
+      btn.disabled = true; btn.textContent = 'Загрузка…';
+      loadAll().then(run).catch(function (e) { alert(e.message); })
+        .then(function () { btn.disabled = false; btn.textContent = label; });
+    });
+  }
+  csvButton(document.getElementById('supCsv'), function (A) {
+    csvAll('kz_import_suppliers_' + Y() + '.csv', ['Страна'],
+      A.sup.map(function (r) { return [[r[0]], r.slice(1)]; }));
+  });
+  csvButton(document.getElementById('hsCsv'), function (A) {
+    var f = document.getElementById('hsFilter').value.toLowerCase();
+    csvAll('kz_import_hs6_' + Y() + '.csv', ['Код HS6', 'Товар', 'Подотрасль'],
+      A.hs.filter(function (h) {
+        return !f || h[0].indexOf(f) >= 0 || A.N[h[1]].toLowerCase().indexOf(f) >= 0 || h[2].toLowerCase().indexOf(f) >= 0;
+      }).map(function (h) { return [[h[0], A.N[h[1]], h[2]], h.slice(3)]; }));
   });
   renderAll();
 })();
