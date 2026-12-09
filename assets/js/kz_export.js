@@ -538,7 +538,7 @@
     Promise.all([loadScript('data/kzo.js'), loadScript('data/kzo2.js')]).then(function () {
       var O = window.KZO, box = $('kzOverview'); if (!O || !window.KZO2 || !box) return;
       box.innerHTML = '<div class="kpi-row" id="ovKpis"></div>' +
-        '<div class="card"><div class="card__head"><div><div class="card__title">Экспорт Казахстана по годам</div><div class="card__sub">млрд $ · БНС РК, 2020–2025 · выбранный год выделен тёмным</div></div><span class="badge badge--green">Динамика</span></div>' +
+        '<div class="card" style="margin-top:20px"><div class="card__head"><div><div class="card__title">Экспорт Казахстана по годам</div><div class="card__sub">млрд $ · БНС РК, 2020–2025 · выбранный год выделен тёмным</div></div><span class="badge badge--green">Динамика</span></div>' +
           '<div class="card__body"><div class="chart-wrap chart-wrap--bar"><canvas id="chartExpYears"></canvas></div></div></div>' +
         '<div class="sec"><h2 class="sec__title" id="ovDashTitle">Дашборд экспорта</h2><p class="sec__sub">Распределение по странам-покупателям и отраслевой структуре</p></div>' +
         '<div class="grid-2">' +
