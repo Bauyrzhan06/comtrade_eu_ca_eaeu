@@ -16,9 +16,9 @@
   // (его импорт — на странице «Импорт Казахстана», data/c_398.js остаётся для неё)
   var COMMON = window.COMMON, INDEX = (window.INDEX || []).filter(function (x) { return x.c !== '398'; });
   var H = COMMON.H, IND = COMMON.IND, SUB = COMMON.SUB, H4 = COMMON.H4;
-  var GROUPS = [['ca', 'Центральная Азия', 'ЦА'], ['eu', 'Европейский союз', 'ЕС'], ['eaeu', 'ЕАЭС', 'ЕАЭС']];   // порядок: ЦА, ЕС, ЕАЭС
+  var GROUPS = [['eu', 'Европейский союз', 'ЕС'], ['ca', 'Центральная Азия', 'ЦА'], ['eaeu', 'ЕАЭС', 'ЕАЭС']];   // порядок: ЕС, ЦА, ЕАЭС
 
-  var state = { view: 'overview', cc: null, year: 2025, partner: 0, hs: null, filter: '', region: 'ca', inc: {} };
+  var state = { view: 'overview', cc: null, year: 2025, partner: 0, hs: null, filter: '', region: 'eu', inc: {} };
   /* Кыргызстан входит и в Центральную Азию, и в ЕАЭС. В каждом из этих регионов
      его можно включить или исключить галочкой (state.inc["регион|код"] === false — исключён).
      В строке «Все три региона» и в списке «Все рынки» каждая страна учитывается один раз. */
