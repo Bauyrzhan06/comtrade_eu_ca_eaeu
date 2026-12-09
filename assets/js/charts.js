@@ -2,7 +2,8 @@
    charts.js — обёртки над Chart.js для страниц Казахстана
    Charts.doughnut(canvasId, legendId, items, opts)
         items: [{ name, value, color, highlight? }]
-   Charts.bar(canvasId, labels, values, colors, tooltipSuffix)
+   Charts.bar(canvasId, labels, values, colors, tooltipSuffix, opts)
+        opts.labels: N — подписать значения над столбцами (N знаков после запятой)
    Требует подключённый Chart.js (CDN).
    ============================================================ */
 (function () {
@@ -58,14 +59,33 @@
     ul.innerHTML = html;
   }
 
-  function bar(canvasId, labels, values, colors, suffix) {
+  // подписи значений над столбцами (без наведения)
+  function valueLabels(dec) {
+    var f = new Intl.NumberFormat('ru-RU', { minimumFractionDigits: dec, maximumFractionDigits: dec });
+    return {
+      id: 'valueLabels',
+      afterDatasetsDraw: function (chart) {
+        var c = chart.ctx, meta = chart.getDatasetMeta(0), data = chart.data.datasets[0].data;
+        c.save();
+        c.font = "600 13px 'Inter', system-ui, sans-serif";
+        c.fillStyle = '#1a1d1b'; c.textAlign = 'center'; c.textBaseline = 'bottom';
+        meta.data.forEach(function (b, i) { if (data[i] != null) c.fillText(f.format(data[i]), b.x, b.y - 6); });
+        c.restore();
+      }
+    };
+  }
+
+  function bar(canvasId, labels, values, colors, suffix, opts) {
+    opts = opts || {};
     var ctx = ready(canvasId);
     if (!ctx) return;
     registry[canvasId] = new Chart(ctx, {
       type: 'bar',
       data: { labels: labels, datasets: [{ data: values, backgroundColor: colors, borderRadius: 10, borderSkipped: false }] },
+      plugins: opts.labels != null ? [valueLabels(opts.labels)] : [],
       options: {
         maintainAspectRatio: false,
+        layout: { padding: { top: opts.labels != null ? 24 : 0 } },
         plugins: {
           legend: { display: false },
           tooltip: { callbacks: { label: function (c) { return c.parsed.y.toLocaleString('ru') + (suffix || ''); } } }

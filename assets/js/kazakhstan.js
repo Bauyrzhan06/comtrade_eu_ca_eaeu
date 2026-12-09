@@ -70,16 +70,22 @@
       return { name: s[0], value: pct(s[k + 1], t), color: PALETTE_INDUSTRY[i] };
     }), { cutout: '62%' });
     Charts.bar('chartYears', YRS.map(String), D.tot.map(function (v) { return Math.round(v / 10) / 100; }),
-      YRS.map(function (y, i) { return i === k ? '#003318' : '#00803d'; }), ' млрд $');
+      YRS.map(function (y, i) { return i === k ? '#003318' : '#00803d'; }), ' млрд $', { labels: 2 });
   }
 
   /* ---------- Таблицы ---------- */
   function renderSuppliers() {
-    var t = D.tot[k], rows = topSup(), mx = pct(rows[0][k + 1], t) || 1;
+    var t = D.tot[k], rows = topSup(), mx = pct(rows[0][k + 1], t) || 1, p = k ? YRS[k - 1] : null;
+    document.getElementById('supHead').innerHTML = '<th>#</th><th>Страна</th>' +
+      YRS.map(function (y, i) { return '<th class="num' + (i === k ? ' is-cur' : '') + '">' + y + '</th>'; }).join('') +
+      '<th class="num" data-hint="' + esc(p ? 'Изменение ' + Y() + ' года к ' + p + ' году' : 'Нет предыдущего года для сравнения') + '">Δ ' + (p ? String(Y()).slice(2) + '/' + String(p).slice(2) : '') + '</th>' +
+      '<th data-hint="Доля страны в общем импорте Казахстана за ' + Y() + ' год">Доля ' + Y() + '</th>';
     document.getElementById('suppliersBody').innerHTML = rows.map(function (s, i) {
       var dl = k ? delta(s[k + 1], s[k]) : '';
       return '<tr><td>' + rankBadge(i) + '</td><td>' + esc(s[0]) + '</td>' +
-        '<td class="num">' + (k ? fmt(s[k]) : '—') + '</td><td class="num"><strong>' + fmt(s[k + 1]) + '</strong></td>' +
+        YRS.map(function (y, j) {
+          return '<td class="num' + (j === k ? ' is-cur' : '') + '">' + (j === k ? '<strong>' + fmt(s[j + 1]) + '</strong>' : fmt(s[j + 1])) + '</td>';
+        }).join('') +
         '<td class="num ' + Util.signClass(dl) + '">' + esc(dl) + '</td>' +
         '<td>' + barCell(pct(s[k + 1], t), mx) + '</td></tr>';
     }).join('');
@@ -145,7 +151,7 @@
       '</div></td>';
     Charts.doughnut('chartHs', 'legendHs', items, { cutout: '62%' });
     Charts.bar('chartHsYears', YRS.map(String), YRS.map(function (y, i) { return Math.round(item[3 + i] * 10) / 10; }),
-      YRS.map(function (y, i) { return i === k ? '#003318' : '#00803d'; }), ' млн $');
+      YRS.map(function (y, i) { return i === k ? '#003318' : '#00803d'; }), ' млн $', { labels: 1 });
     var rs = D.rk && D.rk[item[0]];
     if (rs && rs.length) document.getElementById('hsRank').appendChild(Util.rankChart(rs, YRS, { top: 5 }));
     else document.getElementById('hsRank').remove();
@@ -188,14 +194,13 @@
     setText('dashTitle', 'Дашборд импорта · ' + y);
     setText('supChartSub', 'Доля в общем импорте ' + y + ' года');
     setText('indChartSub', 'Классификация СВОД, импорт ' + y);
-    setText('supSub', 'Топ-10 крупнейших экспортёров в Казахстан, ' + (p ? p + '–' : '') + y);
+    setText('supSub', 'Топ-10 крупнейших экспортёров в Казахстан в ' + y + ' году · поставки за ' + YRS[0] + '–' + YRS[YRS.length - 1] + ', млн $');
     setText('indSub', 'Распределение по отраслям промышленности (СВОД), ' + y);
-    setText('supPrev', (p || '—') + ', млн $'); setText('supCur', y + ', млн $'); setText('supShare', 'Доля ' + y);
     setText('indCur', y + ', млн $');
     setText('hsPrev', (p || '—') + ', млн $'); setText('hsCur', y + ', млн $');
     function hint(id, t) { var el = document.getElementById(id); if (el) el.setAttribute('data-hint', t); }
     var dh = p ? 'Изменение ' + y + ' года к ' + p + ' году' : 'Нет предыдущего года для сравнения (ряд начинается с ' + y + ')';
-    hint('supDelta', dh); hint('hsDelta', dh);
+    hint('hsDelta', dh);
     hint('indShare', 'Доля в общем объёме импорта за ' + y + ' год'); hint('hsShare', 'Доля в общем объёме импорта за ' + y + ' год');
     setText('hsSub', 'Крупнейшие товарные позиции импорта Казахстана в ' + y + ' году · показано 30 из ' + Util.nf0.format(D.nHS[k]));
   }
