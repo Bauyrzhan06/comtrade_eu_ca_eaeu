@@ -45,3 +45,6 @@
 .kzi-year { margin-top: 14px; display: flex; align-items: center; gap: 10px; font-weight: 600; }
 .kzi-year .filter { min-width: 120px; cursor: pointer; color: #1a1d1b; background: #fff; font-weight: 600; }
 .table th.is-cur, .table td.is-cur { background: rgba(0, 128, 61, .06); }
+
+/* Поиск и кнопка «Скачать CSV» в шапке карточки — с отступом между ними (страницы импорта и экспорта КЗ) */
+.card__head .toolbar { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
