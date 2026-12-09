@@ -136,8 +136,20 @@
       '<div class="hs-detail__grid">' +
         '<div class="chart-split"><div class="chart-wrap"><canvas id="chartHs"></canvas></div><ul class="legend" id="legendHs"></ul></div>' +
         '<div class="card__body--flush">' + table + '</div>' +
+      '</div>' +
+      '<div class="hs-detail__dyn">' +
+        '<div class="hs-detail__card"><div class="card__title">Импорт товара по годам</div>' +
+          '<div class="card__sub">HS ' + esc(item[0]) + ', млн $ · БНС РК, ' + YRS[0] + '–' + YRS[YRS.length - 1] + ' · выбранный год выделен тёмным</div>' +
+          '<div class="chart-wrap chart-wrap--bar"><canvas id="chartHsYears"></canvas></div></div>' +
+        '<div class="hs-detail__card" id="hsRank"><div class="card__title">Как менялся рейтинг поставщиков</div>' +
+          '<div class="card__sub">Место страны по объёму поставок этого товара в Казахстан, ' + YRS[0] + '–' + YRS[YRS.length - 1] + '. Показаны ведущие поставщики ' + YRS[YRS.length - 1] + ' года; пунктир — место ниже шкалы. Наведите на линию, чтобы выделить страну.</div></div>' +
       '</div></td>';
     Charts.doughnut('chartHs', 'legendHs', items, { cutout: '62%' });
+    Charts.bar('chartHsYears', YRS.map(String), YRS.map(function (y, i) { return Math.round(item[3 + i] * 10) / 10; }),
+      YRS.map(function (y, i) { return i === k ? '#003318' : '#00803d'; }), ' млн $');
+    var rs = D.rk && D.rk[item[0]];
+    if (rs && rs.length) document.getElementById('hsRank').appendChild(Util.rankChart(rs, YRS, { top: 5 }));
+    else document.getElementById('hsRank').remove();
   }
 
   function topHS() {
