@@ -220,5 +220,19 @@
   ys.value = String(Y());
   ys.addEventListener('change', function () { k = YRS.indexOf(+ys.value); renderAll(); });
   document.getElementById('hsFilter').addEventListener('input', function (e) { renderHS(e.target.value); });
+  document.getElementById('hsCsv').addEventListener('click', function () {
+    var f = document.getElementById('hsFilter').value.toLowerCase(), t = D.tot[k], p = k ? YRS[k - 1] : null;
+    var rows = topHS().filter(function (h) {
+      return !f || h[0].indexOf(f) >= 0 || h[1].toLowerCase().indexOf(f) >= 0 || h[2].toLowerCase().indexOf(f) >= 0;
+    });
+    var dec = function (v) { return v > 0 ? String(Math.round(v * 10) / 10).replace('.', ',') : ''; };
+    Util.downloadCsv('kz_import_top30_hs6_' + Y() + '.csv',
+      ['Место ' + Y(), 'Код HS6', 'Товар', 'Подотрасль'].concat(YRS.map(function (y) { return y + ', млн $'; }),
+        [p ? 'Изменение ' + Y() + ' к ' + p : 'Изменение', 'Доля в импорте ' + Y() + ', %']),
+      rows.map(function (h, i) {
+        return [i + 1, h[0], h[1], h[2]].concat(YRS.map(function (y, j) { return dec(h[3 + j]); }),
+          [k ? delta(h[3 + k], h[2 + k]) : '', String(pct(h[3 + k], t)).replace('.', ',')]);
+      }));
+  });
   renderAll();
 })();

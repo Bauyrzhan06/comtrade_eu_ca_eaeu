@@ -93,7 +93,10 @@
   <div class="card">
     <div class="card__head">
       <div><div class="card__title">Детализация по кодам HS6</div><div class="card__sub">Поиск по 6-значному коду, названию товара или подотрасли</div></div>
-      <input class="filter" type="search" id="hsFilter" data-hint="Оставить в таблице только товары с этим кодом, словом в названии или подотрасли" placeholder="Код HS или название…" aria-label="Фильтр товаров">
+      <div class="toolbar" style="margin:0">
+        <input class="filter" type="search" id="hsFilter" data-hint="Оставить в таблице только товары с этим кодом, словом в названии или подотрасли" placeholder="Код HS или название…" aria-label="Фильтр товаров">
+        <button class="btn btn--outline btn--sm" type="button" id="hsCsv" data-hint="Скачать товары из таблицы в CSV: стоимость за 2020–2025, изменение и доля (открывается в Excel)">Скачать CSV</button>
+      </div>
     </div>
     <div class="card__body card__body--flush">
       <table class="table">
@@ -107,11 +110,11 @@
 
 <div id="app-footer"></div>
 
-<script src="data/kz_import.js?v=20261209m"></script>
+<script src="data/kz_import.js?v=20261209r"></script>
 <script src="assets/js/common.js?v=20261209h"></script>
 <script src="assets/js/components.js?v=20261209h"></script>
 <script src="assets/js/hints.js?v=20261209h"></script>
 <script src="assets/js/charts.js?v=20261209p"></script>
-<script src="assets/js/kazakhstan.js?v=20261209p"></script>
+<script src="assets/js/kazakhstan.js?v=20261209r"></script>
 </body>
 </html>
