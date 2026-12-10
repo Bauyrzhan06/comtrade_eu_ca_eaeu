@@ -262,12 +262,14 @@
     root.replaceChildren(frag);
   }
 
+  var toMkt = location.hash === '#marketsSec';   // ссылка positions.html#marketsSec
   function choose(c) {
     state.c = c; state.f = { A: '', B: '', V: '' };
     history.replaceState(null, '', '?c=' + c);
+    document.dispatchEvent(new CustomEvent('pos:country', { detail: c }));   // тот же рынок — в блоке «Анализ по рынкам»
     render();
     (window.POS && window.POS[c] ? Promise.resolve() : loadScript('data/pos/c_' + c + '.js'))
-      .then(function () { if (state.c === c) render(); })
+      .then(function () { if (state.c === c) render(); if (toMkt) { toMkt = false; document.getElementById('marketsSec').scrollIntoView(); } })
       .catch(function (e) { root.replaceChildren(el('p', { class: 'empty', text: e.message })); });
   }
 

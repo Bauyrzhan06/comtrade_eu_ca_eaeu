@@ -23,52 +23,25 @@
     <div class="crumbs"><a href="index.html">Главная</a><span>›</span><b>Экспорт Казахстана</b></div>
     <span class="hero__badge">БНС РК 2020–2025</span>
     <h1>Экспорт Казахстана</h1>
-    <p class="hero__sub">Анализ позиций КЗ на рынках ЕС, Центральной Азии и ЕАЭС. Выберите страну и товар — получите данные, диаграммы и стратегические рекомендации. Поставки Казахстана — по национальной статистике (БНС РК) за 2020–2025 годы; выберите год.</p>
+    <p class="hero__sub">Что и куда экспортирует Казахстан: страны-покупатели, отрасли и товары по национальной статистике (БНС РК) за 2020–2025 годы. Анализ по отдельным рынкам ЕС, Центральной Азии и ЕАЭС — на странице <a href="positions.html#marketsSec" style="color:inherit;text-decoration:underline">«Анализ товарных позиций по категориям»</a>.</p>
     <div class="kzi-year"><label for="yearSelect">Год анализа</label> <select class="filter" id="yearSelect" data-hint="Год, за который показаны все цифры страницы"></select></div>
   </section>
 
   <section class="kzo kzo--top" id="kzOverview" aria-label="Общая картина экспорта Казахстана"></section>
 
-  <div class="sec" id="kzProductSec"><h2 class="sec__title">Анализ по товару</h2>
+  <div class="sec" id="kzProductSec"><h2 class="sec__title">Общий анализ по экспорту товара в динамике</h2>
     <p class="sec__sub">Экспорт Казахстана одного товара во все страны мира: по годам, покупатели, рейтинг и причины роста или снижения. Найдите товар по коду или названию.</p></div>
   <section class="card kzp" id="kzProduct" aria-label="Анализ экспорта по товару"></section>
-
-  <div class="sec" id="marketsSec"><h2 class="sec__title">Анализ по рынкам</h2>
-    <p class="sec__sub">Экспорт Казахстана в отдельную страну ЕС, Центральной Азии или ЕАЭС: что Казахстан туда поставляет, потенциал входа и конкуренты по каждому товару.</p></div>
-
-  <div class="stepper" id="stepper" aria-label="Шаги анализа">
-    <div class="stepper__item" data-step="1" data-hint="Шаг 1: выберите страну-импортёра в списке ниже"><span class="stepper__num">1</span>Выберите страну</div>
-    <span class="stepper__arrow" aria-hidden="true">›</span>
-    <div class="stepper__item" data-step="2" data-hint="Шаг 2: выберите товар по коду или названию"><span class="stepper__num">2</span>Выберите товар</div>
-    <span class="stepper__arrow" aria-hidden="true">›</span>
-    <div class="stepper__item" data-step="3" data-hint="Шаг 3: смотрите диаграммы и выводы по выбранному товару"><span class="stepper__num">3</span>Анализ</div>
-  </div>
-
-  <div class="selectors selectors--2" id="start">
-    <div class="selector">
-      <label class="selector__label" for="countrySelect">Страна-импортёр</label>
-      <select class="select" id="countrySelect" data-hint="Страна, на рынок которой Казахстан поставляет или может поставлять товары"></select>
-    </div>
-    <div class="selector">
-      <label class="selector__label" for="goodSelect">Товар (HS6)</label>
-      <input class="select select--input" id="goodFilter" data-hint="Введите код ТН ВЭД или слово из названия, чтобы сузить список товаров" type="search" placeholder="Поиск: код (2709, 870380) или слово (медь, пшеница)" aria-label="Поиск товара" disabled>
-      <select class="select" id="goodSelect" data-hint="Товар по коду ТН ВЭД (6 знаков): откроется анализ его поставок в выбранную страну" disabled><option value="">— Сначала выберите страну —</option></select>
-    </div>
-  </div>
-
-  <div id="view"></div>
-
 
 </main>
 
 <div id="app-footer"></div>
 
-<script src="data/kzx/index.js?v=20261207q"></script>
 <script src="assets/js/common.js?v=20261209h"></script>
-<script src="assets/js/components.js?v=20261209h"></script>
+<script src="assets/js/components.js?v=20261210b"></script>
 <script src="assets/js/hints.js?v=20261209h"></script>
 <script src="assets/js/charts.js?v=20261209p"></script>
-<script src="assets/js/kz_export.js?v=20261210a"></script>
-<script src="assets/js/kz_product.js?v=20261210a"></script>
+<script src="assets/js/kz_export.js?v=20261210b"></script>
+<script src="assets/js/kz_product.js?v=20261210b"></script>
 </body>
 </html>

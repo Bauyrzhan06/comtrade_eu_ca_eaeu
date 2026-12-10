@@ -3,16 +3,17 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Анализ товарных позиций в рамках экспорта · Аналитика торговли ЕС, ЦА и ЕАЭС</title>
+<title>Анализ товарных позиций по категориям · Аналитика торговли ЕС, ЦА и ЕАЭС</title>
 <link rel="icon" href="assets/img/favicon.png" type="image/png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
 <link rel="stylesheet" href="assets/css/base.css?v=20261209h">
-<link rel="stylesheet" href="assets/css/markets.css?v=20261209h">
-<link rel="stylesheet" href="assets/css/eu_export.css?v=20261209h">
-<link rel="stylesheet" href="assets/css/kz.css?v=20261209h">
-<link rel="stylesheet" href="assets/css/positions.css?v=20261209h">
+<link rel="stylesheet" href="assets/css/markets.css?v=20261210d">
+<link rel="stylesheet" href="assets/css/eu_export.css?v=20261210d">
+<link rel="stylesheet" href="assets/css/kz.css?v=20261210d">
+<link rel="stylesheet" href="assets/css/export.css?v=20261210b">
+<link rel="stylesheet" href="assets/css/positions.css?v=20261210b">
 </head>
 <body>
 
@@ -21,21 +22,52 @@
 <main class="container page">
 
   <section class="hero hero--page">
-    <div class="crumbs"><a href="index.html">Главная</a><span>›</span><b>Анализ товарных позиций в рамках экспорта</b></div>
-    <h1>Анализ товарных позиций в рамках экспорта</h1>
-    <p class="hero__sub">Что Казахстан может продавать на выбранном рынке: А — рост действующих поставок, Б — новые рынки, В — новые товары · ТН ВЭД 6 знаков, 2024–2025 · UN Comtrade и БНС РК</p>
+    <div class="crumbs"><a href="index.html">Главная</a><span>›</span><b>Анализ товарных позиций по категориям</b></div>
+    <h1>Анализ товарных позиций по категориям</h1>
+    <p class="hero__sub">Что Казахстан может продавать на выбранном рынке: А — рост действующих поставок, Б — новые рынки, В — новые товары · ТН ВЭД 6 знаков, 2024–2025 · UN Comtrade и БНС РК. Ниже — <a href="#marketsSec" style="color:inherit;text-decoration:underline">анализ по рынкам</a>: поставки Казахстана в выбранную страну, потенциал входа и конкуренты по каждому товару</p>
   </section>
 
   <div id="pos" class="eux pos-page"><p class="empty">Загрузка…</p></div>
+
+  <div class="sec" id="marketsSec"><h2 class="sec__title">Анализ по рынкам</h2>
+    <p class="sec__sub">Экспорт Казахстана в отдельную страну ЕС, Центральной Азии или ЕАЭС: что Казахстан туда поставляет, потенциал входа и конкуренты по каждому товару.</p></div>
+
+  <div class="stepper" id="stepper" aria-label="Шаги анализа">
+    <div class="stepper__item" data-step="1" data-hint="Шаг 1: выберите страну-импортёра в списке ниже"><span class="stepper__num">1</span>Выберите страну</div>
+    <span class="stepper__arrow" aria-hidden="true">›</span>
+    <div class="stepper__item" data-step="2" data-hint="Шаг 2: выберите товар по коду или названию"><span class="stepper__num">2</span>Выберите товар</div>
+    <span class="stepper__arrow" aria-hidden="true">›</span>
+    <div class="stepper__item" data-step="3" data-hint="Шаг 3: смотрите диаграммы и выводы по выбранному товару"><span class="stepper__num">3</span>Анализ</div>
+  </div>
+
+  <div class="selectors" id="start">
+    <div class="selector">
+      <label class="selector__label" for="countrySelect">Страна-импортёр</label>
+      <select class="select" id="countrySelect" data-hint="Страна, на рынок которой Казахстан поставляет или может поставлять товары"></select>
+    </div>
+    <div class="selector">
+      <label class="selector__label" for="goodSelect">Товар (HS6)</label>
+      <input class="select select--input" id="goodFilter" data-hint="Введите код ТН ВЭД или слово из названия, чтобы сузить список товаров" type="search" placeholder="Поиск: код (2709, 870380) или слово (медь, пшеница)" aria-label="Поиск товара" disabled>
+      <select class="select" id="goodSelect" data-hint="Товар по коду ТН ВЭД (6 знаков): откроется анализ его поставок в выбранную страну" disabled><option value="">— Сначала выберите страну —</option></select>
+    </div>
+    <div class="selector">
+      <label class="selector__label" for="yearSelect">Год анализа</label>
+      <select class="select" id="yearSelect" data-hint="Год, за который показаны цифры блока «Анализ по рынкам»"></select>
+    </div>
+  </div>
+
+  <div id="view"></div>
 
 </main>
 
 <div id="app-footer"></div>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
 <script src="assets/js/common.js?v=20261209h"></script>
-<script src="assets/js/components.js?v=20261209h"></script>
+<script src="assets/js/components.js?v=20261210b"></script>
 <script src="assets/js/hints.js?v=20261209h"></script>
-<script src="assets/js/charts.js?v=20261209h"></script>
-<script src="assets/js/positions.js?v=20261209h"></script>
+<script src="assets/js/charts.js?v=20261209p"></script>
+<script src="data/kzx/index.js?v=20261207q"></script>
+<script src="assets/js/kz_export.js?v=20261210b"></script>
+<script src="assets/js/positions.js?v=20261210b"></script>
 </body>
 </html>

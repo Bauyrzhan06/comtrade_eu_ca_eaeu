@@ -1,5 +1,6 @@
 /* ============================================================
-   kz_export.js — страница «Экспорт Казахстана» (kz_export.html)
+   kz_export.js — «Экспорт Казахстана» (kz_export.html, общая картина)
+   и блок «Анализ по рынкам» на странице positions.html
    Данные (создаёт 4_build_kz_export.py, HS6, 2020–2025; ряды из 6 чисел, индекс 0 = 2020 … 5 = 2025):
      поставки Казахстана — национальная статистика РК (БНС, СВОД 2020–2025);
      импорт стран и конкуренты — UN Comtrade (данные стран-импортёров); годы с данными — d.cy.
@@ -734,17 +735,25 @@
 
   /* ---------- Запуск ---------- */
   $('yearSelect').innerHTML = YRS.slice().reverse().map(function (y) { return '<option value="' + y + '">' + y + '</option>'; }).join('');
-  renderOverview();
-  buildCountrySelect();
-  $('countrySelect').addEventListener('change', onCountryChange);
-  $('goodSelect').addEventListener('change', onGoodChange);
-  $('yearSelect').addEventListener('change', function () { rerender(); drawOverview(); });
-  var timer;
-  $('goodFilter').addEventListener('input', function () {
-    clearTimeout(timer);
-    timer = setTimeout(function () { state.filter = $('goodFilter').value.trim().toLowerCase(); if (D()) populateGoods(); }, 150);
-  });
-
-  $('countrySelect').value = '40';   // по умолчанию — Австрия
-  onCountryChange();
+  var HAS_OV = !!$('kzOverview'), HAS_MKT = !!$('countrySelect');
+  if (HAS_OV) renderOverview();
+  $('yearSelect').addEventListener('change', function () { if (HAS_MKT) rerender(); if (HAS_OV) drawOverview(); });
+  // «Анализ по рынкам» — на странице «Анализ товарных позиций по категориям» (positions.html)
+  if (HAS_MKT) {
+    buildCountrySelect();
+    $('countrySelect').addEventListener('change', onCountryChange);
+    $('goodSelect').addEventListener('change', onGoodChange);
+    var timer;
+    $('goodFilter').addEventListener('input', function () {
+      clearTimeout(timer);
+      timer = setTimeout(function () { state.filter = $('goodFilter').value.trim().toLowerCase(); if (D()) populateGoods(); }, 150);
+    });
+    onCountryChange();
+    // рынок, выбранный вверху страницы (категории А, Б, В), открывается и здесь
+    document.addEventListener('pos:country', function (e) {
+      if (e.detail === state.country || !info(e.detail)) return;
+      $('countrySelect').value = e.detail;
+      onCountryChange();
+    });
+  }
 })();
