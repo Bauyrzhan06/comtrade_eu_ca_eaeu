@@ -76,7 +76,11 @@
   function open(code, scroll) {
     ensure().then(function () {
       cur = code; results.replaceChildren(); input.value = code;
-      if (history.replaceState) history.replaceState(null, '', location.pathname + '?hs=' + code + '#kzProductSec');
+      if (history.replaceState) {
+        var sp = new URLSearchParams(location.search);
+        sp.set('hs', code);
+        history.replaceState(null, '', location.pathname + '?' + sp.toString() + '#kzProductSec');
+      }
       draw(code);
       if (scroll) { var s = document.getElementById('kzProductSec'); s && s.scrollIntoView(); }
     });

@@ -9,9 +9,10 @@
   var U = window.Util, el = U.el;
   var DATA_V = (document.currentScript && (document.currentScript.src.split('v=')[1] || '')) || '';
   var root = document.getElementById('eux'), rail = document.getElementById('rail');
+  var searchForm = document.getElementById('euxSearchForm'), searchInput = document.getElementById('euxQ');
   var X, H = {}, H4 = {};
   var KZ_NAME = 'Казахстан';
-  var state = { view: 'overview', e: 0, scope: 'all', year: 2025, pf: '', kf: '', region: 'eu' };
+  var state = { view: 'overview', e: 0, scope: 'all', year: 2025, pf: '', kf: '', region: 'eu', q: '' };
   /* блоки стран: s — коротко, g — «стран …», out — «за пределы …» */
   var BL = {
     eu:   { s: 'ЕС',   g: 'ЕС',               out: 'за пределы ЕС',               list: 'Европейский союз' },
@@ -387,8 +388,78 @@
     root.replaceChildren(frag);
   }
 
+  function syncUrl() {
+    if (!history.replaceState || !X) return;
+    var sp = new URLSearchParams();
+    if (state.view === 'country' && X.E[state.e]) sp.set('c', X.E[state.e].c);
+    if (state.year !== X.years[X.years.length - 1]) sp.set('year', String(state.year));
+    if (state.scope !== 'all') sp.set('scope', state.scope);
+    if (state.view === 'search' && state.q) sp.set('q', state.q);
+    var qs = sp.toString();
+    history.replaceState(null, '', location.pathname + (qs ? '?' + qs : '') + location.hash);
+  }
+
+  function renderSearch() {
+    var qv = (state.q || '').trim().toLowerCase();
+    var y = yi(), ext = state.scope === 'ext';
+    var hits = [];
+    if (qv.length >= 2) {
+      var words = qv.split(/\s+/);
+      var digits = /^\d+$/.test(qv);
+      X.E.forEach(function (E, ei) {
+        if (E.agg) return;
+        var list = ext ? E.px : E.p;
+        for (var i = 0; i < list.length; i++) {
+          var r = list[i], code = r[0];
+          var ok = digits ? code.indexOf(qv) === 0 :
+            words.every(function (w) {
+              var hay = (code + ' ' + ruOf(code) + ' ' + enOf(code)).toLowerCase();
+              return hay.indexOf(w) >= 0;
+            });
+          if (ok) hits.push({ ei: ei, E: E, r: r });
+        }
+      });
+      hits.sort(function (a, b) { return (b.r[1 + y] || 0) - (a.r[1 + y] || 0); });
+    }
+    var frag = document.createDocumentFragment();
+    frag.appendChild(el('div', { class: 'crumb' }, [
+      el('button', { type: 'button', text: 'Все экспортёры', onclick: function () { state.view = 'overview'; state.q = ''; if (searchInput) searchInput.value = ''; render(); } }),
+      ' › Поиск товара'
+    ]));
+    frag.appendChild(el('h2', { class: 'view-title', text: 'Поиск по экспортируемым товарам: «' + state.q + '»' }));
+    frag.appendChild(el('div', { class: 'toolbar' }, [
+      seg(X.years.slice().reverse().map(function (yy) { return [yy, String(yy)]; }), state.year, function (v) { state.year = v; }, 'Год'),
+      seg([['all', 'Весь экспорт'], ['ext', 'За пределы блока']], state.scope, function (v) { state.scope = v; }, 'Охват'),
+      el('span', { class: 'small', text: 'Найдено совпадений (топ-50 товаров каждой страны): ' + hits.length })
+    ]));
+    if (!hits.length) {
+      frag.appendChild(el('p', { class: 'empty', text: 'Ничего не найдено среди ведущих экспортных позиций. Попробуйте другой код ТН ВЭД (2–6 знаков) или слово.' }));
+    } else {
+      var shown = hits.slice(0, 80);
+      var t = el('table', { class: 'table' });
+      t.appendChild(el('thead', null, [el('tr', null, [th('Код HS6'), th('Товар'), th('Экспортёр')].concat(yearHead()))]));
+      var tb = el('tbody');
+      shown.forEach(function (it) {
+        var tr = U.clickable(el('tr'), function () {
+          state.view = 'country'; state.e = it.ei; state.pf = it.r[0]; state.kf = '';
+          render();
+        }, 'Открыть экспорт ' + it.E.g + ' с фильтром по товару ' + it.r[0]);
+        tr.appendChild(td(el('code', { text: it.r[0] })));
+        tr.appendChild(td(pname(it.r[0])));
+        tr.appendChild(td(el('b', { text: it.E.n }), 'name'));
+        yearCells(tr, it.r, 1);
+        tb.appendChild(tr);
+      });
+      t.appendChild(tb);
+      frag.appendChild(card('Кто экспортирует найденные товары', 'Показаны первые ' + shown.length + ' из ' + hits.length + ' строк (по ' + state.year + ' году). Нажмите на строку, чтобы открыть экспорт страны с фильтром по этому товару.', t));
+    }
+    root.replaceChildren(frag);
+  }
+
   /* ---------- Страница ---------- */
   function render() {
+    syncUrl();
+    if (state.view === 'search') { renderRail(); renderSearch(); return; }
     if (state.view === 'overview') { renderRail(); renderOverview(); return; }
     var E = X.E[state.e], y = yi(), ext = state.scope === 'ext', B = bl(E), kzE = isKZ(E);
     var tot = ext ? E.x : E.t;
@@ -427,13 +498,42 @@
     var who = E.agg ? B.g : E.g;
     frag.appendChild(prodCard(ext ? E.px : E.p, y, 'Какие товары (HS6)', 'Топ-50 товаров по 2025 году' + (ext ? ', экспорт ' + B.out + '.' : ', весь экспорт.') + ' Нажмите на строку — откроются диаграммы: куда идёт товар' + (E.agg ? ' и какие страны ' + B.g + ' его экспортируют.' : '.'), 'pf', 'export_' + E.c + '_products.csv', 'p'));
     if (!kzE) frag.appendChild(prodCard(E.kz, y, 'Что ' + nom(E) + ' поставляет в Казахстан', 'Топ-30 товаров по 2025 году. Сравните с импортом Казахстана: это ниши, где казахстанские производители конкурируют с поставщиками из ' + who + '. Нажмите на строку — откроются диаграммы' + (E.agg ? ': кто из стран ' + B.g + ' поставляет товар в Казахстан.' : '.'), 'kf', 'export_' + E.c + '_to_kz.csv', 'kz'));
-    frag.appendChild(el('p', { class: 'small', text: 'Источник: UN Comtrade, данные стран-экспортёров (flow X), ТН ВЭД до 6 знаков, 2023–2025. Стоимость в долларах США, цены FOB. Для стран без собственной статистики — зеркальные данные (импорт стран-партнёров, цены CIF).' }, [' ',
-      el('a', { href: 'eu_export_v1.html', "data-hint": "Прежний вид этой страницы (сохранён 9 декабря 2026)", text: 'Предыдущая версия страницы →' })]));
+    frag.appendChild(el('p', { class: 'small', text: 'Источник: UN Comtrade, данные стран-экспортёров (flow X), ТН ВЭД до 6 знаков, 2023–2025. Стоимость в долларах США, цены FOB. Для стран без собственной статистики — зеркальные данные (импорт стран-партнёров, цены CIF).' }));
     root.replaceChildren(frag);
+  }
+
+  if (searchForm && searchInput) {
+    var sTmr;
+    searchForm.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var v = searchInput.value.trim();
+      if (v.length >= 2) { state.q = v; state.view = 'search'; render(); }
+    });
+    searchInput.addEventListener('input', function () {
+      clearTimeout(sTmr);
+      sTmr = setTimeout(function () {
+        var v = searchInput.value.trim();
+        if (v.length >= 2) { state.q = v; state.view = 'search'; render(); }
+        else if (state.view === 'search') { state.q = ''; state.view = 'overview'; render(); }
+      }, 220);
+    });
   }
 
   loadScript('data/eux.js').then(function () {
     X = window.EUX;
+    var sp = new URLSearchParams(location.search);
+    var qy = +(sp.get('year') || 0);
+    if (X.years.indexOf(qy) >= 0) state.year = qy;
+    var qs = sp.get('scope');
+    if (qs === 'ext' || qs === 'all') state.scope = qs;
+    var qc = sp.get('c');
+    if (qc) {
+      for (var i = 0; i < X.E.length; i++) {
+        if (X.E[i].c === qc) { state.view = 'country'; state.e = i; state.region = X.E[i].grp || 'eu'; break; }
+      }
+    }
+    var qq = (sp.get('q') || '').trim();
+    if (qq.length >= 2) { state.q = qq; state.view = 'search'; if (searchInput) searchInput.value = qq; }
     return loadScript('data/common.js').then(function () {
       (window.COMMON.H || []).forEach(function (h) { H[h[0]] = h; });
       H4 = window.COMMON.H4 || {};

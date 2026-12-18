@@ -223,7 +223,7 @@ button, input, select { font: inherit; color: inherit; }
 /* Широкие таблицы прокручиваются внутри карточки, а не раздвигают страницу */
 .card__body--flush{overflow-x:auto;-webkit-overflow-scrolling:touch}
 .grid-2>*,.layout>*{min-width:0}
-html,body{overflow-x:hidden}
+html,body{overflow-x:clip}
 
 /* График рейтинга партнёров (Util.rankChart) */
 .rk-box { position: relative; }
@@ -262,4 +262,24 @@ body > .site-footer { flex-shrink: 0; }
 .hint-tip.is-on { opacity: 1; }
 .hint-tip__arrow { position: absolute; bottom: -5px; width: 10px; height: 10px; margin-left: -5px; background: #0b3d24; transform: rotate(45deg); }
 .hint-tip.is-below .hint-tip__arrow { bottom: auto; top: -5px; }
-@media (hover: none) { .hint-tip { display: none; } }
+@media (hover: none) {
+  th[data-hint] { text-decoration: underline dotted rgba(107, 112, 108, .55); text-underline-offset: 3px; }
+}
+
+/* ---------- Печать и сохранение в PDF ---------- */
+@media print {
+  body { background: #fff; color: #000; font-size: 12px; }
+  .site-header, .site-footer, .rail, .rail-toggle, .burger, .hint-tip,
+  .hero-search, .toolbar, .tools, .btn, .stepper, .selectors, .howto__toc,
+  .rk-seg, .kzi-year, .filter { display: none !important; }
+  .container, .page { max-width: none; padding: 0; margin: 0; }
+  .layout { display: block !important; }
+  .hero { background: #fff !important; color: #000 !important; padding: 0 0 12px !important; border-bottom: 1px solid #ccc; border-radius: 0 !important; box-shadow: none !important; }
+  .hero__sub, .crumbs { color: #444 !important; }
+  .card { box-shadow: none !important; border: 1px solid #ddd !important; break-inside: avoid; page-break-inside: avoid; margin-bottom: 12px; }
+  .card__body--flush { overflow: visible !important; }
+  .grid-2 { grid-template-columns: 1fr !important; gap: 12px !important; }
+  .kpi-row { gap: 8px !important; }
+  .kpi { box-shadow: none !important; border: 1px solid #ddd !important; }
+  a { text-decoration: none; color: inherit; }
+}

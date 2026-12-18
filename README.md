@@ -1,42 +1,47 @@
-# Импорт ЕС, Центральной Азии и ЕАЭС
+# Аналитика торговли ЕС, Центральной Азии и ЕАЭС
 
-Статический сайт на данных UN Comtrade (2024–2025). Работает на GitHub Pages и локально.
+Статический аналитический портал АО «НИХ «Байтерек» на данных **UN Comtrade (2023–2025)** и **БНС РК (2020–2025)**. Работает на GitHub Pages и локально без бэкенда.
 
 ## Структура
 ```
-index.html        главная (лендинг)
-markets.html      рынки: страны, поставщики, товары HS6
-kazakhstan.html   импорт Казахстана
-kz_export.html    экспорт Казахстана
+index.html        главная (обзор разделов и ключевые показатели)
+markets.html      импорт ЕС, ЕАЭС и ЦА: 34 рынка, поставщики, товары HS6, справка Word
+eu_export.html    экспорт ЕС, ЕАЭС и ЦА: покупатели, поиск товаров HS6, поставки в КЗ
+kz_export.html    экспорт Казахстана: общая картина и анализ по товару в динамике
+kazakhstan.html   импорт Казахстана: поставщики, отрасли СВОД, товары HS6 (2020–2025)
+positions.html    анализ товарных позиций по категориям (А, Б, В) и анализ по рынкам
+howto.html        инструкция пользователя и ссылка на PDF
 assets/
-  css/   base.css (общие стили), landing.css, markets.css, kz.css, export.css
-  js/    common.js (утилиты), components.js (шапка и подвал),
-         charts.js, markets.js, kazakhstan.js, kz_export.js
-  img/   логотип и favicon
+  css/            base.css (общие стили + печать), landing.css, markets.css, eu_export.css,
+                  kz.css, export.css, positions.css, howto.css
+  js/             common.js, components.js, hints.js, charts.js, markets.js, eu_export.js,
+                  kazakhstan.js, kz_export.js, kz_product.js, positions.js
+  js/vendor/      chart.umd.min.js (локальная копия Chart.js 4.4.0)
+  img/            логотип, favicon, фоновое изображение
 data/
-  common.js, index.js, c_<код>.js, ht.js   данные рынков (создаёт 3_build_site.py)
-  kz_import.js                             данные страницы «Импорт Казахстана»
-  kzx/index.js, kzx/c_<код>.js             экспорт КЗ по HS6 (создаёт 4_build_kz_export.py)
+  common.js, index.js, c_<код>.js, ht.js   данные рынков (3_build_site.py)
+  eux.js, eux_d.js, eux_full/              экспорт ЕС, ЦА и ЕАЭС (6_build_eu_export.py)
+  kz_import.js, kz_import_all.js           импорт Казахстана (8_build_kz_import.py)
+  kzo.js, kzo2.js, kzs.js                  экспорт Казахстана (5_build_kz_supply.py)
+  kzx/index.js, kzx/c_<код>.js             экспорт КЗ по рынкам (4_build_kz_export.py)
+  pos/index.js, pos/lvl.js, pos/c_<код>.js категории А, Б, В (build_positions)
+docs/
+  instrukciya_polzovatelya.pdf             полная инструкция пользователя (PDF)
 ```
-Шапка и подвал подключаются из `assets/js/components.js` — меню меняется в одном месте (массив NAV).
-Цвета и шрифты — в начале `assets/css/base.css`.
+
+Шапка и подвал подключаются из `assets/js/components.js` — меню меняется в одном месте (массив `NAV`).
+Цвета, шрифты и стили печати (`@media print`) — в `assets/css/base.css`.
 
 ## Обновление
-```
+```bash
 git add .
 git commit -m "update"
 git push
 ```
 
-## Данные «Экспорт Казахстана»
-Пересобрать из папки пайплайна (comtrade_eu_ca):
-```
-py 4_build_kz_export.py --svod "<путь к СВОД.xlsx>" --out <путь к сайту>\data
-```
-Берёт data/<код>.csv (импорт стран по партнёрам и HS6) и kz_export_hs6.csv (экспорт КЗ в мир).
+## Пересборка данных
+Из папки пайплайна (`comtrade_eu_ca`):
+- Экспорт КЗ по рынкам: `py 4_build_kz_export.py --svod "<путь к СВОД.xlsx>" --out <путь к сайту>\data`
+- Экспорт КЗ по HS6 (`data/kzs.js`): `py 5_build_kz_supply.py --svod "<путь к СВОД.xlsx>" --out <путь к сайту>\data`
 
-### data/kzs.js — Казахстан на экране товара
-Экспорт Казахстана по HS6 — в мир и на каждый рынок сайта (доллары и тонны) — из национальной статистики РК («01-СВОД за 2020-2025 гг.xlsx», лист massive). Используется в блоках «Итого по регионам» и «Экспорт Казахстана» на markets.html.
-Пересборка: `py 5_build_kz_supply.py --svod "<путь к СВОД.xlsx>" --out <папка сайта>\data`
-
-Поставки Казахстана на странице «Экспорт КЗ» и в блоке «Экспорт Казахстана» — по национальной статистике РК (СВОД 2020–2025); импорт стран — UN Comtrade. Рядом показана цифра КЗ по данным самой страны-импортёра.
+Поставки Казахстана на странице «Экспорт Казахстана» и в блоке «Казахстан» — по национальной статистике РК (БНС РК, СВОД 2020–2025); импорт и экспорт 34 рынков — UN Comtrade (2023–2025).

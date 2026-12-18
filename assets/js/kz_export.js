@@ -736,8 +736,19 @@
   /* ---------- Запуск ---------- */
   $('yearSelect').innerHTML = YRS.slice().reverse().map(function (y) { return '<option value="' + y + '">' + y + '</option>'; }).join('');
   var HAS_OV = !!$('kzOverview'), HAS_MKT = !!$('countrySelect');
+  var initYr = +(new URLSearchParams(location.search).get('year') || 0);
+  if (YRS.indexOf(initYr) >= 0) $('yearSelect').value = String(initYr);
   if (HAS_OV) renderOverview();
-  $('yearSelect').addEventListener('change', function () { if (HAS_MKT) rerender(); if (HAS_OV) drawOverview(); });
+  $('yearSelect').addEventListener('change', function () {
+    if (history.replaceState) {
+      var sp = new URLSearchParams(location.search);
+      if (yr() === YRS[YRS.length - 1]) sp.delete('year'); else sp.set('year', String(yr()));
+      var qs = sp.toString();
+      history.replaceState(null, '', location.pathname + (qs ? '?' + qs : '') + location.hash);
+    }
+    if (HAS_MKT) rerender();
+    if (HAS_OV) drawOverview();
+  });
   // «Анализ по рынкам» — на странице «Анализ товарных позиций по категориям» (positions.html)
   if (HAS_MKT) {
     buildCountrySelect();

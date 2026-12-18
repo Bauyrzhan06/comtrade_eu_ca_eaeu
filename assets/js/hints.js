@@ -9,7 +9,6 @@
   if (window.__hintsInit) return;
   window.__hintsInit = true;
   var touch = window.matchMedia && window.matchMedia('(hover: none)').matches;
-  if (touch) return;
 
   var tip = document.createElement('div');
   tip.className = 'hint-tip';
@@ -57,22 +56,35 @@
     return node && node.closest ? node.closest('[data-hint]') : null;
   }
 
-  document.addEventListener('mouseover', function (e) {
-    var t = find(e.target);
-    if (t === cur) return;
-    if (!t) { hide(); return; }
-    clearTimeout(timer);
-    show(t);
-  });
-  document.addEventListener('mouseout', function (e) {
-    if (!cur) return;
-    var to = e.relatedTarget;
-    if (to && cur.contains(to)) return;
-    hide();
-  });
-  document.addEventListener('focusin', function (e) { var t = find(e.target); if (t) show(t); else hide(); });
-  document.addEventListener('focusout', hide);
-  document.addEventListener('mousedown', hide);
+  if (touch) {
+    // На сенсорных экранах показываем подсказки по тапу на неинтерактивных элементах (заголовки таблиц, бейджи, термины)
+    document.addEventListener('click', function (e) {
+      var t = find(e.target);
+      if (!t || t.closest('a, button, input, select, textarea, tr[tabindex]')) {
+        if (cur) hide();
+        return;
+      }
+      if (t === cur) { hide(); return; }
+      show(t);
+    });
+  } else {
+    document.addEventListener('mouseover', function (e) {
+      var t = find(e.target);
+      if (t === cur) return;
+      if (!t) { hide(); return; }
+      clearTimeout(timer);
+      show(t);
+    });
+    document.addEventListener('mouseout', function (e) {
+      if (!cur) return;
+      var to = e.relatedTarget;
+      if (to && cur.contains(to)) return;
+      hide();
+    });
+    document.addEventListener('focusin', function (e) { var t = find(e.target); if (t) show(t); else hide(); });
+    document.addEventListener('focusout', hide);
+    document.addEventListener('mousedown', hide);
+  }
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') hide(); });
   window.addEventListener('scroll', function () { if (cur) hide(); }, true);
   window.addEventListener('resize', function () { if (cur) place(); });

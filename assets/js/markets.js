@@ -772,7 +772,7 @@
     var h = H[state.hs];
     if (window.HT && window.KZS) { drawProduct(h); return; }   // данные уже есть — перерисовываем без «Загрузка…», страница не прыгает
     view.replaceChildren(el('p', { class: 'empty', text: 'Загружаю данные…' }));
-    ensureHT().then(function () { return loadScript('data/kzs.js'); }).then(function () { drawProduct(h); })
+    Promise.all([ensureHT(), window.KZS ? Promise.resolve() : loadScript('data/kzs.js')]).then(function () { drawProduct(h); })
       .catch(function (e) { view.replaceChildren(el('p', { class: 'empty', text: e.message })); });
   }
 

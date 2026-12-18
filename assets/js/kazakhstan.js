@@ -240,11 +240,30 @@
   }
 
   /* ---------- Запуск ---------- */
+  function syncUrl() {
+    if (!history.replaceState) return;
+    var p = new URLSearchParams();
+    if (k !== YRS.length - 1) p.set('year', String(Y()));
+    var qv = (document.getElementById('hsFilter').value || '').trim();
+    if (qv) p.set('q', qv);
+    var qs = p.toString();
+    history.replaceState(null, '', location.pathname + (qs ? '?' + qs : '') + location.hash);
+  }
   var ys = document.getElementById('yearSelect');
   ys.innerHTML = YRS.slice().reverse().map(function (y) { return '<option value="' + y + '">' + y + '</option>'; }).join('');
+  var initParams = new URLSearchParams(location.search);
+  var qYear = +(initParams.get('year') || 0);
+  if (YRS.indexOf(qYear) >= 0) k = YRS.indexOf(qYear);
+  var qFilter = initParams.get('q') || '';
+  if (qFilter) document.getElementById('hsFilter').value = qFilter;
   ys.value = String(Y());
-  ys.addEventListener('change', function () { k = YRS.indexOf(+ys.value); renderAll(); });
-  document.getElementById('hsFilter').addEventListener('input', function (e) { renderHS(e.target.value); });
+  ys.addEventListener('change', function () { k = YRS.indexOf(+ys.value); syncUrl(); renderAll(); });
+  var filterTmr;
+  document.getElementById('hsFilter').addEventListener('input', function (e) {
+    renderHS(e.target.value);
+    clearTimeout(filterTmr);
+    filterTmr = setTimeout(syncUrl, 300);
+  });
   /* ---------- CSV: полные списки (все поставщики, все позиции HS6) из data/kz_import_all.js ---------- */
   var DATA_V = (document.currentScript && (document.currentScript.src.split('v=')[1] || '')) || '';
   var allP = null;
