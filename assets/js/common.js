@@ -191,8 +191,28 @@
     return tr;
   }
 
+  /** Плашка выбора страны над страницей (импорт и экспорт ЕС, ЕАЭС и ЦА): регион + выпадающий список стран.
+      o = { regions: [[код, подпись, подсказка]], region, onRegion(код), label, hint, groups: [[название, [[код, страна]]]],
+            first: подпись пункта «все», value: код открытой страны, '' — сводка, null — ничего не выбрано, onPick(код | ''), extra } */
+  function picker(box, o) {
+    var had = box.contains(document.activeElement) && document.activeElement.tagName === 'SELECT';
+    var seg = el('div', { class: 'year-seg', role: 'group', 'aria-label': 'Регион' }, o.regions.map(function (r) {
+      return el('button', { type: 'button', text: r[1], 'data-hint': r[2], 'aria-pressed': String(r[0] === o.region), onclick: function () { o.onRegion(r[0]); } });
+    }));
+    var sel = el('select', { 'aria-label': o.label, 'data-hint': o.hint });
+    if (o.value == null) sel.appendChild(el('option', { value: '-', text: '— Выберите страну —' }));
+    sel.appendChild(el('option', { value: '', text: o.first }));
+    o.groups.forEach(function (g) {
+      sel.appendChild(el('optgroup', { label: g[0] }, g[1].map(function (c) { return el('option', { value: c[0], text: c[1] }); })));
+    });
+    sel.value = o.value == null ? '-' : o.value;
+    sel.addEventListener('change', function () { if (sel.value !== '-') o.onPick(sel.value); });
+    box.replaceChildren.apply(box, [seg, el('label', null, [o.label, sel])].concat(o.extra || []));
+    if (had) sel.focus({ preventScroll: true });
+  }
+
   window.Util = {
-    el: el, esc: esc, mln: mln, pct: pct, money: money, deltaEl: deltaEl, deltaText: deltaText, rankChart: rankChart,
+    picker: picker, el: el, esc: esc, mln: mln, pct: pct, money: money, deltaEl: deltaEl, deltaText: deltaText, rankChart: rankChart,
     signClass: signClass, downloadCsv: downloadCsv, clickable: clickable, thHint: thHint,
     nf0: nf0, nf1: nf1, nf2: nf2
   };

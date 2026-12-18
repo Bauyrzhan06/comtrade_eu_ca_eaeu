@@ -18,7 +18,7 @@
   var H = COMMON.H, IND = COMMON.IND, SUB = COMMON.SUB, H4 = COMMON.H4;
   var GROUPS = [['eu', 'Европейский союз', 'ЕС'], ['ca', 'Центральная Азия', 'ЦА'], ['eaeu', 'ЕАЭС', 'ЕАЭС']];   // порядок: ЕС, ЦА, ЕАЭС
 
-  var state = { view: 'overview', cc: null, year: 2025, partner: 0, hs: null, filter: '', region: 'eu', inc: {} };
+  var state = { view: 'overview', cc: null, year: 2025, partner: 0, hs: null, filter: '', region: 'eu', rf: 'all', inc: {} };   // rf — регион в плашке выбора ('all' — все), region — регион на странице товара
   /* Кыргызстан входит и в Центральную Азию, и в ЕАЭС. В каждом из этих регионов
      его можно включить или исключить галочкой (state.inc["регион|код"] === false — исключён).
      В строке «Все три региона» и в списке «Все рынки» каждая страна учитывается один раз. */
@@ -140,11 +140,11 @@
   function openMarket(cc) {
     state.cc = cc; state.partner = 0; state.filter = '';
     var x = info(cc); if (x && !inReg(x, state.region)) state.region = regionsOf(x)[0] || x.g;   // регион открытой страны; дальше можно переключать
-    rail.classList.add('closed');
+    if (x && state.rf !== 'all' && !inReg(x, state.rf)) state.rf = state.region;
     setView('market');
   }
   function openProduct(h, cc) { state.hs = h; if (cc) state.cc = cc; setView('product'); }
-  function goOverview() { state.cc = null; state.hs = null; setView('overview'); }
+  function goOverview() { state.rf = 'all'; state.cc = null; state.hs = null; setView('overview'); }
 
   function yearSeg() {
     var s = el('div', { class: 'year-seg', role: 'group', 'aria-label': 'Год', "data-hint": "Год, за который показаны суммы и доли" });
@@ -174,71 +174,45 @@
     return typeof content === 'string' ? el('td', { class: cls || null, text: content }) : el('td', { class: cls || null }, [content]);
   }
 
-  /* ---------- Список рынков (слева) ---------- */
+  /* ---------- Плашка выбора рынка: регион и страна ---------- */
+  var keepY = null;   // выбор в плашке не прокручивает страницу наверх
   function renderRail() {
-    rail.innerHTML = '';
-    var toggle = el('button', { type: 'button', class: 'btn btn--outline rail__toggle', "data-hint": "Показать или скрыть список рынков",
-      'aria-expanded': String(!rail.classList.contains('closed')), text: 'Выбрать рынок',
-      onclick: function () {
-        rail.classList.toggle('closed');
-        toggle.setAttribute('aria-expanded', String(!rail.classList.contains('closed')));
-      } });
-    rail.appendChild(toggle);
-    var groups = el('div', { class: 'rail__groups' });
-    rail.appendChild(groups);
-
-    groups.appendChild(el('button', { type: 'button', class: 'rail__item', text: 'Все рынки', "data-hint": "Сводка по всем рынкам выбранного региона",
-      'aria-current': String(state.view === 'overview'), onclick: goOverview }));
-
-    // Переключатель региона: показываем страны только выбранной группы
-    var seg = el('div', { class: 'rail__regions', role: 'group', 'aria-label': 'Регион' });
-    GROUPS.forEach(function (gr) {
-      seg.appendChild(el('button', { type: 'button', text: gr[2], "data-hint": "Показать рынки региона: " + gr[1], 'aria-pressed': String(state.region === gr[0]),
-        onclick: function () {
-          state.region = gr[0];
-          if (state.view === 'product' && state.hs != null) render(false);   // товар: показать рынки выбранного региона
-          else renderRail();
-        } }));
-    });
-    groups.appendChild(seg);
-
+    var prod = state.view === 'product', cur = prod ? state.region : state.rf;
+    var regs = GROUPS.map(function (g) { return [g[0], g[2], 'Показать рынки региона: ' + g[1]]; });
+    if (!prod) regs.unshift(['all', 'Все регионы', 'Показать рынки ЕС, Центральной Азии и ЕАЭС']);
+    var extra = [];
     // Кыргызстан: включить / исключить в выбранном регионе (ЦА или ЕАЭС)
-    if (DUAL_G.indexOf(state.region) >= 0) {
-      var other = shortRegion(DUAL_G.filter(function (g) { return g !== state.region; })[0]);
-      groups.appendChild(el('div', { class: 'rail__inc-title', text: 'Учитывать в ' + shortRegion(state.region) + ' (входит и в ' + other + '):' }));
-      DUAL.forEach(function (d) {
-        var id = 'inc' + state.region + d[0];
-        var cb = el('input', { type: 'checkbox', id: id, "data-hint": "Включить или исключить страну из итогов этого региона" });
-        cb.checked = incl(state.region, d[0]);
-        cb.addEventListener('change', function () { state.inc[state.region + '|' + d[0]] = cb.checked; render(false); });
-        groups.appendChild(el('label', { class: 'rail__nokz', for: id }, [cb, d[1]]));
-      });
-    }
-
-    var y = yi(state.year);
-    GROUPS.filter(function (gr) { return gr[0] === state.region; }).forEach(function (gr) {
-      var items = markets().filter(function (x) { return inReg(x, gr[0]); });
-      if (!items.length) return;
-      var mx = Math.max.apply(null, items.map(function (x) { return x.v[y] || 0; }).concat([1]));
-      groups.appendChild(el('div', { class: 'rail__title', text: gr[1] + ' · ' + items.length }));
-      items.sort(function (a, b) { return a.n.localeCompare(b.n, 'ru'); }).forEach(function (x) {
-        var current = state.view === 'market' && state.cc === x.c;
-        groups.appendChild(el('button', { type: 'button', class: 'rail__item', 'aria-current': String(current), "data-hint": "Открыть импорт этой страны: поставщики и товары",
-          onmouseenter: function () { prefetchCountry(x.c); },
-          onfocus: function () { prefetchCountry(x.c); },
-          onclick: function () { openMarket(x.c); } }, [
-          x.n,
-          x.m ? el('span', { class: 'rail__mirror', "data-hint": "Зеркальные данные: импорт оценён по экспорту партнёров", text: 'зеркально' }) : null,
-          el('span', { class: 'rail__bar', style: 'width:' + Math.max(2, (x.v[y] || 0) / mx * 100) + '%' })
-        ]));
-      });
+    if (DUAL_G.indexOf(cur) >= 0) DUAL.forEach(function (d) {
+      var other = shortRegion(DUAL_G.filter(function (g) { return g !== cur; })[0]);
+      var cb = el('input', { type: 'checkbox' });
+      cb.checked = incl(cur, d[0]);
+      cb.addEventListener('change', function () { state.inc[cur + '|' + d[0]] = cb.checked; render(false); });
+      extra.push(el('label', { class: 'picker__inc', 'data-hint': d[1] + ' входит и в ' + shortRegion(cur) + ', и в ' + other + '. Снимите галочку, чтобы не учитывать страну в этом регионе' },
+        [cb, 'Учитывать ' + d[1] + ' в ' + shortRegion(cur)]));
+    });
+    U.picker(rail, {
+      regions: regs, region: cur, label: 'Страна', hint: 'Открыть импорт страны: поставщики и товары', first: cur === 'all' ? 'Все рынки' : 'Все рынки · ' + shortRegion(cur),
+      groups: GROUPS.filter(function (g) { return cur === 'all' || g[0] === cur; }).map(function (g) {
+        return [g[1], markets().filter(function (x) { return inReg(x, g[0]); }).sort(function (a, b) { return a.n.localeCompare(b.n, 'ru'); })
+          .map(function (x) { return [x.c, x.n + (x.m ? ' (зеркально)' : '')]; })];
+      }).filter(function (g) { return g[1].length; }),
+      value: prod ? null : state.view === 'market' ? state.cc : '',
+      extra: extra,
+      onRegion: function (g) {
+        state.rf = g; if (g !== 'all') state.region = g;
+        if (state.view === 'market' && g !== 'all' && !inReg(info(state.cc), g)) pickOverview();   // открыта страна другого региона — показываем сводку региона
+        else render(false);
+      },
+      onPick: function (c) { if (c) { keepY = window.scrollY; openMarket(c); } else pickOverview(); }
     });
   }
+  function pickOverview() { keepY = window.scrollY; state.cc = null; state.hs = null; setView('overview'); }
 
   /* ---------- Экран 1: все рынки ---------- */
   function renderOverview() {
     var y = yi(state.year);
-    var rows = markets().slice().sort(function (a, b) { return (b.v[y] || 0) - (a.v[y] || 0); });
+    var shownG = GROUPS.filter(function (g) { return state.rf === 'all' || g[0] === state.rf; });
+    var rows = markets().filter(function (x) { return state.rf === 'all' || inReg(x, state.rf); }).sort(function (a, b) { return (b.v[y] || 0) - (a.v[y] || 0); });
     var mx = Math.max.apply(null, rows.map(function (x) { return x.v[y] || 0; }).concat([1]));
     var total = rows.reduce(function (s, x) { return s + (x.v[y] || 0); }, 0);
 
@@ -247,9 +221,9 @@
       th('Рынок'), th('', 'bar-cell'), th('2023, млн $', 'num'), th('2024, млн $', 'num'), th('2025, млн $', 'num'), th('Δ 2025 к 2024', 'num'), th('Δ 2025 к 2023', 'num'), th('Крупнейший поставщик'), th('Доля', 'num')
     ])]));
     // Таблица по регионам: ЦА, ЕС, ЕАЭС — каждый блоком со своей строкой-заголовком и фоном.
-    // Кыргызстан показывается и в ЦА, и в ЕАЭС (если не сняты галочкой слева).
+    // Кыргызстан показывается и в ЦА, и в ЕАЭС (если не сняты галочкой в плашке выбора).
     var tbody = el('tbody');
-    GROUPS.forEach(function (gr) {
+    shownG.forEach(function (gr) {
       var gRows = rows.filter(function (x) { return inReg(x, gr[0]); });
       if (!gRows.length) return;
       var gmx = Math.max.apply(null, gRows.map(function (x) { return x.v[y] || 0; }).concat([1]));
@@ -286,9 +260,9 @@
     table.appendChild(tbody);
 
     var head = el('div', null, [
-      el('p', { class: 'lead', style: 'margin-top:0', text: 'Выберите страну слева или найдите товар в строке поиска сверху. Здесь — размер импорта каждого рынка в ' +
+      el('p', { class: 'lead', style: 'margin-top:0', text: 'Выберите регион и страну в списке выше, нажмите на страну в таблице или найдите товар в строке поиска. Здесь — размер импорта каждого рынка в ' +
         state.year + ' году; по клику откроются поставщики, структура и товары HS6.' }),
-      el('div', { class: 'toolbar' }, [yearSeg(), el('span', { class: 'small', text: 'Рынков: ' + rows.length + offTxt(' (', ')') + ' · общий импорт: ' + U.money(total) })])
+      el('div', { class: 'toolbar' }, [yearSeg(), el('span', { class: 'small', text: 'Рынков: ' + rows.length + offTxt(' (', ')') + (state.rf === 'all' ? ' · общий импорт: ' : ' · импорт региона: ') + U.money(total) })])
     ]);
     view.replaceChildren(head, el('section', { class: 'card' }, [el('div', { class: 'card__body card__body--flush' }, [table])]));
   }
@@ -440,6 +414,7 @@
     drawTable();
     view.replaceChildren(frag);
     Charts.indDraw(ind, total);   // диаграмма рисуется, когда карточка уже на странице
+    if (keepY != null) { window.scrollTo({ top: keepY, behavior: 'instant' }); keepY = null; }
   }
 
   /* ---------- Экран 3: поиск и товар ---------- */
@@ -545,7 +520,7 @@
     t.appendChild(b);
     var twice = DUAL.filter(function (d) { var x = info(d[0]); return x && regionsOf(x).length > 1 && htMap(d[0])[hidx]; }).map(function (d) { return d[1]; });
     return card('Итого по регионам' + offTxt(' · '), 'Импорт этого товара всеми рынками ЕС, ЦА и ЕАЭС, ' + state.year + '. «Ввозили / стран» — сколько стран региона ввозили этот товар в ' + state.year + ' году из всех стран региона. «Доля Казахстана» — экспорт Казахстана на эти рынки (статистика РК) к их импорту (UN Comtrade); сам Казахстан как рынок не учитывается.' +
-      (twice.length ? ' ' + twice.join(' и ') + (twice.length > 1 ? ' входят' : ' входит') + ' и в ЦА, и в ЕАЭС: в строке «Все три региона» каждая страна учтена один раз, поэтому она меньше суммы строк регионов. Убрать страну из ЦА или ЕАЭС можно галочкой слева.' : ''), t, true);
+      (twice.length ? ' ' + twice.join(' и ') + (twice.length > 1 ? ' входят' : ' входит') + ' и в ЦА, и в ЕАЭС: в строке «Все три региона» каждая страна учтена один раз, поэтому она меньше суммы строк регионов. Убрать страну из ЦА или ЕАЭС можно галочкой вверху страницы.' : ''), t, true);
   }
 
   function kpi(label, value, note, tone) {
@@ -655,7 +630,7 @@
     } else if (reg.usd) {
       rec = 'В регионе «' + regionName(state.region) + '» Казахстан уже поставляет товар на все рынки, которые его ввозят. Резерв роста — увеличение доли на крупнейших из них.';
     } else {
-      rec = 'Рынки региона «' + regionName(state.region) + '» этот товар не ввозят — переключите регион слева.';
+      rec = 'Рынки региона «' + regionName(state.region) + '» этот товар не ввозят — переключите регион вверху страницы.';
     }
 
     lastVerdict = { P: P, rec: rec, sup: sup, pW: pW, pKZ: pKZ, pAll: pAll };
@@ -791,7 +766,7 @@
     frag.appendChild(el('p', { class: 'lead', text: h[1] }));
     frag.appendChild(el('p', { class: 'small', text: SUB[h[3]] + ' · ' + cap(IND[h[2]]) }));
     frag.appendChild(el('div', { class: 'toolbar' }, [yearSeg(),
-      el('span', { class: 'small', text: 'Регион: ' + regionName(state.region) + ' — переключите ЦА / ЕС / ЕАЭС слева' })]));
+      el('span', { class: 'small', text: 'Регион: ' + regionName(state.region) + ' — переключите ЕС / ЦА / ЕАЭС вверху страницы' })]));
 
     var hidx = H.indexOf(h), rows = [];
     var kzMap = kzSupply(h[0]);
@@ -806,7 +781,7 @@
 
     var body;
     if (!rows.length) {
-      body = el('p', { class: 'empty', text: 'Этот код не встречается в импорте рынков региона «' + regionName(state.region) + '». Переключите регион слева.' });
+      body = el('p', { class: 'empty', text: 'Этот код не встречается в импорте рынков региона «' + regionName(state.region) + '». Переключите регион вверху страницы.' });
     } else {
       var t = el('table', { class: 'table table--fit' });
       t.appendChild(el('thead', null, [el('tr', null, [th('Рынок'), th('', 'bar-cell'), th('2023, млн $', 'num'), th('2024, млн $', 'num'), th('2025, млн $', 'num'), th('Δ, $', 'num'),
@@ -914,7 +889,8 @@
     if (state.view === 'market' && state.cc) renderMarket();
     else if (state.view === 'product') renderProduct();
     else { state.view = 'overview'; renderRail(); renderOverview(); }
-    if (scrollTop) window.scrollTo(0, 0);
+    if (scrollTop) window.scrollTo({ top: keepY || 0, behavior: 'instant' });
+    if (state.view !== 'market') keepY = null;
   }
 
   function fromHash() {
