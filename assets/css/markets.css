@@ -157,3 +157,13 @@ main.container { max-width: 1520px; padding: 0 24px; }
 @media (max-width: 1500px) { .view .grid-market { grid-template-columns: 1fr; } }
 
 .kz-more { margin: 22px 0 4px; }
+
+/* Таблицы страницы товара помещаются в карточку без прокрутки: заголовки в две строки, плотнее отступы */
+.view .table--fit th { white-space: normal; vertical-align: bottom; line-height: 1.3; }
+.view .table--fit td, .view .table--fit th { padding-left: 9px; padding-right: 9px; }
+.view .table--fit td:first-child, .view .table--fit th:first-child { padding-left: 18px; }
+.view .table--fit td:last-child, .view .table--fit th:last-child { padding-right: 18px; }
+.view .table--fit td.bar-cell, .view .table--fit th.bar-cell { width: 6%; min-width: 40px; }
+/* «Поставщики этого товара»: строки таблицы от края до края, текст — с отступами */
+.view .sup-body > div > p { margin: 16px 22px 12px !important; }
+.view .sup-body > div > p.empty { padding: 4px 0 8px !important; }

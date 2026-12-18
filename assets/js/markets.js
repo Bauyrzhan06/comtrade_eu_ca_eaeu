@@ -534,7 +534,7 @@
 
   function regionTotalsCard(hidx, y, kzMap) {
     var R = regionAgg(hidx, y, kzMap);
-    var t = el('table', { class: 'table' });
+    var t = el('table', { class: 'table table--fit' });
     t.appendChild(el('thead', null, [el('tr', null, [th('Регион'), th('Ввозили ' + state.year + ' / стран', 'num'), th('2023, млн $', 'num'), th('2024, млн $', 'num'), th('2025, млн $', 'num'), th('Δ, $', 'num'),
       th('2023, тонн', 'num'), th('2024, тонн', 'num'), th('2025, тонн', 'num'), th('Δ, тонн', 'num'), th('Цена импорта ' + state.year + ', $/т', 'num'), th('Доля Казахстана ' + state.year, 'num')])]));
     var b = el('tbody');
@@ -605,7 +605,7 @@
     var shown = rows.filter(function (r) { return r.usd >= 50000; });   // поставки меньше 0,05 млн $ в таблице не показываем
     if (shown.length) box.appendChild(el('div', { class: 'kz-sub', text: 'Поставки Казахстана на рынки ЕС, ЦА и ЕАЭС, ' + yr + ': цена Казахстана и цена рынка' }));
     if (shown.length) {
-      var t = el('table', { class: 'table' });
+      var t = el('table', { class: 'table table--fit' });
       t.appendChild(el('thead', null, [el('tr', null, [th('Куда поставляет Казахстан'), th('Регион'), th('млн $', 'num'), th('Тонн', 'num'),
         th('Цена Казахстана, $/т', 'num'), th('Цена рынка, $/т', 'num'), th('Доля Казахстана', 'num')])]));
       var b = el('tbody');
@@ -820,7 +820,7 @@
     if (!rows.length) {
       body = el('p', { class: 'empty', text: 'Этот код не встречается в импорте рынков региона «' + regionName(state.region) + '». Переключите регион слева.' });
     } else {
-      var t = el('table', { class: 'table' });
+      var t = el('table', { class: 'table table--fit' });
       t.appendChild(el('thead', null, [el('tr', null, [th('Рынок'), th('', 'bar-cell'), th('2023, млн $', 'num'), th('2024, млн $', 'num'), th('2025, млн $', 'num'), th('Δ, $', 'num'),
         th('2023, тонн', 'num'), th('2024, тонн', 'num'), th('2025, тонн', 'num'), th('Δ, тонн', 'num'), th('Цена импорта ' + state.year + ', $/т', 'num')])]));
       var b = el('tbody');
@@ -857,7 +857,7 @@
     var supBox = el('div');
     var supCard = el('section', { class: 'card' }, [
       el('div', { class: 'card__head' }, [el('div', null, [el('div', { class: 'card__title', text: 'Поставщики этого товара на выбранный рынок' })])]),
-      el('div', { class: 'card__body' }, [supBox])
+      el('div', { class: 'card__body card__body--flush sup-body' }, [supBox])   // таблица — от края до края карточки
     ]);
     frag.appendChild(supCard);
     frag.appendChild(kzCard(h, hidx, y, kzMap));
@@ -881,7 +881,7 @@
       for (var i = 0; i < pLen; i++) if (pName(i) === 'Казахстан') { kzId = i; break; }
       var kz = all.filter(function (r) { return r[0] === kzId; })[0];
       var tot = hV(htMap(cur.c)[hidx] || [0, 0, 0, 0, 0, 0], y), mxs = Math.max(1, sV(list[0], y));
-      var t = el('table', { class: 'table' });
+      var t = el('table', { class: 'table table--fit' });
       t.appendChild(el('thead', null, [el('tr', null, [th('Место', 'num'), th('Страна'), th('', 'bar-cell'), th('2023, млн $', 'num'), th('2024, млн $', 'num'), th('2025, млн $', 'num'), th('Δ, $', 'num'),
         th('2023, тонн', 'num'), th('2024, тонн', 'num'), th('2025, тонн', 'num'), th('Δ, тонн', 'num'), th('Цена импорта ' + state.year + ', $/т', 'num'), th('Доля ' + state.year, 'num')])]));
       var b = el('tbody');
