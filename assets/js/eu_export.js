@@ -131,22 +131,13 @@
   /* ---------- Что везут: структура по отраслям СВОД (как «Что везут» на странице импорта) ---------- */
   function cap(t) { return t.charAt(0) + t.slice(1).toLowerCase(); }
   function whatCard(E, y) {
-    var ext = state.scope === 'ext', IND = (window.COMMON && COMMON.IND) || [];
-    var list = ((ext ? E.ix : E.i) || []).filter(function (r) { return r[1 + y] > 0; }).sort(function (a, b) { return b[1 + y] - a[1 + y]; });
-    var base = (ext ? E.x : E.t)[y], mx = Math.max(1, list.length ? list[0][1 + y] : 1);
-    var t = el('table', { class: 'table' });
-    t.appendChild(el('thead', null, [el('tr', null, [th('Промышленность'), th('', 'bar-cell'), th('млн $', 'num'), th('Доля', 'num')])]));
-    var b = el('tbody');
-    list.slice(0, 12).forEach(function (r) {
-      var tr = el('tr');
-      tr.appendChild(td(cap(IND[r[0]] || '—'), 'name'));
-      tr.appendChild(td(el('i', { class: 'mini', style: 'width:' + Math.max(1, r[1 + y] / mx * 100) + '%' }), 'bar-cell'));
-      tr.appendChild(td(U.mln(r[1 + y]), 'num'));
-      tr.appendChild(td(base ? U.pct(r[1 + y] / base) : '—', 'num'));
-      b.appendChild(tr);
-    });
-    t.appendChild(b);
-    return card('Что везут', 'Структура экспорта по промышленности, ' + state.year + (ext ? ', ' + bl(E).out : '') + '. Классификация СВОД.', t);
+    var ext = state.scope === 'ext', c = card('Что везут', 'Структура экспорта по промышленности, ' + state.year + (ext ? ', ' + bl(E).out : '') + '. Классификация СВОД.', Charts.indBox());
+    c.querySelector('.card__body').classList.remove('card__body--flush');
+    return c;
+  }
+  function drawWhat(E, y) {
+    var ext = state.scope === 'ext';
+    Charts.indDraw(((ext ? E.ix : E.i) || []).map(function (r) { return [r[0], r[1 + y]]; }), (ext ? E.x : E.t)[y]);
   }
 
   /* ---------- Центральная Азия и ЕАЭС ---------- */
@@ -500,6 +491,7 @@
     if (!kzE) frag.appendChild(prodCard(E.kz, y, 'Что ' + nom(E) + ' поставляет в Казахстан', 'Топ-30 товаров по 2025 году. Сравните с импортом Казахстана: это ниши, где казахстанские производители конкурируют с поставщиками из ' + who + '. Нажмите на строку — откроются диаграммы' + (E.agg ? ': кто из стран ' + B.g + ' поставляет товар в Казахстан.' : '.'), 'kf', 'export_' + E.c + '_to_kz.csv', 'kz'));
     frag.appendChild(el('p', { class: 'small', text: 'Источник: UN Comtrade, данные стран-экспортёров (flow X), ТН ВЭД до 6 знаков, 2023–2025. Стоимость в долларах США, цены FOB. Для стран без собственной статистики — зеркальные данные (импорт стран-партнёров, цены CIF).' }));
     root.replaceChildren(frag);
+    drawWhat(E, y);
   }
 
   if (searchForm && searchInput) {

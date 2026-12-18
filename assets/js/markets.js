@@ -377,24 +377,11 @@
     t1.appendChild(b1);
 
     /* Что везут */
-    var ind = (D._I[p + '_' + y] || []).slice().sort(function (a, b) { return b[1] - a[1]; });
-    var mxi = Math.max(1, ind.length ? ind[0][1] : 1);
-    var t2 = el('table', { class: 'table' });
-    t2.appendChild(el('thead', null, [el('tr', null, [th('Промышленность'), th('', 'bar-cell'), th('млн $', 'num'), th('Доля', 'num')])]));
-    var b2 = el('tbody');
-    ind.slice(0, 12).forEach(function (r) {
-      var tr = el('tr');
-      tr.appendChild(td(cap(IND[r[0]]), 'name'));
-      tr.appendChild(td(el('i', { class: 'mini', style: 'width:' + Math.max(1, r[1] / mxi * 100) + '%' }), 'bar-cell'));
-      tr.appendChild(td(U.mln(r[1]), 'num'));
-      tr.appendChild(td(U.pct(total ? r[1] / total : 0), 'num'));
-      b2.appendChild(tr);
-    });
-    t2.appendChild(b2);
+    var ind = D._I[p + '_' + y] || [];
 
     frag.appendChild(el('div', { class: 'grid-2 grid-market' }, [
       card('Откуда везут', 'Десять крупнейших поставщиков в ' + state.year + '. Нажмите на страну, чтобы увидеть, что именно она поставляет.', t1, true),
-      card('Что везут', 'Структура импорта по промышленности, ' + state.year + (p ? ' (поставщик — ' + P[p][0] + ')' : '') + '. Классификация СВОД.', t2, true)
+      card('Что везут', 'Структура импорта по промышленности, ' + state.year + (p ? ' (поставщик — ' + P[p][0] + ')' : '') + '. Классификация СВОД.', Charts.indBox())
     ]));
 
     /* Какие товары */
@@ -452,6 +439,7 @@
     frag.appendChild(productsCard);
     drawTable();
     view.replaceChildren(frag);
+    Charts.indDraw(ind, total);   // диаграмма рисуется, когда карточка уже на странице
   }
 
   /* ---------- Экран 3: поиск и товар ---------- */

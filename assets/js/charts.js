@@ -44,7 +44,7 @@
         maintainAspectRatio: false,
         plugins: {
           legend: { display: false },
-          tooltip: { callbacks: { label: function (c) { return ' ' + c.label + ': ' + c.parsed.toLocaleString('ru') + '%'; } } }
+          tooltip: { callbacks: { label: function (c) { return ' ' + (items[c.dataIndex].tip || c.label + ': ' + c.parsed.toLocaleString('ru') + '%'); } } }
         },
         animation: { duration: 700 }
       }
@@ -100,5 +100,31 @@
     });
   }
 
-  window.Charts = { doughnut: doughnut, bar: bar };
+  /* «Что везут» по отраслям (страницы импорта и экспорта ЕС, ЕАЭС и ЦА): диаграмма и список отраслей с суммами.
+     indBox() — разметка для карточки; indDraw(rows, total) — нарисовать, когда разметка уже на странице.
+     rows: [[индекс отрасли в COMMON.IND, $]]. Цвет закреплён за отраслью: одинаков для всех стран и лет */
+  var IND_PAL = ['#b45309', '#8a938d', '#db2777', '#00803d', '#003318', '#cca25e', '#65a30d', '#0f766e', '#2563eb', '#7c3aed', '#0891b2', '#d5d2cd'];
+  function indBox() {
+    var d = document.createElement('div');
+    d.className = 'ind-split';
+    d.innerHTML = '<div class="ind-split__chart"><canvas id="chartInd" role="img" aria-label="Структура по отраслям"></canvas></div><ul class="ind-list" id="indList"></ul>';
+    return d;
+  }
+  function indDraw(rows, total) {
+    var ul = document.getElementById('indList'); if (!ul) return;
+    var list = rows.filter(function (r) { return r[1] > 0; }).sort(function (a, b) { return b[1] - a[1]; });
+    if (!list.length || !(total > 0)) { ul.parentNode.innerHTML = '<p class="empty">Нет данных за этот год.</p>'; return; }
+    var items = list.map(function (r) {
+      var n = COMMON.IND[r[0]] || '—', sh = r[1] / total;
+      n = n.charAt(0) + n.slice(1).toLowerCase();
+      var pct = sh < 0.0005 ? '<0,1%' : Util.pct(sh);
+      return { name: n, value: sh * 100, color: IND_PAL[r[0]] || '#d5d2cd', pct: pct, mln: Util.mln(r[1]), tip: n + ': ' + Util.mln(r[1]) + ' млн $ · ' + pct };
+    });
+    doughnut('chartInd', null, items, { cutout: '62%' });
+    ul.innerHTML = '<li class="ind-list__head"><span></span><span>Промышленность</span><span>млн $</span><span>Доля</span></li>' + items.map(function (i) {
+      return '<li><span class="ind-list__dot" style="background:' + i.color + '"></span><span>' + Util.esc(i.name.replace(/(ая) (отрасль|промышленность)$/, '$1').replace('Деревообрабатывающая', 'Деревообраба\u00adтывающая')) + '</span><span>' + i.mln + '</span><b>' + Util.esc(i.pct) + '</b></li>';
+    }).join('');
+  }
+
+  window.Charts = { doughnut: doughnut, bar: bar, indBox: indBox, indDraw: indDraw };
 })();
