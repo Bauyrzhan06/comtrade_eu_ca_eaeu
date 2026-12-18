@@ -109,7 +109,8 @@
   var GOLD = '#cca25e', REST = '#e3e0db';
   var mkt = {}, openKey = null;
   function ensureMarket(c) {
-    if (!mkt[c]) mkt[c] = loadScript('data/c_' + c + '.js').then(function () { return window.DATA[c]; });
+    if (window.DATA_S && window.DATA_S[c]) return Promise.resolve(window.DATA_S[c]);
+    if (!mkt[c]) mkt[c] = loadScript('data/s_' + c + '.js').then(function () { return window.DATA_S[c]; });
     return mkt[c];
   }
   function toggleDetail(tr, r, D) {
@@ -127,10 +128,11 @@
       var all = (hidx >= 0 && M.S[hidx]) || [];
       var list = all.filter(function (s) { return s[2] > 0; }).sort(function (a, b) { return b[2] - a[2]; });
       if (!list.length || !total) { cell.replaceChildren(el('p', { class: 'small', text: 'Нет данных о поставщиках за 2025 год.' })); return; }
-      var isKz = function (s) { return M.P[s[0]][0] === 'Казахстан'; };
+      var pName = function (idx) { return M.PN ? M.PN[idx] : M.P[idx][0]; };
+      var isKz = function (s) { return pName(s[0]) === 'Казахстан'; };
       var kz = list.filter(isKz)[0], rivals = list.filter(function (s) { return !isKz(s); });
       var sh = function (v) { return Math.round(v / total * 1000) / 10; };
-      var items = rivals.slice(0, kz ? 7 : 8).map(function (s, i) { return { name: M.P[s[0]][0], value: sh(s[2]), color: PAL[i] }; });
+      var items = rivals.slice(0, kz ? 7 : 8).map(function (s, i) { return { name: pName(s[0]), value: sh(s[2]), color: PAL[i] }; });
       if (kz) items.push({ name: 'Казахстан', value: sh(kz[2]), color: GOLD, highlight: true });
       var used = items.reduce(function (a, b) { return a + b.value; }, 0);
       if (used < 99.9) items.push({ name: 'Прочие', value: Math.round((100 - used) * 10) / 10, color: REST });
@@ -145,7 +147,7 @@
         var p = sh(s[2]), k = isKz(s);
         var bar = el('div', { class: 'bar' }, [el('div', { class: 'bar__track' }, [el('div', { class: 'bar__fill', style: 'width:' + Math.max(1, Math.min(p / mx * 100, 100)) + '%' })]),
           el('span', { class: 'bar__val', text: U.nf1.format(p) + '%' })]);
-        b.appendChild(el('tr', { class: k ? 'kz-row' : null }, [td(s[6] ? String(s[6]) : '—', 'num'), td(k ? el('b', { text: 'Казахстан' }) : M.P[s[0]][0]),
+        b.appendChild(el('tr', { class: k ? 'kz-row' : null }, [td(s[6] ? String(s[6]) : '—', 'num'), td(k ? el('b', { text: 'Казахстан' }) : pName(s[0])),
           td(mln(s[1]), 'num'), td(el('b', { text: mln(s[2]) }), 'num'), td(U.deltaEl(s[1], s[2]), 'num'), td(bar)]));
       });
       t.appendChild(b);
