@@ -19,7 +19,7 @@ assets/
   js/vendor/      chart.umd.min.js (локальная копия Chart.js 4.4.0)
   img/            логотип, favicon, фоновое изображение
 data/
-  common.js, index.js, c_<код>.js, ht.js   данные рынков (3_build_site.py)
+  common.js, index.js, m_<код>.js, s_<код>.js, ht.js   данные рынков (3_build_site.py)
   eux.js, eux_d.js, eux_full/              экспорт ЕС, ЦА и ЕАЭС (6_build_eu_export.py)
   kz_import.js, kz_import_all.js           импорт Казахстана (8_build_kz_import.py)
   kzo.js, kzo2.js, kzs.js                  экспорт Казахстана (5_build_kz_supply.py)

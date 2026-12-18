@@ -95,19 +95,30 @@
 
   // версия данных = ?v= этого скрипта, чтобы после обновления браузер не брал старые data/*.js из кэша
   var DATA_V = (document.currentScript && (document.currentScript.src.split('v=')[1] || '')) || '';
+  var inFlight = {};
   function loadScript(src) {
-    return new Promise(function (resolve, reject) {
-      if (loaded[src]) return resolve();
+    if (loaded[src]) return Promise.resolve();
+    if (inFlight[src]) return inFlight[src];
+    inFlight[src] = new Promise(function (resolve, reject) {
       var s = document.createElement('script');
       s.src = DATA_V ? src + '?v=' + DATA_V : src;
-      s.onload = function () { loaded[src] = 1; resolve(); };
-      s.onerror = function () { reject(new Error('Не удалось загрузить ' + src + '. Проверьте, что рядом с сайтом лежит папка data.')); };
+      s.onload = function () { loaded[src] = 1; delete inFlight[src]; resolve(); };
+      s.onerror = function () { delete inFlight[src]; reject(new Error('Не удалось загрузить ' + src + '. Проверьте, что рядом с сайтом лежит папка data.')); };
       document.head.appendChild(s);
     });
+    return inFlight[src];
   }
   function ensureCountry(cc) {
     if (window.DATA && window.DATA[cc]) return Promise.resolve(window.DATA[cc]);
-    return loadScript('data/c_' + cc + '.js').then(function () { return window.DATA[cc]; });
+    return loadScript('data/m_' + cc + '.js').then(function () { return window.DATA[cc]; });
+  }
+  function ensureSuppliers(cc) {
+    if (window.DATA_S && window.DATA_S[cc]) return Promise.resolve(window.DATA_S[cc]);
+    return loadScript('data/s_' + cc + '.js').then(function () { return window.DATA_S[cc]; });
+  }
+  function prefetchCountry(cc) {
+    if (!cc || (window.DATA && window.DATA[cc])) return;
+    loadScript('data/m_' + cc + '.js').catch(function () {});
   }
   function ensureHT() { return window.HT ? Promise.resolve() : loadScript('data/ht.js'); }
 
@@ -213,6 +224,8 @@
       items.sort(function (a, b) { return a.n.localeCompare(b.n, 'ru'); }).forEach(function (x) {
         var current = state.view === 'market' && state.cc === x.c;
         groups.appendChild(el('button', { type: 'button', class: 'rail__item', 'aria-current': String(current), "data-hint": "Открыть импорт этой страны: поставщики и товары",
+          onmouseenter: function () { prefetchCountry(x.c); },
+          onfocus: function () { prefetchCountry(x.c); },
           onclick: function () { openMarket(x.c); } }, [
           x.n,
           x.m ? el('span', { class: 'rail__mirror', "data-hint": "Зеркальные данные: импорт оценён по экспорту партнёров", text: 'зеркально' }) : null,
@@ -256,6 +269,7 @@
     });
     function marketRow(x, g, mx) {
       var tr = U.clickable(el('tr', { class: 'grp-row grp-' + g }), function () { openMarket(x.c); }, "Нажмите, чтобы открыть импорт этой страны: поставщики и товары");
+      tr.addEventListener('mouseenter', function () { prefetchCountry(x.c); });
       tr.appendChild(td(el('b', { text: x.n }), 'name'));
       tr.lastChild.appendChild(x.m ? el("span", { class: "small", "data-hint": "У страны нет своих данных об импорте: он оценён по экспорту её партнёров", text: " · зеркальные данные" }) : document.createTextNode(''));
       tr.appendChild(td(el('i', { class: 'mini', style: 'width:' + Math.max(1, (x.v[y] || 0) / mx * 100) + '%' }), 'bar-cell'));
@@ -856,13 +870,15 @@
       return;
     }
     supBox.appendChild(el('p', { class: 'small', style: 'margin-bottom:12px', text: 'Рынок: ' + cur.n + '. Десять крупнейших поставщиков в ' + state.year + ' году и Казахстан. Данные страны-импортёра (UN Comtrade). Цена импорта — стоимость ввоза ÷ тонны.' }));
-    ensureCountry(cur.c).then(function (D) {
+    ensureSuppliers(cur.c).then(function (D) {
       // S[h] = [[партнёр, $24, $25, кг24, кг25, место24, место25, $23, кг23, место23]]; SN[h] = [поставщиков 2024, 2025, 2023]
       var all = D.S[hidx] || [], nSup = (D.SN[hidx] || [0, 0, 0])[y] || 0;
       var list = all.filter(function (r) { return sR(r, y) > 0 && sR(r, y) <= 10; }).sort(function (a, b) { return sR(a, y) - sR(b, y); });
       if (!list.length) { supBox.appendChild(el('p', { class: 'empty', style: 'padding:0', text: 'В ' + state.year + ' году этот рынок не ввозил товар.' })); return; }
+      var pName = function (idx) { return D.PN ? D.PN[idx] : D.P[idx][0]; };
+      var pLen = D.PN ? D.PN.length : D.P.length;
       var kzId = -1;
-      for (var i = 0; i < D.P.length; i++) if (D.P[i][0] === 'Казахстан') { kzId = i; break; }
+      for (var i = 0; i < pLen; i++) if (pName(i) === 'Казахстан') { kzId = i; break; }
       var kz = all.filter(function (r) { return r[0] === kzId; })[0];
       var tot = hV(htMap(cur.c)[hidx] || [0, 0, 0, 0, 0, 0], y), mxs = Math.max(1, sV(list[0], y));
       var t = el('table', { class: 'table' });
@@ -872,7 +888,7 @@
       function row(r, cls) {
         var tr = el('tr', { class: cls || null });
         tr.appendChild(td(sR(r, y) ? String(sR(r, y)) : '—', 'num'));
-        tr.appendChild(td(D.P[r[0]][0], 'name'));
+        tr.appendChild(td(pName(r[0]), 'name'));
         tr.appendChild(td(el('i', { class: 'mini', style: 'width:' + Math.max(1, sV(r, y) / mxs * 100) + '%' }), 'bar-cell'));
         tr.appendChild(td(r[7] ? U.mln(r[7]) : '—', 'num'));
         tr.appendChild(td(r[1] ? U.mln(r[1]) : '—', 'num'));
