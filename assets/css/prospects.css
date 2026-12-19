@@ -1,0 +1,169 @@
+/* ============================================================
+   prospects.css — «ТОП-30 и выборка перспективных товаров»
+   (стиль Байтерек + паттерны World Bank Data360 / WITS)
+   ============================================================ */
+.pr-tabs {
+  display: flex; flex-wrap: wrap; gap: 8px;
+  margin: 0 0 22px; padding: 8px;
+  background: var(--white); border-radius: var(--r-lg); box-shadow: var(--shadow-sm);
+}
+.pr-tab {
+  border: 0; background: transparent; color: var(--ink, #1a1a1a);
+  font: inherit; font-size: 13.5px; font-weight: 600;
+  padding: 9px 14px; border-radius: 10px; cursor: pointer;
+  display: inline-flex; align-items: center; gap: 7px;
+  transition: background .15s, color .15s;
+}
+.pr-tab:hover { background: var(--chip); }
+.pr-tab.is-active { background: var(--green); color: #fff; }
+.pr-tab__badge {
+  font-size: 11px; font-weight: 700; padding: 1px 6px; border-radius: 6px;
+  background: rgba(0, 128, 61, .12); color: var(--green);
+}
+.pr-tab.is-active .pr-tab__badge { background: rgba(255, 255, 255, .22); color: #fff; }
+
+/* KPI grid */
+.pr-kpis { display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; margin-bottom: 20px; }
+.pr-kpis--4 { grid-template-columns: repeat(4, 1fr); }
+.pr-kpi {
+  background: var(--white); border-radius: var(--r-lg); padding: 16px 18px;
+  box-shadow: var(--shadow-sm); border-top: 3px solid var(--green);
+}
+.pr-kpi--gold { border-top-color: var(--gold); }
+.pr-kpi--blue { border-top-color: #2563eb; }
+.pr-kpi--purple { border-top-color: #7c3aed; }
+.pr-kpi--warn { border-top-color: #d97706; }
+.pr-kpi__lbl { font-size: 12px; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: .02em; }
+.pr-kpi__val { font-size: 24px; font-weight: 800; margin: 6px 0 3px; line-height: 1.1; color: var(--ink, #1a1a1a); }
+.pr-kpi__sub { font-size: 12.5px; color: var(--muted); line-height: 1.35; }
+
+/* Callout / alert banners (World Bank metadata & barrier warnings) */
+.pr-banner {
+  background: #f6fbf8; border: 1px solid #cce7d7; border-left: 4px solid var(--green);
+  border-radius: 12px; padding: 14px 18px; margin-bottom: 18px; font-size: 13.5px; line-height: 1.5;
+}
+.pr-banner--warn { background: #fffaf0; border-color: #f3d9a4; border-left-color: #d97706; }
+.pr-banner--info { background: #f5f8ff; border-color: #c7d9fd; border-left-color: #2563eb; }
+.pr-banner--purple { background: #faf5ff; border-color: #e2d4fb; border-left-color: #7c3aed; }
+.pr-banner b { color: var(--ink, #1a1a1a); }
+
+/* Industry pills */
+.pr-pills { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 16px; }
+.pr-pill {
+  border: 1px solid var(--line); background: var(--white); color: var(--ink, #1a1a1a);
+  font: inherit; font-size: 12.5px; font-weight: 600;
+  padding: 6px 12px; border-radius: 999px; cursor: pointer;
+  transition: all .15s;
+}
+.pr-pill:hover { border-color: var(--green); color: var(--green); }
+.pr-pill.is-active { background: var(--green); border-color: var(--green); color: #fff; }
+
+/* Faceted filter toolbar */
+.pr-filters {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 10px;
+  background: var(--white); padding: 12px 16px; border-radius: var(--r-lg);
+  box-shadow: var(--shadow-sm); margin-bottom: 16px;
+}
+.pr-filters label { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 600; color: var(--muted); }
+.pr-filters select, .pr-filters input[type="search"] {
+  font: inherit; font-size: 13px; padding: 6px 10px; border-radius: 8px;
+  border: 1px solid var(--line); background: #fff; color: var(--ink, #1a1a1a);
+}
+.pr-filters input[type="search"] { min-width: 210px; }
+.pr-filters .pr-spacer { margin-left: auto; display: flex; gap: 8px; align-items: center; }
+
+/* Badges */
+.b-cat {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-width: 24px; height: 22px; padding: 0 6px; border-radius: 6px;
+  font-size: 12px; font-weight: 800; color: #fff;
+}
+.b-cat--A { background: var(--green); }
+.b-cat--B { background: #2563eb; }
+.b-cat--V { background: #cca25e; }
+.b-cat--D { background: #7c3aed; }
+
+.b-flag {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 2px 7px; border-radius: 6px; font-size: 11px; font-weight: 700;
+  white-space: nowrap;
+}
+.b-flag--sanc-high { background: #fee2e2; color: #991b1b; }
+.b-flag--sanc-med  { background: #fef3c7; color: #92400e; }
+.b-flag--sanc-eu   { background: #e0e7ff; color: #3730a3; }
+.b-flag--prot-high { background: #ffedd5; color: #9a3412; }
+.b-flag--prot-med  { background: #fef9c3; color: #854d0e; }
+.b-flag--ok        { background: #dcfce7; color: #166534; }
+
+/* Score pill */
+.score-pill {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-width: 34px; padding: 2px 7px; border-radius: 999px;
+  font-size: 12px; font-weight: 800;
+}
+.score-hi { background: #dcfce7; color: #166534; }
+.score-md { background: #fef3c7; color: #92400e; }
+.score-lo { background: #f3f4f6; color: #4b5563; }
+
+/* Tables */
+.pr-table-wrap { overflow-x: auto; }
+.pr-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.pr-table thead th {
+  text-align: left; padding: 10px 10px; font-size: 11.5px; font-weight: 700;
+  color: var(--muted); border-bottom: 2px solid var(--line); white-space: normal; vertical-align: bottom;
+}
+.pr-table thead th.num, .pr-table tbody td.num { text-align: right; white-space: nowrap; }
+.pr-table tbody td { padding: 9px 10px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+.pr-table tbody tr:hover { background: #f9faf9; }
+.pr-table .cell-name { min-width: 190px; max-width: 310px; }
+.pr-table .cell-name__ru { font-weight: 600; line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.pr-table .cell-name__en { font-size: 11.5px; color: var(--muted); margin-top: 2px; display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; }
+.pr-table .cell-flags { display: flex; flex-wrap: wrap; gap: 4px; }
+
+/* Two-col grid for charts & cards */
+.pr-grid2 { display: grid; grid-template-columns: 1.1fr 1fr; gap: 18px; margin-bottom: 20px; }
+.pr-grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-bottom: 20px; }
+.pr-chart-box { position: relative; height: 290px; padding: 8px 0; }
+
+/* Sanctions checker */
+.sanc-box {
+  display: flex; gap: 10px; flex-wrap: wrap; align-items: center;
+  background: var(--white); padding: 16px; border-radius: var(--r-lg); box-shadow: var(--shadow-sm);
+  margin-bottom: 18px;
+}
+.sanc-box input {
+  font: inherit; font-size: 15px; font-weight: 600; padding: 9px 14px;
+  border: 1.5px solid var(--line); border-radius: 10px; width: 260px;
+}
+.sanc-links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.sanc-link {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 5px 10px; border-radius: 8px; background: var(--chip);
+  color: var(--green); font-size: 12px; font-weight: 600; text-decoration: none;
+}
+.sanc-link:hover { background: #dff1e6; }
+
+/* World Bank matrix */
+.wb-card { background: var(--white); border-radius: var(--r-lg); padding: 20px; box-shadow: var(--shadow-sm); margin-bottom: 18px; }
+.wb-card h3 { margin: 0 0 10px; font-size: 17px; }
+.wb-list { margin: 8px 0 0; padding-left: 18px; font-size: 13.5px; line-height: 1.55; color: var(--ink, #1a1a1a); }
+.wb-list li { margin-bottom: 6px; }
+
+/* Homepage TOP-30 highlight block */
+.top30-home {
+  margin-top: 26px; background: var(--white); border-radius: var(--r-lg);
+  box-shadow: var(--shadow-md); padding: 22px 24px;
+}
+.top30-home__head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+.top30-home__head h2 { margin: 0; font-size: 22px; }
+.top30-home__sub { font-size: 13.5px; color: var(--muted); margin-top: 4px; }
+.top30-home__controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 14px; }
+.top30-home__foot { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line); }
+
+@media (max-width: 1020px) {
+  .pr-kpis, .pr-kpis--4 { grid-template-columns: repeat(2, 1fr); }
+  .pr-grid2, .pr-grid3 { grid-template-columns: 1fr; }
+}
+@media (max-width: 600px) {
+  .pr-kpis, .pr-kpis--4 { grid-template-columns: 1fr; }
+}

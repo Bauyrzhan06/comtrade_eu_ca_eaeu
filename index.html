@@ -16,8 +16,9 @@ if (/^#(overview|market|product)$/.test(location.hash)) location.replace('market
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
-<link rel="stylesheet" href="assets/css/base.css?v=20261218a">
-<link rel="stylesheet" href="assets/css/landing.css?v=20261218a">
+<link rel="stylesheet" href="assets/css/base.css?v=20261220p">
+<link rel="stylesheet" href="assets/css/landing.css?v=20261220p">
+<link rel="stylesheet" href="assets/css/prospects.css?v=20261220p">
 </head>
 <body>
 
@@ -45,7 +46,15 @@ if (/^#(overview|market|product)$/.test(location.hash)) location.replace('market
       <h2 id="h-sections">Что можно изучить</h2>
       <a class="howto-btn" href="howto.html" data-hint="Как пользоваться сайтом и откуда данные">Инструкция <i>→</i></a>
     </div>
-    <div class="cards">
+    <div class="cards" style="grid-template-columns:repeat(3,1fr)">
+      <a class="tile" href="prospects.html" style="border:2px solid var(--green);background:#f7fcf9" data-hint="ТОП-30 по 11 отраслям, отдельный анализ РФ и Узбекистана, замещение Китая, локализация КНР→ЕС, рыбное филе и санкционный резерв">
+        <div class="tile__ico" aria-hidden="true" style="background:var(--green);color:#fff">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21 7 14.2 2 9.3l6.9-1z"/></svg>
+        </div>
+        <h3>ТОП-30 и перспективные товары</h3>
+        <div class="tags"><span class="tag">11 отраслей</span><span class="tag">РФ · УЗ</span><span class="tag">Замещение КНР</span><span class="tag">Рыбное филе</span></div>
+        <span class="tile__more">Открыть выборку <i>→</i></span>
+      </a>
       <a class="tile" href="markets.html" data-hint="Что и откуда ввозят 34 рынка: поставщики, товары, цены">
         <div class="tile__ico" aria-hidden="true">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.8 3 2.8 15 0 18M12 3c-2.8 3-2.8 15 0 18"/></svg>
@@ -78,22 +87,31 @@ if (/^#(overview|market|product)$/.test(location.hash)) location.replace('market
         <div class="tags"><span class="tag">2020–2025</span><span class="tag">Динамика</span></div>
         <span class="tile__more">Открыть <i>→</i></span>
       </a>
-      <a class="tile" href="positions.html" data-hint="Какие товары Казахстан может продавать на рынке: категории А, Б и В">
+      <a class="tile" href="positions.html" data-hint="Какие товары Казахстан может продавать на рынке: расширенные категории А, Б, В и D (новые производства)">
         <div class="tile__ico" aria-hidden="true">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h10M4 12h7M4 18h4"/><path d="M15 17l3 3 3-6"/></svg>
         </div>
-        <h3>Анализ товарных позиций по категориям</h3>
-        <div class="tags"><span class="tag">А · Б · В</span><span class="tag">По рынкам</span></div>
+        <h3>Анализ позиций А · Б · В · D</h3>
+        <div class="tags"><span class="tag">А · Б · В · D</span><span class="tag">Новые пр-ва</span><span class="tag">Резерв</span></div>
         <span class="tile__more">Открыть <i>→</i></span>
       </a>
     </div>
+  </section>
+
+  <section class="top30-home" id="homeTop30" aria-label="ТОП-30 перспективных товаров">
+    <p class="empty">Загрузка ТОП-30 товаров…</p>
   </section>
 
 
 </main>
 
 <div id="app-footer"></div>
-<script src="assets/js/components.js?v=20261218a"></script>
-<script src="assets/js/hints.js?v=20261218a"></script>
+<script src="assets/js/common.js?v=20261220p"></script>
+<script src="assets/js/components.js?v=20261220p"></script>
+<script src="assets/js/hints.js?v=20261220p"></script>
+<script src="data/common.js?v=20261220p"></script>
+<script src="data/sanctions.js?v=20261220p"></script>
+<script src="data/prospects.js?v=20261220p"></script>
+<script src="assets/js/home_top30.js?v=20261220p"></script>
 </body>
 </html>
