@@ -313,7 +313,13 @@
   /* ---------- Сводка: все экспортёры по регионам (как «Все рынки» на странице импорта) ---------- */
   var REG_NAME = { eu: 'Европейский союз', ca: 'Центральная Азия', eaeu: 'ЕАЭС' };
   function plural(n, one, few, many) { var m10 = n % 10, m100 = n % 100; return m10 === 1 && m100 !== 11 ? one : m10 >= 2 && m10 <= 4 && (m100 < 10 || m100 >= 20) ? few : many; }
+  var regLoad = 0;   // сводка региона: 1 — данные грузятся, 2 — не загрузились (остаётся таблица стран)
   function renderOverview() {
+    if (state.region !== 'all' && !window.REGX && regLoad < 2) {
+      if (!root.querySelector('.card')) root.replaceChildren(el('p', { class: 'empty', text: 'Загружаю сводку региона…' }));
+      if (!regLoad) { regLoad = 1; loadScript('data/region_x.js').catch(function () { regLoad = 2; }).then(function () { if (state.view === 'overview') renderOverview(); }); }
+      return;
+    }
     var y = yi(), ext = state.scope === 'ext';
     function tv(e) { return ext ? e.x : e.t; }
     var all = X.E.map(function (e, i) { return i; }).filter(function (i) { return !X.E[i].agg && inRf(X.E[i]); });
@@ -353,6 +359,15 @@
       });
     });
     table.appendChild(tbody);
+    if (state.region !== 'all' && window.REGX && window.COMMON) {
+      var whole = X.E.map(function (e, i) { return i; }).filter(function (i) { return X.E[i].agg && grpOf(X.E[i]) === state.region; })[0];
+      RegionView.draw(root, { mode: 'x', scope: state.scope, reg: state.region, codes: all.map(function (i) { return X.E[i].c; }), names: all.map(function (i) { return X.E[i].n; }), year: state.year, table: table, bar: [
+        seg(X.years.slice().reverse().map(function (yy) { return [yy, String(yy)]; }), state.year, function (v) { state.year = v; }, 'Год'),
+        seg([['all', 'Весь экспорт'], ['ext', 'За пределы блока']], state.scope, function (v) { state.scope = v; }, 'Охват'),
+        whole != null ? el('button', { type: 'button', class: 'btn btn--outline btn--sm', text: 'Товары региона', 'data-hint': 'Открыть товары HS6 и покупателей региона в целом', onclick: function () { openExporter(whole); } }) : null
+      ].filter(Boolean) });
+      return;
+    }
     var frag = document.createDocumentFragment();
     frag.appendChild(el('p', { class: 'lead', style: 'margin-top:0', text: 'Выберите регион и страну в списке выше или нажмите на страну в таблице. Здесь — размер экспорта каждой страны в ' + state.year + ' году' +
       (ext ? ' за пределы своего блока (ЕС, ЦА или ЕАЭС)' : '') + '; по клику откроются покупатели, структура по отраслям и товары HS6. Строка региона открывает регион в целом.' }));
