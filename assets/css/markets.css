@@ -169,3 +169,38 @@ main.container { max-width: 1520px; padding: 0 24px; }
 /* «Поставщики этого товара»: строки таблицы от края до края, текст — с отступами */
 .view .sup-body > div > p { margin: 16px 22px 12px !important; }
 .view .sup-body > div > p.empty { padding: 4px 0 8px !important; }
+
+/* Сводка региона: отрасли с подотраслями и прогноз (region.js) */
+#regInd, #regFc { scroll-margin-top: 100px; }
+.reg-tools { display: flex; gap: 10px; flex-wrap: wrap; }
+.reg-tree .reg-ind { cursor: pointer; }
+.reg-tree .reg-ind td { font-weight: 600; }
+.reg-tree .reg-ind:hover td { background: var(--green-soft); }
+.reg-tree .reg-sub td { background: #faf9f6; font-size: 13.5px; padding-top: 8px; padding-bottom: 8px; }
+.view .reg-tree .reg-sub td.name { padding-left: 40px; max-width: 420px; white-space: normal; font-weight: 400; }
+.reg-tree .reg-mini { height: 6px; opacity: .55; }
+.reg-tree__btn { border: 0; background: none; padding: 0; font: inherit; color: inherit; text-align: left; cursor: pointer; display: inline-flex; align-items: center; gap: 11px; }
+.reg-tree__car { flex: none; width: 7px; height: 7px; border-right: 2px solid var(--green); border-bottom: 2px solid var(--green); transform: rotate(-45deg); transition: transform .15s; }
+[aria-expanded="true"] > .reg-tree__car { transform: rotate(45deg); }
+.view .reg-tree td.small { white-space: nowrap; font-weight: 400; }
+.reg-fc .year-seg { background: var(--bg); box-shadow: none; }
+.reg-sl { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px; margin: 4px 0 24px; }
+.reg-sl label { display: block; font-size: 14px; }
+.reg-sl b { float: right; color: var(--green); }
+.reg-sl input { display: block; width: 100%; margin: 10px 0 6px; accent-color: var(--green); cursor: pointer; }
+.reg-sl small, .reg-kpi small { color: var(--muted); font-size: 12.5px; }
+.reg-kpi { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-bottom: 26px; }
+.reg-kpi > div { background: var(--bg); border-radius: 14px; padding: 16px 20px; display: grid; gap: 4px; font-size: 14px; }
+.reg-kpi b { font-size: 24px; letter-spacing: -.01em; }
+.reg-two { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 32px; align-items: center; }
+.reg-two > div { min-width: 0; overflow-x: auto; }
+.reg-h { font-weight: 700; margin-bottom: 12px; }
+.reg-chart { position: relative; height: 290px; }
+.reg-headrow { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; margin: 30px 0 10px; }
+.reg-headrow .reg-h { margin: 0; }
+.reg-headrow + div { margin: 0 -22px; overflow-x: auto; }
+.reg-how { margin-top: 22px; padding: 14px 18px; background: var(--bg); border-radius: 14px; font-size: 14px; line-height: 1.6; }
+.reg-how summary { cursor: pointer; font-weight: 600; }
+.reg-how p { margin-top: 10px; max-width: 100ch; }
+@media (max-width: 900px) { .reg-sl, .reg-kpi, .reg-two { grid-template-columns: minmax(0, 1fr); gap: 16px; } }
+@media (max-width: 620px) { .reg-fc .year-seg { width: 100%; } .reg-fc .year-seg button { flex: 1; padding: 9px 6px; font-size: 14px; } }

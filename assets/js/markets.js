@@ -209,7 +209,14 @@
   function pickOverview() { keepY = window.scrollY; state.cc = null; state.hs = null; setView('overview'); }
 
   /* ---------- Экран 1: все рынки ---------- */
+  var regFail = false;
   function renderOverview() {
+    // сводка региона: данные грузятся один раз; пока их нет, на экране остаётся прежнее содержимое
+    if (state.rf !== 'all' && !window.REGD && !regFail) {
+      if (!view.querySelector('.card')) view.replaceChildren(el('p', { class: 'empty', text: 'Загружаю сводку региона…' }));
+      loadScript('data/region.js').catch(function () { regFail = true; }).then(function () { if (state.view === 'overview') renderOverview(); });
+      return;
+    }
     var y = yi(state.year);
     var shownG = GROUPS.filter(function (g) { return state.rf === 'all' || g[0] === state.rf; });
     var rows = markets().filter(function (x) { return state.rf === 'all' || inReg(x, state.rf); }).sort(function (a, b) { return (b.v[y] || 0) - (a.v[y] || 0); });
@@ -258,6 +265,12 @@
       return tr;
     }
     table.appendChild(tbody);
+
+    if (state.rf !== 'all' && window.REGD && rows.length) {
+      RegionView.draw(view, { reg: state.rf, codes: rows.map(function (x) { return x.c; }), names: rows.map(function (x) { return x.n; }), year: state.year, table: table,
+        bar: [yearSeg(), el('span', { class: 'small', text: 'Рынков: ' + rows.length + offTxt(' (', ')') })] });
+      return;
+    }
 
     var head = el('div', null, [
       el('p', { class: 'lead', style: 'margin-top:0', text: 'Выберите регион и страну в списке выше, нажмите на страну в таблице или найдите товар в строке поиска. Здесь — размер импорта каждого рынка в ' +

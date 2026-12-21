@@ -126,5 +126,25 @@
     }).join('');
   }
 
-  window.Charts = { doughnut: doughnut, bar: bar, indBox: indBox, indDraw: indDraw };
+  /* факт и прогноз с диапазоном: years — все годы, fact и fc — значения, band — полуширина диапазона в логарифмах */
+  function fan(canvasId, years, fact, fc, band) {
+    var ctx = ready(canvasId); if (!ctx) return;
+    var n = fact.length, last = fact[n - 1], pad = new Array(n - 1).fill(null);
+    var fmt = function (v) { return v.toLocaleString('ru', { maximumFractionDigits: Math.abs(v) < 1000 ? 1 : 0 }); };
+    var ln = function (label, data, o) { return Object.assign({ label: label, data: data, borderColor: '#00803d', backgroundColor: '#00803d', borderWidth: 3, pointRadius: 4, tension: 0 }, o); };
+    var edge = { borderColor: 'transparent', pointRadius: 0, pointHoverRadius: 0, borderWidth: 0 };
+    registry[canvasId] = new Chart(ctx, {
+      type: 'line',
+      data: { labels: years, datasets: [
+        ln('Факт', fact),
+        ln('Прогноз', pad.concat([last], fc), { borderColor: '#cca25e', backgroundColor: '#cca25e', borderDash: [7, 5] }),
+        ln('Верх диапазона', pad.concat([last], fc.map(function (v, i) { return v * Math.exp(band[i]); })), Object.assign({ fill: '+1' }, edge, { backgroundColor: 'rgba(204,162,94,.22)' })),
+        ln('Низ диапазона', pad.concat([last], fc.map(function (v, i) { return v * Math.exp(-band[i]); })), edge)] },
+      options: { maintainAspectRatio: false, animation: false, interaction: { mode: 'index', intersect: false },
+        plugins: { legend: { display: false }, tooltip: { filter: function (c) { return c.datasetIndex === 0 || c.dataIndex >= n; }, callbacks: { label: function (c) { return ' ' + c.dataset.label + ': ' + fmt(c.parsed.y) + ' млрд $'; } } } },
+        scales: { x: { grid: { display: false } }, y: { beginAtZero: true, grid: { color: 'rgba(0,0,0,.05)' }, ticks: { callback: fmt } } } }
+    });
+  }
+
+  window.Charts = { fan: fan, doughnut: doughnut, bar: bar, indBox: indBox, indDraw: indDraw };
 })();
