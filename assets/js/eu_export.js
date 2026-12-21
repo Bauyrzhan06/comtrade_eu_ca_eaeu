@@ -361,7 +361,7 @@
     table.appendChild(tbody);
     if (window.REGX && window.COMMON) {
       var whole = X.E.map(function (e, i) { return i; }).filter(function (i) { return X.E[i].agg && grpOf(X.E[i]) === state.region; })[0];
-      RegionView.draw(root, { mode: 'x', scope: state.scope, reg: state.region, groups: state.region === 'all' ? REG.map(function (g) { return [g[0], all.filter(function (i) { return grpOf(X.E[i]) === g[0]; }).map(function (i) { return X.E[i].c; })]; }) : null, codes: all.map(function (i) { return X.E[i].c; }), names: all.map(function (i) { return X.E[i].n; }), year: state.year, table: table, bar: [
+      RegionView.draw(root, { mode: 'x', scope: state.scope, reg: state.region, codes: all.map(function (i) { return X.E[i].c; }), names: all.map(function (i) { return X.E[i].n; }), year: state.year, table: table, bar: [
         seg(X.years.slice().reverse().map(function (yy) { return [yy, String(yy)]; }), state.year, function (v) { state.year = v; }, 'Год'),
         seg([['all', 'Весь экспорт'], ['ext', 'За пределы блока']], state.scope, function (v) { state.scope = v; }, 'Охват'),
         whole != null ? el('button', { type: 'button', class: 'btn btn--outline btn--sm', text: 'Товары региона', 'data-hint': 'Открыть товары HS6 и покупателей региона в целом', onclick: function () { openExporter(whole); } }) : null

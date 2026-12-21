@@ -267,7 +267,7 @@
     table.appendChild(tbody);
 
     if (window.REGD && rows.length) {
-      RegionView.draw(view, { reg: state.rf, groups: state.rf === 'all' ? shownG.map(function (g) { return [g[0], rows.filter(function (x) { return inReg(x, g[0]); }).map(function (x) { return x.c; })]; }).filter(function (g) { return g[1].length; }) : null, codes: rows.map(function (x) { return x.c; }), names: rows.map(function (x) { return x.n; }), year: state.year, table: table,
+      RegionView.draw(view, { reg: state.rf, codes: rows.map(function (x) { return x.c; }), names: rows.map(function (x) { return x.n; }), year: state.year, table: table,
         bar: [yearSeg(), el('span', { class: 'small', text: 'Рынков: ' + rows.length + offTxt(' (', ')') })] });
       return;
     }
