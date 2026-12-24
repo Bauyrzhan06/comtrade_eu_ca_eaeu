@@ -760,7 +760,7 @@
       timer = setTimeout(function () { state.filter = $('goodFilter').value.trim().toLowerCase(); if (D()) populateGoods(); }, 150);
     });
     onCountryChange();
-    // рынок, выбранный вверху страницы (категории А, Б, В), открывается и здесь
+    // рынок, выбранный вверху страницы (категории A, B, C), открывается и здесь
     document.addEventListener('pos:country', function (e) {
       if (e.detail === state.country || !info(e.detail)) return;
       $('countrySelect').value = e.detail;

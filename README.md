@@ -9,7 +9,7 @@ markets.html      импорт ЕС, ЕАЭС и ЦА: 34 рынка, поста
 eu_export.html    экспорт ЕС, ЕАЭС и ЦА: покупатели, поиск товаров HS6, поставки в КЗ
 kz_export.html    экспорт Казахстана: общая картина и анализ по товару в динамике
 kazakhstan.html   импорт Казахстана: поставщики, отрасли СВОД, товары HS6 (2020–2025)
-positions.html    анализ товарных позиций по категориям (А, Б, В) и анализ по рынкам
+positions.html    анализ товарных позиций по категориям (A, B, C, D) и анализ по рынкам
 howto.html        инструкция пользователя и ссылка на PDF
 assets/
   css/            base.css (общие стили + печать), landing.css, markets.css, eu_export.css,
@@ -24,7 +24,7 @@ data/
   kz_import.js, kz_import_all.js           импорт Казахстана (8_build_kz_import.py)
   kzo.js, kzo2.js, kzs.js                  экспорт Казахстана (5_build_kz_supply.py)
   kzx/index.js, kzx/c_<код>.js             экспорт КЗ по рынкам (4_build_kz_export.py)
-  pos/index.js, pos/lvl.js, pos/c_<код>.js категории А, Б, В (build_positions)
+  pos/index.js, pos/lvl.js, pos/c_<код>.js категории A, B, C, D (build_positions)
 docs/
   instrukciya_polzovatelya.pdf             полная инструкция пользователя (PDF)
 ```

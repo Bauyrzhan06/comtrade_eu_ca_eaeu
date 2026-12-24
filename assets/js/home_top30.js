@@ -84,7 +84,7 @@
         : (prot ? el('span', { class: 'b-flag b-flag--prot-high', text: 'Барьер: ' + prot[2] }) : el('span', { class: 'b-flag b-flag--ok', text: 'Открыто' }));
 
       if (mkt === 'ru' || mkt === 'uz') {
-        var catLbl = r[2] === 'V' ? 'В' : (r[2] === 'A' ? 'А' : (r[2] === 'B' ? 'Б' : 'D'));
+        var catLbl = r[2] === 'V' ? 'C' : (r[2] === 'A' ? 'A' : (r[2] === 'B' ? 'B' : 'D'));
         tb.appendChild(el('tr', null, [
           el('td', { class: 'small', text: String(i + 1) }),
           el('td', null, [el('a', { class: 'code', href: 'markets.html?hs=' + code, text: code })]),
